@@ -1,0 +1,45 @@
+# ------------------------------------------------
+# CITATION.cff file created with {cffr} R package
+# See also: https://docs.ropensci.org/cffr/
+# ------------------------------------------------
+ 
+cff-version: 1.2.0
+message: 'To cite package "flick" in publications use:'
+type: software
+license: MIT
+title: 'flick: Photos and Their Metadata, Offline: Organise, Clean, Check'
+version: 0.0.0.9000
+abstract: 'Photos and their metadata, offline: organise, clean, check. Under active
+  development.'
+authors:
+- family-names: Irvine
+  given-names: Allan
+  email: al@newgraphenvironment.com
+  orcid: https://orcid.org/0000-0002-3495-2128
+  affiliation: New Graph Environment Ltd.
+preferred-citation:
+  title: 'flick: Photos and Their Metadata, Offline: Organise, Clean, Check'
+  authors:
+  - family-names: Irvine
+    given-names: Allan
+    email: al@newgraphenvironment.com
+    orcid: https://orcid.org/0000-0002-3495-2128
+    affiliation: New Graph Environment Ltd.
+  version: 0.0.0.9000
+  date-released: '2026-11-15'
+  url: https://newgraphenvironment.github.io/flick/
+  repository-code: https://github.com/NewGraphEnvironment/flick
+  license: MIT
+  type: software
+  publisher:
+    name: New Graph Environment Ltd.
+repository-code: https://github.com/NewGraphEnvironment/flick
+url: https://newgraphenvironment.github.io/flick/
+date-released: '2026-11-15'
+contact:
+- family-names: Irvine
+  given-names: Allan
+  email: al@newgraphenvironment.com
+  orcid: https://orcid.org/0000-0002-3495-2128
+  affiliation: New Graph Environment Ltd.
+

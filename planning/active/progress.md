@@ -54,3 +54,7 @@ mandate; the merge stays with me.
   `check_pkgdown()` passes. `flows` `v1` re-read: still `e2f6fd3`, deploy step line 137
   unchanged, and the file's header says the job inherits the caller job's permissions, so
   without the grant the token stays read-all
+- Phase 4: `inst/CITATION` (peek's, which equals the skill's block) and the workflow copied;
+  `CITATION.cff` by the skill's recipe, run from a script file: no CRAN DOI or `references:`,
+  firm as publisher, `cff_validate()` valid; `^CITATION\.cff$` already in `.Rbuildignore`;
+  README Citation section before License

@@ -33,3 +33,18 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-11-15 (resume, from 23:39Z)
+
+- Resumed in the main checkout, which already held the branch, clean; `pull --ff-only` and
+  `merge origin/main` both "Already up to date"
+- Phase 1: [private repo] worktree `~/Projects/repo/soul-flick-row` on `flick-ecosystem-row` from
+  `7cd6506`; flick row added after [private repo]; `ecosystem_registry.py check` exits 0 ("169 listed,
+  170 owner repos (1 no-cite, not listed), 5 collections: OK"). README render running
+- Phase 1: the About and a private issue's body re-read (body `cmp`-equal to the copy read at
+  resume; About and both "field photos" places as `findings.md` recorded), then edited; a
+  case-insensitive "field photo" grep of the edited body finds nothing
+- Phase 2: skeleton written from [private repo]'s `main` (`ffdc876`), license by usethis,
+  `document()` wrote `NAMESPACE` and `man/flick-package.Rd`; the sticker script run twice gives
+  identical logos (md5 `19b289f2…`, `571c243c…`); the Helvetica-not-found warning falls back
+  to sans; tests 1 pass, 0 failed, no error; no lints

@@ -3,8 +3,7 @@
 `flick` exists as a private repo holding only `planning/`. Before its names and functions are
 settled it needs the package skeleton our conventions expect.
 
-**Parked 2026-11-15: baseline only.** The owner approved this plan as a park, so no phase has
-run. The run to the PR starts at the resume instruction in `progress.md`.
+**Parked 2026-11-15, resumed the same day** (23:39Z) by the resume instruction in `progress.md`.
 
 ## Context
 
@@ -90,36 +89,36 @@ Its report and the verdict on each finding are in `planning/active/review-plan.m
 - [ ] `ecosystem_registry.py check` exits 0, then `render --readme README.md`; the committed
       block equals a fresh render and flick's row is in it
 - [ ] [private repo] PR opened; worktree removed once it is pushed
-- [ ] Re-read the GitHub About and a private issue's body, confirm neither moved since `findings.md`
+- [x] Re-read the GitHub About and a private issue's body, confirm neither moved since `findings.md`
       recorded them, then: About changed from "Field photos…" to the tagline, and a private issue's
       body edited to match (the flick row's subject, and "field photos" in its a private issue row)
 
 ## Phase 2: Package skeleton
-- [ ] `DESCRIPTION`: `Package: flick`, Title "Photos and Their Metadata, Offline:
+- [x] `DESCRIPTION`: `Package: flick`, Title "Photos and Their Metadata, Offline:
       Organise, Clean, Check", `Version: 0.0.0.9000`, `Date:` the day the scaffold is built,
       the canonical `Authors@R` block from `/citation-cff`, Description opening with the
       tagline and ending "Under active development.", MIT, `URL:` (GitHub repo, then the
       pkgdown address), `BugReports`, `Depends: R (>= 4.1)`, `Suggests: testthat (>= 3.0.0)`,
       testthat edition 3, `Encoding: UTF-8`, `Roxygen: list(markdown = TRUE)`, `RoxygenNote`
-- [ ] `LICENSE` and `LICENSE.md` (`usethis::use_mit_license("New Graph Environment Ltd.")`)
-- [ ] `.Rbuildignore` ([private repo]'s list: `^planning$`, `^research$`, `^CLAUDE\.md$`, `^\.claude$`,
+- [x] `LICENSE` and `LICENSE.md` (`usethis::use_mit_license("New Graph Environment Ltd.")`)
+- [x] `.Rbuildignore` ([private repo]'s list: `^planning$`, `^research$`, `^CLAUDE\.md$`, `^\.claude$`,
       `^\.git$`, `^CITATION\.cff$`, `^pkgdown$`, `^dev$`, `^data-raw$`, `^\.github$`, …),
       `.gitignore` (with testthat's failure files), `.lintr`, `flick.Rproj`
-- [ ] `R/flick-package.R` (`"_PACKAGE"`), then `devtools::document()` for `NAMESPACE` and
+- [x] `R/flick-package.R` (`"_PACKAGE"`), then `devtools::document()` for `NAMESPACE` and
       `man/flick-package.Rd`
-- [ ] `tests/testthat.R` and `tests/testthat/test-flick-package.R`: the installed Description
+- [x] `tests/testthat.R` and `tests/testthat/test-flick-package.R`: the installed Description
       starts with the tagline (testthat aborts on an empty test directory, so one real test)
-- [ ] Hex sticker: [private repo]'s `data-raw/make_hexsticker.R` copied (it carries the `# nolint` the
+- [x] Hex sticker: [private repo]'s `data-raw/make_hexsticker.R` copied (it carries the `# nolint` the
       long line needs) and run, giving `man/figures/logo.png` and `logo_small.png`; the icon
       it downloads, `data-raw/nge-icon_white.png`, is committed with them
-- [ ] `README.md` in `readme.md`'s section order: name and sticker, lifecycle experimental
+- [x] `README.md` in `readme.md`'s section order: name and sticker, lifecycle experimental
       badge, tagline, an opening that says flick has no functions yet (no link to open
       issues), Installation (private-repo token note; functions change between releases, with
       an absolute link to `NEWS.md`; pin a release), License. Links to files the site does
       not publish (`NEWS.md`, `CITATION.cff`, `LICENSE.md`) are absolute. Citation lands in
       Phase 4, before License
-- [ ] `NEWS.md`: development version, one line for the scaffold (#1)
-- [ ] `dev/dev.R`: the setup steps as run
+- [x] `NEWS.md`: development version, one line for the scaffold (#1)
+- [x] `dev/dev.R`: the setup steps as run
 
 ## Phase 3: CI and a pkgdown site that builds and never deploys
 - [ ] `.github/workflows/R-CMD-check.yaml` from [private repo]'s `templates/` (calls `flows@v1`), and

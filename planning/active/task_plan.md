@@ -121,13 +121,13 @@ Its report and the verdict on each finding are in `planning/active/review-plan.m
 - [x] `dev/dev.R`: the setup steps as run
 
 ## Phase 3: CI and a pkgdown site that builds and never deploys
-- [ ] `.github/workflows/R-CMD-check.yaml` from soul's `templates/` (calls `flows@v1`), and
+- [x] `.github/workflows/R-CMD-check.yaml` from soul's `templates/` (calls `flows@v1`), and
       the R CMD check badge added to the README ahead of the lifecycle badge
-- [ ] `.github/workflows/pkgdown.yaml` from peek's (header says deploy is off; `deploy: false`
+- [x] `.github/workflows/pkgdown.yaml` from peek's (header says deploy is off; `deploy: false`
       with the reason beside it: Pages from a private repo is public), without the job's
       `contents: write`
-- [ ] `_pkgdown.yml`: `url:` and bootstrap 5 (`check_pkgdown()` needs the `url`)
-- [ ] `pkgdown/favicon/` committed (`pkgdown::build_favicons()`), so no build writes them
+- [x] `_pkgdown.yml`: `url:` and bootstrap 5 (`check_pkgdown()` needs the `url`)
+- [x] `pkgdown/favicon/` committed (`pkgdown::build_favicons()`), so no build writes them
       into the tree or fetches them again; any local site build comes after this commit
 
 ## Phase 4: Citation

@@ -48,3 +48,9 @@ mandate; the merge stays with me.
   `document()` wrote `NAMESPACE` and `man/flick-package.Rd`; the sticker script run twice gives
   identical logos (md5 `19b289f2…`, `571c243c…`); the Helvetica-not-found warning falls back
   to sans; tests 1 pass, 0 failed, no error; no lints
+- Phase 3: `R-CMD-check.yaml` from soul's template (identical to peek's); `pkgdown.yaml` from
+  peek's with the job's `contents: write` removed and the reason beside it; badge first in
+  the block; `_pkgdown.yml`; favicons built once (realfavicongenerator.net) and committed;
+  `check_pkgdown()` passes. `flows` `v1` re-read: still `e2f6fd3`, deploy step line 137
+  unchanged, and the file's header says the job inherits the caller job's permissions, so
+  without the grant the token stays read-all

@@ -83,12 +83,12 @@ Its report and the verdict on each finding are in `planning/active/review-plan.m
   no functions yet.
 
 ## Phase 1: soul's registry row, the About and soul#605 (soul worktree, its own PR)
-- [ ] `ecosystem.yml`: `- repo: flick`, `kind: tool`, `tagline: "Photos and their
+- [x] `ecosystem.yml`: `- repo: flick`, `kind: tool`, `tagline: "Photos and their
       metadata, offline: organise, clean, check"`, `status: active`, after `peek`. If the row
       landed before the resume, confirm it and tick this
-- [ ] `ecosystem_registry.py check` exits 0, then `render --readme README.md`; the committed
+- [x] `ecosystem_registry.py check` exits 0, then `render --readme README.md`; the committed
       block equals a fresh render and flick's row is in it
-- [ ] soul PR opened; worktree removed once it is pushed
+- [x] soul PR opened; worktree removed once it is pushed
 - [x] Re-read the GitHub About and soul#605's body, confirm neither moved since `findings.md`
       recorded them, then: About changed from "Field photos…" to the tagline, and soul#605's
       body edited to match (the flick row's subject, and "field photos" in its peek#7 row)

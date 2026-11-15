@@ -10,7 +10,7 @@ places it among NGE's packages is NewGraphEnvironment/soul#605.
 **Primary Language:** R
 
 - **Scaffold only: no functions and no `flk_` exports.** flick#1 built the package skeleton,
-  checks, citation and soul's registry row. Names, families, the boundary with bag, crate, peek
+  checks, citation and soul's registry row (soul PR #883). Names, families, the boundary with bag, crate, peek
   and chef, and the dependency survey are the next issue (soul#605 lists it); functions wait
   on NewGraphEnvironment/soul#542's storage policy and crate's photo-table schema.
 - **The pkgdown site builds in CI and never deploys** (`deploy: false` in
@@ -35,12 +35,15 @@ flick works on photos already on disk and never touches the network (owner, 2026
   flick starts once the files are on disk, whether they came from a camera, a phone or an
   online camera-trap database.
 - **Storage is trap's.** trap owns the store (`trp_backend_dir`, `trp_backend_s3`,
-  `trp_store_key`, `trp_form_photos`); soul#605 sends `ngr_s3_*` there and
-  NewGraphEnvironment/rtj#284 puts the move-off-Mergin lifecycle there. Where originals and
+  `trp_store_key`, `trp_form_photos`); soul#605 sends `ngr_s3_*` there, and
+  NewGraphEnvironment/rtj#284 proposes the move-off-Mergin lifecycle (move, verify before
+  delete, record where each photo went) go there too. Where originals and
   resized copies live is soul#542's convention. flick holds no store and gets no storage
   package of its own.
 - **Interface: rows for crate's photo table.** A checksum and a path or store key are the seam
-  with trap and with rtj#284's resolver, which matches photos by checksum.
+  flick intends with trap. rtj's resolver (`photo_index()`, rtj#284's first piece) matches
+  photos by lowercased basename today, which a resized copy sharing an original's basename
+  defeats; a checksum is what separates them.
 - **peek takes the detection records made from the images**; camera images and their metadata
   are flick's (soul#605, NewGraphEnvironment/peek#7).
 

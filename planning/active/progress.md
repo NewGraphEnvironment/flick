@@ -1,0 +1,35 @@
+# Progress — Scaffold flick to NGE package conventions (#1)
+
+## Session 2026-11-15
+
+- Plan-mode exploration — phases approved by user, as a park (baseline only)
+- At the gate the owner asked where photo storage belongs (answer: [private repo], not flick and not a
+  new package) and dropped "Field" from the tagline; both are in "Decided at the gate"
+- Created branch `1-scaffold-flick-to-nge-package-convention` off origin/main
+- Scaffolded PWF baseline from issue #1 with approved phases
+- Plan review (one `Plan` agent, 22:05Z to 22:17Z) before the baseline: 23 findings, each
+  reproduced; verdicts in `review-plan.md`, changes under "Changed by the plan review" in
+  `task_plan.md` (the [private repo] row is now Phase 1)
+- Next: parked 2026-11-15; paste the block under ### Resume into a fresh session
+
+### Resume
+
+```
+Continue flick#1 from its parked PWF baseline. Repo ~/Projects/repo/flick, branch `1-scaffold-flick-to-nge-package-convention`,
+parked 2026-11-15 by `/planning-init flick#1 park`, branched from origin/main at bedc9a0.
+Run these in order, and stop at the first that fails; each failure means what it says:
+
+cd ~/Projects/repo/flick && git fetch -q origin
+git worktree list | grep -F '[1-scaffold-flick-to-nge-package-convention]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
+git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../flick-1 1-scaffold-flick-to-nge-package-convention and cd there
+git checkout 1-scaffold-flick-to-nge-package-convention   # fails: the branch is not on origin
+git pull --ff-only   # fails: this machine has commits origin lacks; resume where they were made
+git merge origin/main   # a conflict: main moved meanwhile; resolve it, commit, and go on
+
+Then read planning/active/task_plan.md, findings.md, progress.md and review-plan.md if present.
+The gate decisions, the measurements and the Plan-agent review are already folded in:
+do not re-plan and do not re-ask them.
+Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archive,
+/gh-pr-push). This message is the resume instruction that starts the run-to-PR
+mandate; the merge stays with me.
+```

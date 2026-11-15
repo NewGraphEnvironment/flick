@@ -131,13 +131,13 @@ Its report and the verdict on each finding are in `planning/active/review-plan.m
       into the tree or fetches them again; any local site build comes after this commit
 
 ## Phase 4: Citation
-- [ ] `inst/CITATION`: the `bibentry()` from `/citation-cff`, reading everything from
+- [x] `inst/CITATION`: the `bibentry()` from `/citation-cff`, reading everything from
       DESCRIPTION, the firm as `organization`
-- [ ] `CITATION.cff` by `/citation-cff`'s cffr recipe (firm as publisher in
+- [x] `CITATION.cff` by `/citation-cff`'s cffr recipe (firm as publisher in
       `preferred-citation`, no CRAN DOI, no `references:`), validated with `cff_validate()`
-- [ ] `.github/workflows/update-citation-cff.yaml` (calls `flows@v1`, fires on a `DESCRIPTION`
+- [x] `.github/workflows/update-citation-cff.yaml` (calls `flows@v1`, fires on a `DESCRIPTION`
       change on `main`)
-- [ ] README "Citation" section, before License: `citation("flick")` and an absolute link to
+- [x] README "Citation" section, before License: `citation("flick")` and an absolute link to
       `CITATION.cff`
 
 ## Phase 5: CLAUDE.md and visibility

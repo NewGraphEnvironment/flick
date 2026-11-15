@@ -21,6 +21,14 @@ access to it (`GITHUB_PAT`). flick is under active development and its functions
 between releases (see [NEWS](https://github.com/NewGraphEnvironment/flick/blob/main/NEWS.md)). Pin a release for reproducible work:
 `pak::pak("NewGraphEnvironment/flick@vX.Y.Z")`.
 
+## Citation
+
+```r
+citation("flick")
+```
+
+The same entry is in [CITATION.cff](https://github.com/NewGraphEnvironment/flick/blob/main/CITATION.cff), which GitHub renders as "Cite this repository".
+
 ## License
 
 MIT © New Graph Environment Ltd. See [LICENSE.md](https://github.com/NewGraphEnvironment/flick/blob/main/LICENSE.md).

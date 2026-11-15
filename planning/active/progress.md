@@ -58,3 +58,7 @@ mandate; the merge stays with me.
   `CITATION.cff` by the skill's recipe, run from a script file: no CRAN DOI or `references:`,
   firm as publisher, `cff_validate()` valid; `^CITATION\.cff$` already in `.Rbuildignore`;
   README Citation section before License
+- Phase 5: `.claude/visibility` internal (tracked: the home `.gitignore` re-includes it);
+  `CLAUDE.md` above the marker (purpose, scaffold only, going-public steps, the seven tagline
+  places, the bag/trap/crate/peek boundary); `/claude-md-init` step 5 from soul
+  `origin/main@7cd6506`, 17 conventions included; not public, so no leak scan

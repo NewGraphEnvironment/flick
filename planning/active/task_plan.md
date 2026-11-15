@@ -141,15 +141,15 @@ Its report and the verdict on each finding are in `planning/active/review-plan.m
       `CITATION.cff`
 
 ## Phase 5: CLAUDE.md and visibility
-- [ ] `.claude/visibility` = `internal`
-- [ ] `CLAUDE.md` above the marker: what flick is, private until proven reliable, abstract and
+- [x] `.claude/visibility` = `internal`
+- [x] `CLAUDE.md` above the marker: what flick is, private until proven reliable, abstract and
       robust (owner, 2026-11-15); scaffold only; the site builds and never deploys, and the
       steps for going public (`deploy`, the job's `contents: write`, Pages, visibility, the
       comms and CLAUDE.md scrub); the places the tagline is written, by name (DESCRIPTION
       Title and Description, the test's literal, README, the About, soul#605, the registry
       row); the seam with peek and bag from soul#605, and with trap: flick works on files on
       disk and holds no store
-- [ ] `/claude-md-init` for the conventions below the marker
+- [x] `/claude-md-init` for the conventions below the marker
 
 ## Phase 6: Review, archive, PR
 - [ ] Re-read `flows` `r-pkgdown.yaml` at the SHA `v1` names; record the SHA and the deploy

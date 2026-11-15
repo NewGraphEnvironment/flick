@@ -62,3 +62,19 @@ mandate; the merge stays with me.
   `CLAUDE.md` above the marker (purpose, scaffold only, going-public steps, the seven tagline
   places, the bag/trap/crate/peek boundary); `/claude-md-init` step 5 from [private repo]
   `origin/main@7cd6506`, 17 conventions included; not public, so no leak scan
+- Phase 1 done: [private repo] README render 23:40Z to 23:51Z, the block's only change flick's row;
+  [private repo] `main` had moved to `6cc77df` with nothing in `README.md` or `ecosystem.yml`; [private repo]
+  PR #883 opened; worktree removed after the pushed ref matched
+- Phase 6: proofs on the head (`0264e99`): `document()` once leaves the tree clean; tests
+  1 pass; lint clean; `check()` 0/0/0; tarball top level exactly DESCRIPTION, LICENSE,
+  NAMESPACE, NEWS.md, README.md, R/, man/, inst/, tests/; `^\.git$` and `^research$` in
+  `.Rbuildignore`; no relative README link to NEWS/CITATION/LICENSE; tagline test red with
+  the Description changed, green restored; Rd, NAMESPACE, CITATION.cff, logos and CLAUDE.md
+  regenerated with no diff (favicons not regenerated: that would send the sticker to
+  realfavicongenerator.net a second time; the temp site build copied the committed ones and
+  left the tree clean); `citation("flick")` from a temp-library install: key `flick`,
+  organization New Graph Environment Ltd., the author alone
+- `/code-check branch` round 1 (23:47Z to 23:52Z): one finding, real. CLAUDE.md said a private issue
+  puts the lifecycle in [private repo] and that its resolver matches by checksum; a private issue only proposes
+  [private repo], and [private repo]'s `photo_index()` matches by lowercased basename. Both corrected, and the
+  checksum sentence in a private issue's body too, after a `cmp` showed the body unchanged

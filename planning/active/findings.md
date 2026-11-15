@@ -68,3 +68,17 @@ Relates to NewGraphEnvironment/soul#605
 
 | Error | Resolution |
 |-------|------------|
+
+## Measured on the branch head (2026-11-15, resume)
+
+- **R 4.5.2's NEWS.md parser rejects `# flick (development version)`:**
+  `tools:::.build_news_db_from_package_NEWS_md()` returns NULL for it, and `check()` notes
+  "No news entries found". `# flick 0.0.0.9000` and `# flick 0.0.0.9000 (development
+  version)` both parse (one entry, version `0.0.0.9000`), and the second still matches
+  `/gh-pr-merge`'s `news_top_is_dev` pattern, so flick uses it. peek's `main` carries the
+  version-less heading (its post-merge `40aea88`), so peek's check carries the same NOTE.
+- **The sticker run after `document()` makes the Rd stale:** roxygen adds the logo figure to
+  `man/flick-package.Rd` once `man/figures/logo.png` exists. Regenerated and committed.
+- **`flows` `v1`:** still `e2f6fd3a9424576768843fa8c7dfcf5efb7cc3aa`; `r-pkgdown.yaml` line 137
+  is `if: inputs.deploy && github.event_name != 'pull_request'`; its header (lines 20-21) says
+  the job inherits the caller job's token permissions.

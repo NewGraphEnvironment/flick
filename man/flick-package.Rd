@@ -6,6 +6,8 @@
 \alias{flick-package}
 \title{flick: Photos and Their Metadata, Offline: Organise, Clean, Check}
 \description{
+\if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
+
 Photos and their metadata, offline: organise, clean, check. Under active development.
 }
 \seealso{

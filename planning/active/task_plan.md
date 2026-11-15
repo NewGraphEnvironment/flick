@@ -152,7 +152,7 @@ Its report and the verdict on each finding are in `planning/active/review-plan.m
 - [x] `/claude-md-init` for the conventions below the marker
 
 ## Phase 6: Review, archive, PR
-- [ ] Re-read `flows` `r-pkgdown.yaml` at the SHA `v1` names; record the SHA and the deploy
+- [x] Re-read `flows` `r-pkgdown.yaml` at the SHA `v1` names; record the SHA and the deploy
       step's `if:` line in `findings.md` (2026-11-15: `e2f6fd3`, line 137,
       `inputs.deploy && github.event_name != 'pull_request'`)
 - [ ] `/code-check branch` on flick, three-round floor

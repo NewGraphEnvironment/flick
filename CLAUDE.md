@@ -33,6 +33,34 @@ places it among NGE's packages is NewGraphEnvironment/soul#605.
 
 ## Working Conventions
 
+### Names and families
+
+Every exported function is named `flk_<family>_<detail>`: the prefix, then the family's stem,
+then what the function does (owner, 2026-11-15, #3). Typing `flk_check_` lists every check, and
+each stem is one `reference:` section in `_pkgdown.yml`. The families follow what happens to a
+set of photos, in order.
+
+| stem | holds | a name of this shape |
+|---|---|---|
+| `index` | reading files on disk and their metadata (EXIF, checksum, size) into rows | `flk_index_read()` |
+| `check` | reporting what is wrong: missing views, duplicates, unreadable files | `flk_check_views()` |
+| `organise` | renaming photos and sorting them into folders | `flk_organise_rename()` |
+| `derive` | writing a changed copy of one photo: resized, converted, rotated | `flk_derive_resize()` |
+| `sheet` | making one image from many photos, for a report | `flk_sheet_tile()` |
+
+The names in the last column show the shape; each function is named when its family's issue
+writes it. `sheet` was the issue's `document`, renamed at the gate because
+`fpr_photo_document_all()` lists files and `devtools::document()` builds help. The tagline's
+"clean" has no stem: it is what `check` reports and `organise` or `derive` then acts on.
+
+**How to apply:** the stems are the `flk_families` vector in `R/flick-package.R`, and
+`tests/testthat/test-names.R` fails on an export that is off the scheme. A function that fits
+no family is a question for the owner, since a new stem is a new family: add the stem to
+`flk_families`, a section to `_pkgdown.yml` and a row here together.
+`pkgdown::check_pkgdown()` fails on a documented function that no section selects (measured
+with a temporary `flk_bogus_x()`), so a topic outside the five stems needs its own section or
+`@keywords internal`.
+
 ### Write for the day flick goes public
 
 flick is private only until it is proven reliable, abstract and robust. Then everything in it

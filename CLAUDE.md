@@ -9,12 +9,19 @@ places it among NGE's packages is NewGraphEnvironment/soul#605.
 **Repository:** NewGraphEnvironment/flick
 **Primary Language:** R
 
-- **No functions yet, and no `flk_` exports.** flick#1 built the package skeleton, checks,
-  citation and soul's registry row (soul PR #883). #3 set the names, the families and the
-  boundary (Working Conventions, below) and surveyed the packages flick could build on.
-  Functions are written one family at a time, an issue each (#4 `index`, #5 `check`,
-  #6 `organise`, #7 `derive`, #8 `sheet`), and wait on NewGraphEnvironment/soul#542's storage
-  policy and crate's photo-table schema (NewGraphEnvironment/crate#67, filed 2026-11-16).
+- **The `index` family exists; the other four do not yet.** flick#1 built the package
+  skeleton, checks, citation and soul's registry row (soul PR #883). #3 set the names, the
+  families and the boundary (Working Conventions, below) and surveyed the packages flick could
+  build on. Functions are written one family at a time, an issue each (#4 `index`, #5 `check`,
+  #6 `organise`, #7 `derive`, #8 `sheet`). #4 wrote `flk_index_read()` and `flk_index_link()`
+  against crate 0.17.0's photo tables (`photo_files`, `photo_links`, from
+  NewGraphEnvironment/crate#67). Where originals and copies are stored still waits on
+  NewGraphEnvironment/soul#542.
+- **Fixtures are made, not hand-edited.** `data-raw/fixtures_make-photos.R` writes
+  `inst/testdata/photos/` with magick and ExifTool, and logs ExifTool's read-back; change a
+  fixture there. flick's own JPEG reader is checked against ExifTool's writes, not its own.
+  crate's source family is held in one constant, `flk_crate_source` in `R/crate.R`, since
+  NewGraphEnvironment/crate#68 may rename `nge`.
 - `research/README.md` indexes what is settled: `research/boundary.md` (every tool's relation
   to flick, where each of fpr's 22 photo functions goes, and the columns flick asks of the
   photo table) and `research/dependencies.md` (the survey, measured again with
@@ -114,7 +121,7 @@ flick works on photos already on disk and never touches the network (owner, 2026
   delete, record where each photo went) go there too. Where originals and
   resized copies live is soul#542's convention. flick holds no store and gets no storage
   package of its own.
-- **Interface: rows for crate's photo table.** A checksum and a path or store key are the seam
+- **Interface: rows for crate's photo tables.** A checksum and a path or store key are the seam
   flick intends with trap. The checksum is SHA-256 (owner, 2026-11-15, #3): crate's receipts
   already carry it for file parts. rtj's resolver (`photo_index()`, written for rtj#282 and extended
   to archive roots by rtj#284's first piece) matches photos by lowercased basename today, which a resized copy sharing an original's basename

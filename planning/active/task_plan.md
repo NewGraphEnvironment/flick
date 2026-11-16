@@ -131,8 +131,8 @@ DateTime, which record other events.
   extra columns; update `research/README.md`
 
 ## Phase 7: Docs
-- [ ] Roxygen with runnable examples on `system.file("testdata/photos", package = "flick")`
-- [ ] Revise these to say the index family exists:
+- [x] Roxygen with runnable examples on `system.file("testdata/photos", package = "flick")`
+- [x] Revise these to say the index family exists:
   - the README's "no functions yet" line, with an example and its real output
   - CLAUDE.md's "No functions yet" bullet
   - NEWS

@@ -1,10 +1,11 @@
-dependencies_checksums: 4 of 4 ways available, as of 2026-11-16
+dependencies_checksums: 5 of 5 ways available, as of 2026-11-16
   tools::sha256sum (base R, from 4.5.0): version 4.5.2
   digest::digest: version 0.6.39
   openssl::sha256: version 2.4.2
+  secretbase::sha256: version 1.2.1
   cli::hash_file_sha256: version 3.6.6
-man/figures/logo.png: all 4 agree; 64 lower-case hex characters: TRUE
+man/figures/logo.png: all 5 agree; 64 lower-case hex characters: TRUE
   17fc2223c790496e0cc0c3ab3d81a02b11e0034db0051f66e149917c337e7fd3
-50 MB of seeded bytes: all 4 agree; 64 lower-case hex characters: TRUE
+50 MB of seeded bytes: all 5 agree; 64 lower-case hex characters: TRUE
   58295033575d2a790455dadaef8293dd6e7852607992e7ccfa240183693309bd
-checksums agree
+checksums agree: all 5 ways, on 2 files

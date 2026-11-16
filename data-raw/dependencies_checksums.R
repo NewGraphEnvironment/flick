@@ -2,9 +2,11 @@
 #
 #   Rscript data-raw/dependencies_checksums.R
 #
-# Offline. Unlike the measuring script it needs the packages it compares to be installed; one
-# that is not is named and left out. It hashes the package's logo and 50 MB of bytes drawn with
-# a fixed seed, and writes what it found to data-raw/logs/dependencies_measure/.
+# Offline. Unlike the measuring script it needs the packages it compares to be installed. One
+# that is not is named and left out, and the script then ends with an error after writing what
+# it could compare: "agree" is said only of all of them. It hashes the package's logo and 50 MB
+# of bytes drawn with a fixed seed, and writes what it found to
+# data-raw/logs/dependencies_measure/.
 # research/dependencies.md, "Checksums", quotes this log.
 
 ways <- list(
@@ -26,6 +28,11 @@ ways <- list(
     },
     version = function() as.character(utils::packageVersion("openssl"))
   ),
+  "secretbase::sha256" = list(
+    there = function() requireNamespace("secretbase", quietly = TRUE),
+    hash = function(path) secretbase::sha256(file = path),
+    version = function() as.character(utils::packageVersion("secretbase"))
+  ),
   "cli::hash_file_sha256" = list(
     there = function() requireNamespace("cli", quietly = TRUE),
     hash = function(path) cli::hash_file_sha256(path),
@@ -40,7 +47,7 @@ files <- c("man/figures/logo.png" = "man/figures/logo.png", "50 MB of seeded byt
 stopifnot(file.exists(files))
 
 dir_log <- "data-raw/logs/dependencies_measure"
-path_log <- file.path(dir_log, format(Sys.Date(), "%Y%m%d_dependencies_checksums_four-functions.txt"))
+path_log <- file.path(dir_log, format(Sys.Date(), "%Y%m%d_dependencies_checksums_sha256.txt"))
 unlink(path_log)
 say <- function(...) {
   line <- paste0(...)
@@ -66,4 +73,7 @@ for (label in names(files)) {
 }
 unlink(big)
 if (length(bad)) stop("the ways disagree, or one is not 64 lower-case hex, on: ", paste(bad, collapse = "; "))
-say("checksums agree")
+if (!all(here)) {
+  stop("compared ", sum(here), " of ", length(ways), " ways; left out: ", paste(names(ways)[!here], collapse = ", "))
+}
+say("checksums agree: all ", length(ways), " ways, on ", length(files), " files")

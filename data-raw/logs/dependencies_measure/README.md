@@ -16,10 +16,11 @@ candidates, with the row the script then wrote and what the rule and the tables 
 `yyyymmdd_dependencies_rule_mutate_rule.txt` is the output of `data-raw/dependencies_rule_mutate.py`:
 how many defects, restored one at a time in a copy of the rule, its check noticed.
 
-`yyyymmdd_dependencies_checksums_four-functions.txt` is the output of
-`data-raw/dependencies_checksums.R`: whether base R, digest, openssl and cli give the same
-SHA-256 for a file.
+`yyyymmdd_dependencies_checksums_sha256.txt` is the output of
+`data-raw/dependencies_checksums.R`: whether base R, digest, openssl, secretbase and cli give
+the same SHA-256 for a file.
 
 Naming: `yyyymmdd_dependencies_measure_candidates.txt`,
-`yyyymmdd_dependencies_fail_check_three-candidates.txt` and
-`yyyymmdd_dependencies_rule_mutate_rule.txt`, from 2026-11-16.
+`yyyymmdd_dependencies_fail_check_three-candidates.txt`,
+`yyyymmdd_dependencies_rule_mutate_rule.txt` and `yyyymmdd_dependencies_checksums_sha256.txt`,
+from 2026-11-16.

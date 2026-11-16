@@ -167,6 +167,21 @@ they are classed by hand in `research/dependencies.md`.
   moved for that reason. The rule check changed once after it: its "on CRAN with no
   repository" base row is built when no candidate is one.
 
+## Code check, round 1 (2026-11-16)
+
+Nine findings, in `planning/active/review-round1.md`: four statements a source contradicts and
+five weak spots in the scripts. All fixed; no verdict and no `rule_out` cell moved.
+
+- **Third measuring run** (04:32Z to 04:35Z), with the owner fix and the deadline counts in
+  the log: 0 of 2,257 cells differ from the second run's CSV.
+- **Rule check** 86 of 86 known answers; **mutation table** 101 of 101, after `Perl5` was
+  made to count as Perl.
+- **The tightened forced-failure check** passes on the scripts as they are, and fails on a
+  copy whose table script prints an unread licence as "none stated": `DESCRIPTION, crate:
+  column 4 reads 'none stated', not 'not read'`. Before the fix that defect passed.
+- **Breaking changes** were first read from the top 250 lines of each NEWS file, which is how
+  "none marked" was written for tibble, cli and fs. The whole of each file was then searched.
+
 ## Errors Encountered
 
 | Error | Resolution |

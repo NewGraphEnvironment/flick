@@ -1,6 +1,7 @@
 dependencies_measure: 37 candidates, as of 2026-11-16, commits since 2025-11-16
-GitHub core requests remaining at start: 4313
+GitHub core requests remaining at start: 4992
 CRAN packages with a fix-by deadline: 116 of 25784
+  with a deadline and a check ERROR or FAILURE: 68; with a deadline and neither: 48; with an ERROR or FAILURE and no deadline: 555; most packages sharing one date: 27
 [1/37] exifr
 [2/37] exiftoolr
 [3/37] exif
@@ -43,4 +44,4 @@ sweep commits (a person's commit whose message is in >= 3 of the owner's candida
   none
 last-push day of r-lib's 156 public repos that are not archived, top 5: 2026-09-24 x9; 2025-10-21 x8; 2026-11-15 x8; 2021-10-18 x4; 2025-10-20 x4
 last-push day of tidyverse's 44 public repos that are not archived, top 5: 2026-10-27 x3; 2026-04-10 x2; 2026-10-11 x2; 2026-11-11 x2; 2026-11-15 x2
-GitHub core requests remaining at end: 4294
+GitHub core requests remaining at end: 4989

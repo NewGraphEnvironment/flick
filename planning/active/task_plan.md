@@ -44,8 +44,21 @@ Metadata is read through exifr, which has had no commit by a person in 12 months
   (a floor in Imports, no suffix on the remote). crate#68 may rename the `nge` source family.
   flick holds `"nge"` in one internal constant, so a rename is a one-line change.
 
+## Folded in from the Plan review (`review-plan.md`, 2026-11-16)
+
+Every finding is taken. In short: the name with a space is made at test time, not shipped; the
+conform round-trip is replaced by direct type assertions on the internal builder's output;
+columns are built from one typed prototype (no `fs_path`/`fs_bytes`, `time` tz `UTC`); the
+JPEG reader walks segments by length, picks the `Exif\0\0` APP1, skips IFD1, bounds-checks
+every offset and turns a malformed file into a `problem`; a thumbnail fixture tests that the
+frame size is the main image's; per-file `tryCatch`; `path` may be a file; PNG sizes from IHDR
+in base R; HEIC by compatible brands; ExifTool GPS through Composite tags; relative-path,
+offset-arithmetic and `flick_unplaced` tests; DESCRIPTION moves to the start of Phase 2; dplyr
+is recorded as deferred. `time` takes DateTimeOriginal only, with no fallback to CreateDate or
+DateTime, which record other events.
+
 ## Phase 0: Machine
-- [ ] Install the four in the table; record versions in `findings.md`
+- [x] Install the four in the table; record versions in `findings.md`
 
 ## Phase 1: Fixtures
 - [ ] `data-raw/fixtures_make-photos.R`: tiny non-square images from magick, tagged by
@@ -57,9 +70,11 @@ Metadata is read through exifr, which has had no commit by a person in 12 months
   - a name holding `.`, `(` and a space
   - a text file named `.jpg`; a truncated JPEG; a PNG's bytes under a `.jpg` name
   - PNG and HEIC (`sips`) tagged by ExifTool, for the backend
+  - an empty file; a JPEG carrying an EXIF thumbnail (whose SOF must not be read as the frame)
 - [ ] Log ExifTool's read-back of every fixture to `data-raw/logs/fixtures_make/` (with a README)
 
 ## Phase 2: Tests first, `flk_index_read()`
+- [ ] DESCRIPTION Imports, Suggests (exiftoolr, withr) and Remotes first, so `load_all` resolves
 - [ ] `tests/testthat/test-flk_index_read.R`, fixtures copied to a tempdir outside the working
   directory. Covers the issue's five cases:
   - fixed text with `.` and `(`
@@ -76,7 +91,7 @@ Metadata is read through exifr, which has had no commit by a person in 12 months
   - extension matching ignores case, and `ext` is an argument
   - zero files gives a typed 0-row tibble
   - an unreadable file (chmod 000; skipped on Windows and as root) is a row with `problem`
-  - the output passes `crt_schema_conform()` unchanged
+  - column types asserted directly (no fs classes, `time` tz UTC), and the names cover `photo_files`
 - [ ] Confirm they fail
 
 ## Phase 3: `flk_index_read()`
@@ -139,4 +154,4 @@ Verification:
   width from EXIF instead of SOF, and the test goes red.
 - The tests' expected tag values are the ones ExifTool wrote, and the log shows ExifTool
   reading them back.
-- Conform round-trip: `identical(crt_schema_conform(out, "nge", "photo_files"), out)`.
+- Types asserted directly on the output, since conform is idempotent and a round-trip cannot fail.

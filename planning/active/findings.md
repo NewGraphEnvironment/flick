@@ -79,3 +79,9 @@ Extra columns pass `crt_schema_conform()`. crate#68 (open) may rename `nge` to `
 
 | Error | Resolution |
 |-------|------------|
+| Plan review: conform round-trip cannot fail | Probe: `crt_schema_conform()` is idempotent, passes `fs_path`/`fs_bytes` through and adds no missing optional column; types are asserted directly instead |
+
+## Machine (Phase 0, 2026-11-16)
+
+ExifTool 13.55 (Homebrew; the install also upgraded `xz` to 5.8.4 and ran Homebrew's cleanup),
+exiftoolr 0.2.10, exif 0.1.1, crate 0.16.0 -> 0.17.0 (github, `3342381`).

@@ -57,7 +57,9 @@ frame rather than from metadata a resize leaves unchanged.
 
 Nothing is guessed, and no file stops the rest. A file that cannot be opened, is not an
 image, has no metadata or has metadata flick cannot read is still a row, and its
-\code{problem} says what was not read and why.
+\code{problem} says what was not read and why. A directory that cannot be opened is reported
+in a warning of class \code{flick_unlisted}, which carries the directories in its \code{paths} field,
+since the files in it cannot be listed.
 }
 \section{Time}{
 

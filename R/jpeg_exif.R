@@ -120,7 +120,7 @@ tiff_tags <- function(t) {
   u32 <- function(off) sum(bytes(off, 4) * 256^(0:3))
   if (u16(2) != 42) stop("not a TIFF structure")
 
-  type_size <- c(1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8) # TIFF types 1 to 12
+  type_size <- c(1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8, 4) # TIFF types 1 to 13 (13: an IFD offset)
   read_ifd <- function(off) {
     count <- u16(off)
     need(off + 2, count * 12)
@@ -128,7 +128,7 @@ tiff_tags <- function(t) {
     for (k in seq_len(count)) {
       e <- off + 2 + (k - 1) * 12
       type <- u16(e + 2)
-      if (type < 1 || type > 12) next
+      if (type < 1 || type > 13) next
       n_val <- u32(e + 4)
       size <- type_size[type] * n_val
       entries[[as.character(u16(e))]] <- list(

@@ -7,7 +7,8 @@
 flk_index_link(x, project, rule)
 }
 \arguments{
-\item{x}{A data frame from \code{\link[=flk_index_read]{flk_index_read()}}, or any with \code{path} and \code{checksum}.}
+\item{x}{A data frame from \code{\link[=flk_index_read]{flk_index_read()}}, or any with \code{path} and \code{checksum}. Where it
+has a \code{media_type} column, rows with none are not linked.}
 
 \item{project}{A string: the dataset the photos belong to.}
 
@@ -24,7 +25,8 @@ place, ordered by \code{checksum}, \code{site} and \code{view}.
 
 Two classed warnings report what is not linked, each carrying the paths in its \code{paths}
 field: \code{flick_unplaced} for files the rule gives neither a site nor a view, and
-\code{flick_unlinkable} for rows with no checksum.
+\code{flick_unlinkable} for rows that are not a readable photo (no checksum, or no media
+type).
 }
 \description{
 Turns rows from \code{\link[=flk_index_read]{flk_index_read()}} into crate's \code{photo_links} table: one row for each
@@ -35,7 +37,9 @@ place is reported by path.
 \details{
 A link is to the photo's bytes, its \code{checksum}, so a file whose bytes sit at two paths
 at one site is one link, and a photo placed at two sites is two. A file that could not be
-read has no checksum, so it is reported and not linked.
+read has no checksum, and an empty file or one that is not an image or video has no
+\code{media_type}: neither is a photo, so each is reported and not linked. (Every empty file
+has the same checksum, so linking them would join every empty file to every site.)
 
 Linking a photo to a form record (\code{form}, \code{source_version}, \code{record_id}) is matching a
 form's photo references to files, which flick leaves to the package holding the photo
@@ -46,12 +50,14 @@ photos <- system.file("testdata", "photos", package = "flick")
 x <- flk_index_read(photos, ext = "jpg")
 
 # A folder per site: the files outside site_a and site_b are reported, not guessed.
+report <- function(w) {
+  message(class(w)[1], ": ", paste(basename(w$paths), collapse = ", "))
+  invokeRestart("muffleWarning")
+}
 links <- withCallingHandlers(
   flk_index_link(x, project = "example", rule = "/(?<site>site_[ab])/"),
-  flick_unplaced = function(w) {
-    message("Not placed: ", paste(basename(w$paths), collapse = ", "))
-    invokeRestart("muffleWarning")
-  }
+  flick_unplaced = report,
+  flick_unlinkable = report
 )
 links[, c("checksum", "site", "view")]
 

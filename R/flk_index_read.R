@@ -118,22 +118,26 @@ index_list <- function(path, ext, recurse) {
   # `list.files()` returns nothing, without a signal, for a directory it cannot open, and
   # `file.access()` can say yes where opening fails (macOS privacy protection, a network
   # mount), so the listing itself is what is asked: fs raises an error where it cannot open.
+  # Each entry's type is read with the listing, in one call that fails as a whole: a directory
+  # that can be listed but not searched (mode r--) lists its names and cannot stat them, so it
+  # is closed too. The type is the entry's own (lstat): a link is a link, found on Windows as
+  # elsewhere. Regular files, and links that do not lead to a directory, are files; a link to
+  # a directory is reported; a FIFO, socket or device is not a photo and is not read, since
+  # reading a FIFO blocks.
   walk <- function(d) {
-    names <- tryCatch(
-      basename(as.character(fs::dir_ls(d, all = FALSE))),
-      error = function(e) NULL
-    )
-    if (is.null(names)) {
+    info <- tryCatch(fs::dir_info(d, all = FALSE), error = function(e) NULL)
+    if (is.null(info)) {
       closed <<- c(closed, d)
       return(invisible())
     }
-    full <- join(d, names)
-    sub <- dir.exists(full)
-    files <<- c(files, full[!sub])
+    full <- join(d, basename(as.character(info$path)))
+    type <- as.character(info$type)
+    link <- type == "symlink"
+    link_dir <- link & dir.exists(full)
+    files <<- c(files, full[type == "file" | (link & !link_dir)])
     if (!recurse) return(invisible())
-    link <- sub & fs::is_link(full) # unlike Sys.readlink(), also on Windows
-    linked <<- c(linked, full[link])
-    for (s in full[sub & !link]) walk(s)
+    linked <<- c(linked, full[link_dir])
+    for (s in full[type == "directory"]) walk(s)
   }
   for (p in path[is_dir]) walk(p)
 

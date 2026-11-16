@@ -577,3 +577,28 @@ test_that("a value ExifTool returns as base64 is decoded", {
   )
   expect_identical(flk_index_read(png)$camera, "Café")
 })
+
+test_that("a directory that can be listed but not searched is reported, not an error", {
+  skip_on_os("windows")
+  skip_if(identical(Sys.info()[["user"]], "root"), "root searches any directory")
+  photos <- photos_copy()
+  closed <- file.path(photos, "site_a")
+  dir.create(file.path(closed, "deeper"))
+  Sys.chmod(closed, "644") # r--: its names can be read, its entries not stat'ed
+  withr::defer(Sys.chmod(closed, "755"))
+  cnd <- expect_warning(x <- flk_index_read(photos), class = "flick_unlisted")
+  expect_identical(cnd$paths, closed)
+  expect_identical(nrow(x), 10L)
+})
+
+test_that("a FIFO is not read as a photo", {
+  skip_on_os("windows")
+  mkfifo <- Sys.which("mkfifo")
+  skip_if_not(nzchar(mkfifo), "mkfifo is not available")
+  dir <- withr::local_tempdir()
+  file.copy(system.file("testdata", "photos", "site_c", "photo.png", package = "flick"), dir)
+  system2(mkfifo, shQuote(file.path(dir, "pipe.png")))
+  skip_if_not(file.exists(file.path(dir, "pipe.png")), "mkfifo did not make a FIFO")
+  x <- flk_index_read(dir)
+  expect_identical(basename(x$path), "photo.png")
+})

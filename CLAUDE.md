@@ -9,10 +9,16 @@ places it among NGE's packages is NewGraphEnvironment/soul#605.
 **Repository:** NewGraphEnvironment/flick
 **Primary Language:** R
 
-- **Scaffold only: no functions and no `flk_` exports.** flick#1 built the package skeleton,
-  checks, citation and soul's registry row (soul PR #883). Names, families, the boundary with bag, crate, peek
-  and chef, and the dependency survey are #3; functions wait
-  on NewGraphEnvironment/soul#542's storage policy and crate's photo-table schema.
+- **No functions yet, and no `flk_` exports.** flick#1 built the package skeleton, checks,
+  citation and soul's registry row (soul PR #883). #3 set the names, the families and the
+  boundary (Working Conventions, below) and surveyed the packages flick could build on.
+  Functions are written one family at a time, an issue each (#4 `index`, #5 `check`,
+  #6 `organise`, #7 `derive`, #8 `sheet`), and wait on NewGraphEnvironment/soul#542's storage
+  policy and crate's photo-table schema (NewGraphEnvironment/crate#67, filed 2026-11-16).
+- `research/README.md` indexes what is settled: `research/boundary.md` (every tool's relation
+  to flick, where each of fpr's 22 photo functions goes, and the columns flick asks of the
+  photo table) and `research/dependencies.md` (the survey, measured again with
+  `data-raw/dependencies_measure.R`). Read the survey before adding a dependency.
 - **The pkgdown site builds in CI and never deploys** (`deploy: false` in
   `.github/workflows/pkgdown.yaml`, and the job carries no `contents: write`), because Pages
   from a private repo is public. When flick goes public: set `deploy: true`, give the pkgdown
@@ -32,6 +38,34 @@ places it among NGE's packages is NewGraphEnvironment/soul#605.
 - Setup steps are recorded in `dev/dev.R`; the hex sticker is `data-raw/make_hexsticker.R`.
 
 ## Working Conventions
+
+### Names and families
+
+Every exported function is named `flk_<family>_<detail>`: the prefix, then the family's stem,
+then what the function does (owner, 2026-11-15, #3). Typing `flk_check_` lists every check, and
+each stem is one `reference:` section in `_pkgdown.yml`. The families follow what happens to a
+set of photos, in order.
+
+| stem | holds | a name of this shape |
+|---|---|---|
+| `index` | reading files on disk and their metadata (EXIF, checksum, size) into rows | `flk_index_read()` |
+| `check` | reporting what is wrong: missing views, duplicates, unreadable files | `flk_check_views()` |
+| `organise` | renaming photos and sorting them into folders | `flk_organise_rename()` |
+| `derive` | writing a changed copy of one photo: resized, converted, rotated | `flk_derive_resize()` |
+| `sheet` | making one image from many photos, for a report | `flk_sheet_tile()` |
+
+The names in the last column show the shape; each function is named when its family's issue
+writes it. `sheet` was the issue's `document`, renamed at the gate because
+`fpr_photo_document_all()` lists files and `devtools::document()` builds help. The tagline's
+"clean" has no stem: it is what `check` reports and `organise` or `derive` then acts on.
+
+**How to apply:** the stems are the `flk_families` vector in `R/flick-package.R`, and
+`tests/testthat/test-names.R` fails on an export that is off the scheme. A function that fits
+no family is a question for the owner, since a new stem is a new family: add the stem to
+`flk_families`, a section to `_pkgdown.yml` and a row here together.
+`pkgdown::check_pkgdown()` fails on a documented function that no section selects (measured
+with a temporary `flk_bogus_x()`), so a topic outside the five stems needs its own section or
+`@keywords internal`.
 
 ### Write for the day flick goes public
 
@@ -81,15 +115,28 @@ flick works on photos already on disk and never touches the network (owner, 2026
   resized copies live is soul#542's convention. flick holds no store and gets no storage
   package of its own.
 - **Interface: rows for crate's photo table.** A checksum and a path or store key are the seam
-  flick intends with trap. rtj's resolver (`photo_index()`, written for rtj#282 and extended
+  flick intends with trap. The checksum is SHA-256 (owner, 2026-11-15, #3): crate's receipts
+  already carry it for file parts. rtj's resolver (`photo_index()`, written for rtj#282 and extended
   to archive roots by rtj#284's first piece) matches photos by lowercased basename today, which a resized copy sharing an original's basename
   defeats; a checksum is what separates them.
+- **flick writes no matcher.** `trp_form_photos(x, cols, files)` already reports references
+  with no file and files nothing refers to, from a listing with `path` and optionally `size`
+  and `checksum`. flick's index rows are that listing, under those column names (#3). trap
+  passes a source's own checksum through (the code that reads it does not say which
+  algorithm it is) and records MD5 for its
+  snapshot files, so a listing's `checksum` has to say which algorithm it is before it is
+  compared with flick's.
+- **Removing a photo's metadata is flick's.** `rfp_photo_metadata_rm()` does it today through
+  ExifTool; the job moves to `derive` with a forwarder (soul#605, rule 3) when that family is
+  written (#3).
 - **peek takes the detection records made from the images**; camera images and their metadata
   are flick's (soul#605, NewGraphEnvironment/peek#7).
 
 **How to apply:** a function that would fetch, upload or decide where a file is stored belongs
-in bag or trap, not here. The boundary survey (#3) settles the rest against bag,
-crate, peek and chef.
+in bag or trap, not here. Before writing a function, check it against `research/boundary.md`,
+which holds each tool's relation to flick, the job each old function did and what it got
+wrong. flick reports the duplicates a check finds and does not delete them (owner,
+2026-11-16).
 
 <!-- BEGIN SOUL CONVENTIONS — DO NOT EDIT BELOW THIS LINE -->
 

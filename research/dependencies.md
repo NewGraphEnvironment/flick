@@ -318,7 +318,7 @@ a change nobody called breaking is not in this list. One line found was not a br
 
 The six scripts were adapted from a sibling package of ours, which ran the first survey of
 this kind. The main differences, besides the candidate list, the verdicts and the roles (the
-list is a summary, and the scripts' history in this repository is the record):
+list is a summary):
 
 - the CRAN clause, and the two columns it reads (`cran_deadline_read`, `cran_deadline`);
 - `Perl` as an install word;

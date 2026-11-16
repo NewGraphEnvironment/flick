@@ -9,7 +9,7 @@ copy, and runs data-raw/dependencies_rule_check.R there with its part 1 removed:
 the rule with columns the same rule wrote, so it would catch nearly everything and prove little.
 A defect the check does not notice is printed, and the script exits 1.
 
-Offline, about a minute. It changes nothing in the repo. When the rule's text changes, an entry
+Offline. It changes nothing in the repo. When the rule's text changes, an entry
 whose text is no longer found stops the run and says which: fix the entry, do not drop it.
 
 Not here: the order of clauses in the joined text, and the cases in "Equivalent" at the foot of

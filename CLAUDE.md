@@ -14,7 +14,7 @@ places it among NGE's packages is NewGraphEnvironment/soul#605.
   boundary (Working Conventions, below) and surveyed the packages flick could build on.
   Functions are written one family at a time, an issue each (#4 `index`, #5 `check`,
   #6 `organise`, #7 `derive`, #8 `sheet`), and wait on NewGraphEnvironment/soul#542's storage
-  policy and crate's photo-table schema, which is drafted and not yet filed.
+  policy and crate's photo-table schema (NewGraphEnvironment/crate#67, filed 2026-11-16).
 - `research/README.md` indexes what is settled: `research/boundary.md` (every tool's relation
   to flick, where each of fpr's 22 photo functions goes, and the columns flick asks of the
   photo table) and `research/dependencies.md` (the survey, measured again with
@@ -135,7 +135,8 @@ flick works on photos already on disk and never touches the network (owner, 2026
 **How to apply:** a function that would fetch, upload or decide where a file is stored belongs
 in bag or trap, not here. Before writing a function, check it against `research/boundary.md`,
 which holds each tool's relation to flick, the job each old function did and what it got
-wrong, and one open question: whether flick deletes the duplicates a check finds.
+wrong. flick reports the duplicates a check finds and never deletes a photo (owner,
+2026-11-16).
 
 <!-- BEGIN SOUL CONVENTIONS — DO NOT EDIT BELOW THIS LINE -->
 

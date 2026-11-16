@@ -4,7 +4,7 @@
 default branch, read through the GitHub API; the tool rows of our package registry; fpr's
 photo functions at `b2806d6`, and `data-raw/callers_count.py` for who calls them (log:
 `data-raw/logs/callers_count/20261116_*`) ·
-**Status:** settled at #3's plan gate; one question below is open.
+**Status:** settled at #3's plan gate, and by the owner's answer of 2026-11-16 on duplicates.
 
 ## One subject
 
@@ -14,8 +14,8 @@ flick works on photos already on disk and their metadata, and nothing else.
   an online camera-trap database. flick never touches the network.
 - **Storage is not flick's.** Where originals and resized copies live, and the store that
   holds them, belong to a separate package. flick holds no store.
-- **Interface: rows for a photo table** whose schema is to be registered in crate (it is not
-  registered yet). "What the photo table needs to carry", below, is what flick asks of it.
+- **Interface: rows for a photo table** whose schema is asked for in NewGraphEnvironment/crate#67
+  (it is not registered yet). "What the photo table needs to carry", below, is what flick asks of it.
 - **Out:** rows, files written where the caller says, and checks that report what is wrong.
   Never a formatted table or report prose.
 - **Detections:** a package that models detections takes the records made from camera
@@ -104,7 +104,7 @@ directly or passed by name. A count is of the clones on one machine, as last fet
 | `qa_df` | 9, 34 | sites with a missing or repeated view, as one table | `check` | by default it reads one project's survey workbooks; a repeat is detected by a column having become a list | a repeated view is a row that says so |
 | `qa_missing_all` | 8, 8 | sites with no photos at all | `check` | site ids are turned into numbers, so a site named with letters becomes `NA` | a site id that is not a number |
 | `qa2` | 0 | `qa` with a looser name match | not carried | the same job with a different pattern | covered by the pattern being an argument |
-| `remove_dupes` | 10, 76 | find repeated photos in a folder and delete them | `check` finds them; deleting is the open question below | two photos count as the same when taken in the same second by the same camera at the same ISO, so a burst loses frames; one file is deleted per group, so three copies leave two; nothing records what was deleted; EXIF is read through a Perl program | two different photos from one second are kept; two identical files with different names are found |
+| `remove_dupes` | 10, 76 | find repeated photos in a folder and delete them | `check` finds them; flick does not delete them (below) | two photos count as the same when taken in the same second by the same camera at the same ISO, so a burst loses frames; one file is deleted per group, so three copies leave two; nothing records what was deleted; EXIF is read through a Perl program | two different photos from one second are kept; two identical files with different names are found |
 | `rename` | 10, 36 | copy the photos a form names into a folder per site, with the view added to the name | `organise` | photo columns start `photo_`; five extra slots are written out by hand; every copy is named `.JPG` whatever it is, so a png is mislabelled; copies overwrite; a failed copy prints an alert and nothing is returned; two references with one file name collide | any number of slots; the extension is kept; nothing is overwritten unless asked; each failure is a row |
 | `folders` | 15, 82 | make a folder per site | `organise`, inside the function that fills them | none worth carrying | folders are made only for sites that get a photo |
 | `sort_metadat`, `time_prep`, `interval_idx`, `sort_plan` | 6, 6 each (`interval_idx` 0) | assign photos to sites by when they were taken, from a table of visits | `index` reads the time; `organise` sorts | it reads one project's workbooks itself; the last visit is given an end of 23:00; a photo in two visits breaks it; videos are dropped silently; it needs a global object | a photo in no visit is reported unassigned; a photo in two is reported ambiguous; the time zone is stated |
@@ -156,9 +156,8 @@ Against the Camtrap DP media table (version 1.0.2, 11 fields): `filePath`, `file
 checksum and no link from a copy to its original, so flick's rows can fill a media table but
 a media table cannot stand in for flick's rows.
 
-## Open question
+## Duplicates are reported, not deleted
 
-**Does flick delete duplicates?** `check` finds them. Deleting is the one job here that
-destroys a file, and the old function did it without a record. Either `organise` moves or
-removes what a check found, returning a row per file, or flick only reports and the caller
-deletes. The owner decides before the `organise` issue is started.
+`check` finds duplicates and returns them as rows. flick does not delete them (owner,
+2026-11-16): deleting is the one job here that destroys a file, and the old function did it
+without a record. What to do with a duplicate is the caller's decision.

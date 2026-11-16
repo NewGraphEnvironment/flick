@@ -188,14 +188,15 @@ Mine, not asked (mechanism or a conventional default):
 ## Owed at the end (reported, done after merge)
 
 - [ ] The merge (`/gh-pr-merge`): a separate instruction.
-- [ ] The crate issue for the photo-table schema: drafted and shown; filed on the owner's word.
+- [x] The crate issue for the photo-table schema: drafted and shown; filed on the owner's word.
+      Filed 2026-11-16 as NewGraphEnvironment/crate#67.
 - [ ] One home for the survey scripts: decided in the dependency-rule proposal, not here.
-- [ ] Whether flick deletes the duplicates a check finds or only reports them: the owner's
+- [x] Whether flick deletes the duplicates a check finds or only reports them: the owner's
       call, asked in the final report and recorded as open in `research/boundary.md` and #6.
-      No job was left without a family.
+      No job was left without a family. Answered 2026-11-16: report only.
 - [ ] Whether a CRAN fix-by date alone should bar a candidate (48 packages had one with no
       check error on the day): the owner's call, asked in the final report.
-- [ ] #4's body names the crate schema issue by number once it is filed.
+- [x] #4's body names the crate schema issue by number once it is filed.
 
 ## Plan review (2026-11-16)
 

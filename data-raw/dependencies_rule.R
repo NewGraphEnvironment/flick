@@ -2,7 +2,7 @@
 # first survey of this kind. What differs from that copy is listed in research/dependencies.md.
 #
 # The rule that bars a candidate from *use* (research/dependencies.md, "The three verdicts"),
-# as a function of one row of research/dependencies.csv. Sourced by
+# as a function of one row of research/dependencies.csv (#3). Sourced by
 # data-raw/dependencies_measure.R, which writes its result into the CSV, and by the two checks:
 # data-raw/dependencies_rule_check.R (offline) and data-raw/dependencies_fail_check.R (which
 # makes the measuring script's reads fail for real).

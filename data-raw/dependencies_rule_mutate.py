@@ -12,8 +12,9 @@ A defect the check does not notice is printed, and the script exits 1.
 Offline, about a minute. It changes nothing in the repo. When the rule's text changes, an entry
 whose text is no longer found stops the run and says which: fix the entry, do not drop it.
 
-Not here, because they change no answer the scripts can produce: the order of clauses in the
-joined text, and the cases in "Equivalent" at the foot of this file.
+Not here: the order of clauses in the joined text, and the cases in "Equivalent" at the foot of
+this file, which change no answer on any row the measuring script can write. A condition with
+no entry and no line there is a gap, not a decision.
 """
 import shutil
 import subprocess
@@ -166,6 +167,11 @@ MUTATIONS = {
     "columns: bundled labels dropped from needs": (
         NEEDS_COL, NEEDS_COL.replace("needs_named(as.list(tab[i, , drop = FALSE]))",
                                      "setdiff(needs_named(as.list(tab[i, , drop = FALSE])), names(bundled_word))")),
+    "licence asked of a candidate with no source read": (
+        "  if (on_cran || found) {\n    licence <- ", "  if (TRUE) {\n    licence <- "),
+    "separate installs asked of a candidate with no source read": (
+        "  if (on_cran || found) {\n    if (blank(row$deps_installed)) {",
+        "  if (TRUE) {\n    if (blank(row$deps_installed)) {"),
     "columns: a different date passed on": (
         "function(i) rule_apply(as.list(tab[i, , drop = FALSE]), as_of))",
         "function(i) rule_apply(as.list(tab[i, , drop = FALSE]), as_of - 400))"),

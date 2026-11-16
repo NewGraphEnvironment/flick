@@ -10,9 +10,10 @@
 # A clause either fires (`out`), cannot be tested from what was read (`untested`), or passes.
 
 # What a user installs apart from R packages even where CRAN ships binaries. Matched two ways:
+# Perl is one: Windows does not come with it. Matched
 # by a whole word, in any case, in a requirement that is not marked optional ("python3" counts,
 # "Pythonic" and the package rPython do not), and by a package the candidate brings.
-install_word <- c(JAGS = "\\bjags\\b", ExifTool = "\\bexiftool\\b", Python = "\\bpython[0-9.]*\\b")
+install_word <- c(JAGS = "\\bjags\\b", ExifTool = "\\bexiftool\\b", Python = "\\bpython[0-9.]*\\b", Perl = "\\bperl\\b")
 install_package <- c(
   rjags = "JAGS", jagsUI = "JAGS", runjags = "JAGS", R2jags = "JAGS",
   rstan = "Stan", StanHeaders = "Stan", cmdstanr = "Stan"
@@ -75,6 +76,14 @@ rule_apply <- function(row, as_of) {
 
   if (!on_cran && !found) out <- c(out, "no public source read")
   if (!blank(row$repo_named) && !found) untested <- c(untested, "the repo could not be read")
+  # A repo the reader's token can open is not thereby public. CRAN is a public source by itself.
+  if (found && !on_cran) {
+    if (blank(row$visibility)) {
+      untested <- c(untested, "whether the repo is public")
+    } else if (!identical(as.character(row$visibility), "public")) {
+      out <- c(out, "no public source read")
+    }
+  }
 
   if (on_cran || found) {
     licence <- if (on_cran) row$licence else row$repo_licence
@@ -171,7 +180,7 @@ rule_columns <- function(tab, as_of) {
 rule_inputs <- c(
   "role", "on_cran", "cran_published", "cran_checks", "cran_flavors", "cran_deadline_read", "cran_deadline",
   "licence", "system_requirements",
-  "deps_installed", "deps_unresolved", "system_requirements_deps", "repo_named", "gh_found",
+  "deps_installed", "deps_unresolved", "system_requirements_deps", "repo_named", "gh_found", "visibility",
   "cran_names_repo", "repo_behind_cran", "fork", "archived", "mirror", "description_read",
   "repo_licence", "repo_system_requirements", "commits_read", "commits_people", "owner_commits_read"
 )
@@ -184,7 +193,7 @@ read_failures <- list(
   repo = function(row) {
     row <- set_na(row, c(
       "cran_names_repo", "repo_behind_cran", "fork", "archived", "mirror", "description_read",
-      "repo_licence", "repo_system_requirements", "commits_read", "commits_people"
+      "repo_licence", "repo_system_requirements", "commits_read", "commits_people", "visibility"
     ))
     row$gh_found <- FALSE
     row$owner_commits_read <- FALSE

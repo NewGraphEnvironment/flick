@@ -113,6 +113,24 @@ search of CRAN titles and descriptions per role: `exif`, `jpeg`, `png`, `fastpng
 compute SHA-256. `tools::sha256sum()` is in base R from 4.5.0, so base R is a real "build"
 row for checksums.
 
+## The rule, amended before any measuring run (2026-11-16)
+
+The plan review read CRAN's `SystemRequirements` for two candidates and found the copied rule
+had no word for what they state (`Perl`), so the clause the plan said was known in advance
+(a package that needs ExifTool can be wrapped, not imported) would have passed both. Three
+amendments, committed before the first measuring run:
+
+- `Perl` is an install word: Windows does not come with it.
+- Off CRAN, a repository that is not public is "no public source read", and one whose
+  visibility was not read is untested. The copied rule asked only whether the reader's token
+  could open the repository.
+- The deadline field counts as read only when some package carries a deadline.
+
+`SystemRequirements` was then read for all 30 candidates, to see what else the rule has no word
+for: `libjpeg`, `libpng`, `OpenSSL`, `libuv`, `fftw3`, `libtiff`, `X11`, `libarmadillo` and
+zoneinfo. The rule check's new part 5 lists these after each run. None was added to the rule:
+they are classed by hand in `research/dependencies.md`.
+
 ## Errors Encountered
 
 | Error | Resolution |

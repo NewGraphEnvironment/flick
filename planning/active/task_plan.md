@@ -125,10 +125,15 @@ Mine, not asked (mechanism or a conventional default):
 - [x] Copy the six survey scripts and the log directory's README into `data-raw/`, changing
       only what names the package they came from. Each header says in words where it was
       adapted from and when. Record every changed line in `findings.md`.
-- [ ] Change the CRAN clause in `data-raw/dependencies_rule.R` to the one above, read the
+- [x] Change the CRAN clause in `data-raw/dependencies_rule.R` to the one above, read the
       `Deadline` field in the measuring script, and extend the rule's known-answer check and
-      its mutation table to cover the changed clause. Run both checks. **Commit the rule
-      before the first measuring run.**
+      its mutation table to cover the changed clause. **Commit the rule before the first
+      measuring run.**
+- [x] Amend the rule for what the plan review found, still before any measuring run: `Perl`
+      as an install word, a repository that is not public as no public source, and an unread
+      deadline as untested (review B2, G1, G6).
+- [ ] Run the rule's known-answer check and its mutation table after the first measuring run:
+      they read the measured CSV (review B1).
 - [x] Write `data-raw/dependencies_candidates.csv`: roles metadata, images, checksums,
       camera-trap media, files, argument checks and our own. Start from the issue's list
       (exifr, exiftoolr, magick, digest, openssl, camtrapdp, crate, bag), add what fpr's photo
@@ -140,10 +145,13 @@ Mine, not asked (mechanism or a conventional default):
 - [ ] Run the forced-failure check on three candidates, so a failed read is seen to be written
       as missing and never as a zero or an absence.
 - [ ] Spot-check three candidates' rows by hand against their CRAN and GitHub pages.
-- [ ] Read NEWS by hand for breaking changes, for the candidates recommended use or wrap, and
-      record what was read.
 
 ## Phase 4: Recommend
+
+- [ ] Read NEWS by hand for breaking changes, for the candidates recommended use or wrap, and
+      record what was read (moved here by the plan review, O2: the verdicts come first).
+- [ ] Give each "build our own" row a written scope, and class every required item the rule
+      has no word for (review G2, G4).
 
 - [ ] Write `research/dependencies.md`: provenance header (verified date, issue, produced by,
       log prefix), how to measure again, the rule, then one row per candidate with its
@@ -184,6 +192,10 @@ Mine, not asked (mechanism or a conventional default):
 - [ ] One home for the survey scripts: decided in the dependency-rule proposal, not here.
 - [ ] Any job that fits no family: the owner's call, asked in the final report.
 
+## Plan review (2026-11-16)
+
+`planning/active/review-plan.md` holds the reviewer's findings and what each changed.
+
 ## Validation
 
 - [ ] Tests pass
@@ -199,15 +211,20 @@ How each change is proved:
 - **Package:** `lintr::lint_package()` 0 lints; `devtools::test()`; `devtools::check()` 0
   errors, 0 warnings, 0 notes, as the scaffold left it; the tarball's top level unchanged
   (no `research/`, no `data-raw/`).
-- **The rule:** its known-answer check and mutation table pass with the changed clause, and
-  the rule's commit is older than the first measuring log.
+- **The rule:** its known-answer check and mutation table pass with the changed clause. The
+  cases include an error with a deadline, an error alone, a deadline alone, a FAILURE with a
+  deadline, the deadline unread and the checks unread; the mutants include the old clause
+  restored, a deadline alone barring, and an unread deadline passing. The commit that first
+  adds `research/dependencies.csv` descends from the rule's commits, and any later change to
+  the rule is listed with whether a `rule_out` cell moved.
 - **Survey:** the script runs end to end in one process; a second run reproduces every field
   that does not depend on the clock; three rows agree with a hand check; each forced failure
   is written as missing.
 - **Boundary:** `research/boundary.md` accounts for every tool row in the registry, counted
   against the file, and for all 22 of fpr's photo exports, counted against its `NAMESPACE`.
-- **Public standard:** the `git grep` in `CLAUDE.md` ("Write for the day flick goes public")
-  finds no private repo's name in any file this branch adds; each new issue body is read for
-  hosts, clients and project names before filing.
+- **Public standard:** the `git grep` in `CLAUDE.md` ("Write for the day flick goes public"),
+  with "camera-trap" excluded, finds no private repo's name in any file this branch changed
+  other than `CLAUDE.md`, in the branch's commit messages or in the PR body; each new issue
+  body is read for hosts, clients and project names before filing.
 - **CLAUDE.md:** nothing below the marker moved (`git diff` of the part below it is empty).
 - **Issues:** each filed or edited body re-read from GitHub afterwards.

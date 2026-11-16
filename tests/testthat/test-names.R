@@ -26,3 +26,12 @@ test_that("every exported function is named flk_<family>_<detail>", {
     character(0)
   )
 })
+
+test_that("the pkgdown reference sections are the families", {
+  # `_pkgdown.yml` is not in the built package, so this runs from the source tree only.
+  path <- testthat::test_path("..", "..", "_pkgdown.yml")
+  skip_if_not(file.exists(path), "_pkgdown.yml is not in the built package")
+  lines <- readLines(path)
+  selectors <- regmatches(lines, regexpr('starts_with\\("[^"]*"\\)', lines))
+  expect_identical(selectors, sprintf('starts_with("flk_%s_")', flick:::flk_families))
+})

@@ -1,0 +1,81 @@
+# Findings — `flk_index_*`: read photos and their metadata into rows (#4)
+
+## Issue context
+
+**If we do it:** one call turns a folder of photos into rows: where each file is, the SHA-256 of its bytes, its size, when and where it was taken and by which camera. Every other family reads those rows, and a file that cannot be read is a row that says so. **If we never do:** photos go on being found by pieces of their names, matched by file name alone, and a resized copy that shares its original's name goes on being mistaken for it.
+
+## Problem
+
+flick has no functions (#3 set their names and families). Listing photos is done today by three fpr functions, and `research/boundary.md` records what each assumes:
+
+- `fpr_photo_pull_by_str()` lists one site's photos whose names contain some text. Photos must live in `data/photos/<site>`, the default site is a global object, the text is read as a regular expression, and the working directory is cut out of the path.
+- `fpr_photo_document_all()` lists every photo under a directory, where a photo is a jpg, jpeg or png.
+- `fpr_photo_paths_to_copy()` picks a site's photos by view in a fixed order and keeps the first ten. The order is a table inside fpr, and ten is one submission's limit.
+
+Metadata is read through exifr, which has had no commit by a person in 12 months and needs Perl (`research/dependencies.md`). Nothing computes a checksum, so nothing can tell an original from a copy with the same name.
+
+## Proposed Solution
+
+The `index` family, `flk_index_<detail>()`: files on disk in, one row per file out.
+
+- **Read:** every file under the paths given, with the extensions that count as photos as an argument. Each row carries `path`, `checksum` (SHA-256, hex), `size`, and what the metadata gives: time taken and its offset from UTC (or that it has none), position, camera, pixel size and media type. A file that cannot be opened is a row with the reason.
+- **Site and view** are not guessed from names. A caller gives a rule (a pattern over the path, or a table that names them), and a file the rule does not place is reported.
+- The rows are shaped for the photo table in crate once that schema is registered, and for the file listing that the package holding our photo store already reads (`path`, `size`, `checksum`).
+
+Dependencies, from the survey, each provisional until tested here on fixture files:
+
+- checksums through digest, which gives the string crate's receipts hold;
+- metadata through exif for JPEG, with exiftoolr wrapped behind flick's function for what exif cannot read. If exif does not read the fixtures correctly, flick reads the tags itself.
+
+Tests, each on fixture files, that the old code fails:
+
+- a file name holding `.` or `(` is found by fixed text;
+- photos outside the working directory are listed with the path given;
+- an original and its resized copy with the same name are two rows with two checksums;
+- a JPEG with no EXIF block, and a file that is not an image at all, are rows that say so;
+- a time with no offset is not presented as UTC.
+
+## Waits on
+
+- ~~The photo-table schema in crate: NewGraphEnvironment/crate#67.~~ Done: released in crate v0.17.0 as `nge/photo_files` and `nge/photo_links`, two tables rather than one, with a three-column time; the comment below says what that changes here.
+
+Relates to #3
+
+
+
+
+## Comment of 2026-11-16 (crate v0.17.0)
+
+The photo schemas this waits on are registered in crate v0.17.0 (NewGraphEnvironment/crate#67, released as https://github.com/NewGraphEnvironment/crate/releases/tag/v0.17.0). Conform rows with `crate::crt_schema_conform(x, "nge", "photo_files")` and `crt_schema_conform(x, "nge", "photo_links")`.
+
+What changed from the shape this issue assumed:
+
+- **Two tables.** `photo_files` has one row per file, keyed by `(checksum, path)`; required are `path`, `checksum` (SHA-256 of the bytes, 64 lowercase hex, the same string `digest::digest(path, algo = "sha256", file = TRUE)` gives) and `size` (double, bytes). Site and view, and any form record, go in `photo_links` (`checksum`, `project`, then `form`, `source_version`, `record_id`, `site`, `view`), one row per thing a photo shows.
+- **Time is three columns.** `time` is a UTC instant, missing when the camera wrote no offset; `time_local` is the wall clock rewritten from EXIF's `YYYY:MM:DD HH:MM:SS` to `YYYY-MM-DDTHH:MM:SS`; `time_offset` is `+HH:MM`/`-HH:MM` (UTC as `+00:00`). Give `time` resolved: crate refuses text with a non-UTC offset but reads text with no zone as UTC.
+- **Position** is `gps_lon`, `gps_lat`, taken as EPSG:4326; EXIF's `GPSMapDatum` is not carried.
+- **Copies:** `derived_from` holds the original's checksum.
+- **Unreadable files:** the schema has no column for why; a column of the indexer's own passes `crt_schema_conform()` untouched. The `identified` grade (`crt_schema_grade()`) is false for a row whose `checksum`, `path` or `size` is missing.
+
+The reasoning is in crate's `decisions/nge/20261116_photo_tables.md`.
+
+
+## exif, read from its source (2026-11-16, Ironholds/exif default branch)
+
+- Parser is a bundled easyexif (`src/exif.h`); its `EXIFInfo` struct has no `OffsetTimeOriginal`.
+- `read_exif()` docs: absent values are `""` for character columns and `0` for numeric, so a
+  missing GPS position reads as 0, 0.
+- `read_exif_()` throws on the first file it cannot open or parse, so one bad file loses the
+  whole vector.
+- `image_width`/`image_height` come from EXIF tags, not the image frame.
+- `subject_distance` is filled from `copyright` (a bug, not one flick needs).
+
+## crate v0.17.0 photo schemas
+
+`nge/photo_files` (key `checksum`, `path`; required `path`, `checksum`, `size`) and
+`nge/photo_links` (key `checksum`, `project`, `site`, `view` for a link with no record).
+Extra columns pass `crt_schema_conform()`. crate#68 (open) may rename `nge` to `newgraph`.
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|

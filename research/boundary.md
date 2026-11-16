@@ -71,8 +71,9 @@ something flick's rows must agree with:
   same algorithm, so a listing's `checksum` is SHA-256 or says what it is. This goes to the
   schema issue in crate and to the store.
 - **Which clock.** That package notes that a photo's file name carries the camera's local
-  time while a form's record is in UTC, and so parses no file name. flick's `time` carries
-  its offset, or says it has none, for the same reason.
+  time while a form's record is in UTC, and so parses no file name. flick's rows carry the
+  camera's wall clock and its offset, or say it has none, and give an instant in UTC only
+  with the offset, for the same reason.
 - **One name, several files.** The field-data scripts record a name with more than one path
   as ambiguous, and do not pick one. flick's rows keep every path; a `check` reports the
   shared name, and nothing chooses between them.

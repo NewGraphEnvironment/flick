@@ -26,7 +26,7 @@
 #' size), and `problem` says what to install.
 #'
 #' @param path Character. Directories to list, or files to read. A file given by path is read
-#'   whatever its extension.
+#'   whatever its extension. Listing skips hidden files (names starting with `.`).
 #' @param ext Character. The extensions that count as photos when a directory is listed,
 #'   matched in any case. `NULL` lists every file.
 #' @param contains A string, or `NULL`. Keep only files whose name contains this text, read as
@@ -56,6 +56,8 @@
 #' @examples
 #' photos <- system.file("testdata", "photos", package = "flick")
 #' x <- flk_index_read(photos)
+#' # Paths are as listed from `photos`; shown here below it.
+#' x$path <- sub(paste0(photos, "/"), "", x$path, fixed = TRUE)
 #' x[, c("path", "time_local", "time_offset", "camera", "problem")]
 #'
 #' # The original and its resized copy share a name, not a checksum or a size.

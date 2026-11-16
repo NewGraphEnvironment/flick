@@ -14,3 +14,4 @@
 - Phase 4: `flk_index_link()`, 38 tests; 152 pass in all; mutation checks on both functions go red
 - Phase 5: the ExifTool backend landed with Phase 3 (`41a2741`); its tests pass with ExifTool 13.55
 - Phase 6: exif run on the fixtures (log `data-raw/logs/exif_compare/20261116_*`); research/dependencies.md and boundary.md revised
+- Phase 7: README example with real output, NEWS, CLAUDE.md (above the marker), roxygen; check_pkgdown clean

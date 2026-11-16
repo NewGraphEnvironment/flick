@@ -279,6 +279,10 @@ cases <- list(
   k("cran", "not on CRAN, not ours", list(on_cran = FALSE), out = "not on CRAN"),
   k("ours", "no source at all", list(gh_found = FALSE, repo_named = NA), out = "no public source read"),
   k("ours", "our repo could not be read", list(gh_found = FALSE),
+    out = "no public source read", untested = "the repo could not be read"),
+  # With nothing read at all, the clauses that need a source say nothing: one mark, not three.
+  k("ours", "our repo could not be read, and so neither its licence nor what it installs",
+    list(gh_found = FALSE, repo_licence = NA, description_read = NA, deps_installed = NA),
     out = "no public source read", untested = "the repo could not be read")
 )
 case_rows <- lapply(seq_along(cases), function(i) {

@@ -1,0 +1,29 @@
+callers_count: 22 fpr_photo_* exports, as of 2026-11-16
+clones read: 175 distinct origins other than fpr; 27 with a hit; 1 clones with no origin or no origin/HEAD, not read
+function	repos calling	called directly	passed by name	repos that only mention it	years	repos calling a local copy	calls of a local copy
+fpr_photo_amalg_cv	13	2	16	1	2022, 2023, 2024, 2025	2	2
+fpr_photo_change_ext	0	0	0	1	-	2	3
+fpr_photo_document_all	14	0	43	1	2021, 2022, 2023, 2024, 2025	0	0
+fpr_photo_ext_to_change	0	0	0	1	-	0	0
+fpr_photo_folders	14	0	78	2	2021, 2022, 2023, 2024, 2025	0	0
+fpr_photo_interval_idx	0	0	0	1	-	0	0
+fpr_photo_paths_to_copy	14	0	47	2	2021, 2022, 2023, 2024, 2025	0	0
+fpr_photo_paths_to_copy_phase2	0	0	0	1	-	0	0
+fpr_photo_pull_by_str	14	444	0	4	2020, 2021, 2022, 2023, 2024, 2025	0	0
+fpr_photo_qa	13	36	0	1	2021, 2022, 2023, 2024, 2025	1	1
+fpr_photo_qa2	0	0	0	2	-	0	0
+fpr_photo_qa_df	9	35	0	1	2023, 2024, 2025	0	0
+fpr_photo_qa_missing_all	8	8	0	1	2023, 2024, 2025	0	0
+fpr_photo_remove_dupes	10	76	0	1	2023, 2024, 2025	0	0
+fpr_photo_rename	11	38	0	4	2023, 2024, 2025	0	0
+fpr_photo_rename_ext	0	0	0	3	-	0	0
+fpr_photo_resize_batch	10	42	0	2	2023, 2024, 2025	0	0
+fpr_photo_resize_convert	7	3	10	4	2022, 2023	0	0
+fpr_photo_rotate	1	1	0	1	2023	0	0
+fpr_photo_sort_metadat	5	0	5	1	2021, 2022	1	1
+fpr_photo_sort_plan	5	0	5	1	2021, 2022	0	0
+fpr_photo_time_prep	5	5	0	1	2021, 2022	0	0
+with a caller: 16 of 22
+with no caller: fpr_photo_change_ext, fpr_photo_ext_to_change, fpr_photo_interval_idx, fpr_photo_paths_to_copy_phase2, fpr_photo_qa2, fpr_photo_rename_ext
+passed by name only: fpr_photo_document_all, fpr_photo_folders, fpr_photo_paths_to_copy, fpr_photo_sort_metadat, fpr_photo_sort_plan
+names matched that are not fpr exports: 5

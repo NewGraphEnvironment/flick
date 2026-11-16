@@ -5,8 +5,8 @@
 #
 #   Rscript data-raw/dependencies_fail_check.R
 #
-# Needs the network: it runs the measuring script thirteen times on three or four candidates,
-# about four minutes in all, into temporary directories. Nothing under research/ is touched.
+# Needs the network: it runs the measuring script thirteen times on three candidates, a few
+# minutes in all, into temporary directories. Nothing under research/ is touched.
 #
 # For each read it compares, column by column, the row the script wrote with the row
 # `read_failures` in dependencies_rule.R predicts from an untouched run (a read with no entry
@@ -47,8 +47,11 @@ if (length(unused)) {
 # What the tables must print for a read that failed, cell by cell: the column (1 is the package),
 # the text, and the rows the read fills that cell in. Six reads print the same words, so asking
 # only whether the words appear somewhere would let one read's cell vouch for another's.
+# A cell can hold two reads' results, joined by "; " (test files and coverage; packages installed
+# and what else is needed). `part` names which one: that part must read exactly `text`, and the
+# cell's other parts must read as they did untouched. With no `part` the whole cell is `text`.
 # Releases and tags have no cell.
-shown <- function(col, text, where = "all") list(col = col, text = text, where = where)
+shown <- function(col, text, where = "all", part = NA) list(col = col, text = text, where = where, part = part)
 shows <- list(
   repo = list(
     shown(5, "no repo read"), shown(6, "no repo read"), shown(7, "no repo read"),
@@ -57,12 +60,25 @@ shows <- list(
   ),
   DESCRIPTION = list(shown(4, "not read", "off CRAN"), shown(8, "not read", "off CRAN")),
   commits = list(shown(5, "not read")),
-  tree = list(shown(6, "not read;"), shown(8, "compiled: not read", "off CRAN")),
+  tree = list(shown(6, "not read", part = 1), shown(8, "compiled: not read", "off CRAN", part = 2)),
   issues = list(shown(7, "not read")),
-  coverage = list(shown(6, "; not read")),
+  coverage = list(shown(6, "not read", part = 2)),
   "r-universe" = list(shown(3, "not read", "off CRAN")),
   downloads = list(shown(3, "not read", "on CRAN"))
 )
+# How many of the candidates each read is made for: all of them, but download counts are asked
+# of CRAN alone.
+asked_of <- function(name, on_cran) if (name == "downloads") sum(on_cran) else length(on_cran)
+parts_of <- function(cell) strsplit(cell, "; ", fixed = TRUE)[[1]]
+holds <- function(want, now, was) {
+  if (is.na(want$part)) {
+    return(identical(now, want$text) && !identical(was, want$text))
+  }
+  now <- parts_of(now)
+  was <- parts_of(was)
+  length(now) == length(was) && length(now) >= want$part && identical(now[want$part], want$text) &&
+    !identical(was[want$part], want$text) && identical(now[-want$part], was[-want$part])
+}
 cell_of <- function(lines, pkg, col) {
   parts <- lapply(strsplit(lines, "|", fixed = TRUE), trimws)
   hit <- which(vapply(parts, function(x) identical(x[2], pkg), logical(1)))
@@ -107,6 +123,10 @@ for (name in names(reads)) {
   got <- measure(reads[[name]], pkgs)
   cat("\n", name, ": made to fail ", got$forced, " time(s)\n", sep = "")
   if (got$forced == 0) wrong <- c(wrong, paste(name, "never failed: the pattern matches no read"))
+  asked <- asked_of(name, as.logical(base$tab$on_cran))
+  if (got$forced != asked) {
+    wrong <- c(wrong, sprintf("%s: made to fail %d time(s), where %d candidate(s) are asked", name, got$forced, asked))
+  }
   model <- if (is.null(read_failures[[name]])) identity else read_failures[[name]]
   for (i in seq_along(pkgs)) {
     predicted <- model(as.list(base$tab[i, , drop = FALSE]))
@@ -135,8 +155,10 @@ for (name in names(reads)) {
       for (pkg in touched) {
         now <- cell_of(got_cells, pkg, want$col)
         was <- cell_of(base_cells, pkg, want$col)
-        if (!grepl(want$text, now, fixed = TRUE) || grepl(want$text, was, fixed = TRUE)) {
-          wrong <- c(wrong, sprintf("%s, %s: column %d reads '%s', not '%s'", name, pkg, want$col, now, want$text))
+        if (!holds(want, now, was)) {
+          wrong <- c(wrong, sprintf("%s, %s: column %d reads '%s', where %s should be '%s' and nothing else changed",
+                                    name, pkg, want$col, now,
+                                    if (is.na(want$part)) "it" else paste("part", want$part), want$text))
         }
         listed[[pkg]] <- c(listed[[pkg]], want$col)
       }
@@ -184,5 +206,7 @@ for (p in setdiff(peers, unread)) {
 if (after$forced != 1) wrong <- c(wrong, "the commits read of one repo was not the one read made to fail")
 
 if (length(wrong)) stop("the model of a failed read is not what the script writes: ", paste(wrong, collapse = "; "))
-cat("\nfail check passed: ", length(sites), " reads in the measuring script, ", length(reads),
-    " that fill a column each failed for real on ", length(pkgs), " candidates, each row as modelled\n", sep = "")
+cat("\nfail check passed: ", length(sites), " reads in the measuring script; each of the ", length(reads),
+    " that fill a column failed for real on every candidate it is made for (downloads on ",
+    sum(as.logical(base$tab$on_cran)), " of ", length(pkgs), ", the rest on all ", length(pkgs),
+    "), each row as modelled\n", sep = "")

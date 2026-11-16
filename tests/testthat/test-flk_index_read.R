@@ -304,3 +304,34 @@ test_that("a segment whose length is under 2 is malformed, not cut short", {
   m <- jpeg_meta(b)
   expect_identical(m$problems, "a JPEG segment is malformed")
 })
+
+test_that("a directory that cannot be opened is reported, and the rest are read", {
+  skip_on_os("windows")
+  skip_if(identical(Sys.info()[["user"]], "root"), "root opens any directory")
+  photos <- photos_copy()
+  closed <- file.path(photos, "site_a")
+  Sys.chmod(closed, "000")
+  withr::defer(Sys.chmod(closed, "755"))
+  cnd <- expect_warning(x <- flk_index_read(photos), class = "flick_unlisted")
+  expect_identical(cnd$paths, closed)
+  expect_identical(nrow(x), 10L)
+  cnd2 <- expect_warning(y <- flk_index_read(closed), class = "flick_unlisted")
+  expect_identical(cnd2$paths, closed)
+  expect_identical(nrow(y), 0L)
+})
+
+test_that("an Exif IFD pointer written as type 13 (IFD) is followed", {
+  photos <- photos_copy()
+  src <- file.path(photos, "site_a", "IMG_0001.JPG")
+  b <- readBin(src, "raw", file.size(src))
+  # IMG_0001 is little-endian: the Exif pointer entry starts 69 87 04 00 (tag 0x8769, LONG).
+  at <- which(b[-(length(b) - 0:2)] == as.raw(0x69) & b[-c(1, length(b) - 0:1)] == as.raw(0x87) &
+                b[-c(1:2, length(b))] == as.raw(0x04) & b[-(1:3)] == as.raw(0x00))
+  expect_length(at, 1L)
+  b[at + 2L] <- as.raw(13)
+  typed <- file.path(photos, "type13.jpg")
+  writeBin(b, typed)
+  x <- flk_index_read(typed)
+  expect_identical(x$time_local, "2024-07-14T10:32:05")
+  expect_identical(x$time_offset, "-07:00")
+})

@@ -7,13 +7,16 @@
 #'
 #' A link is to the photo's bytes, its `checksum`, so a file whose bytes sit at two paths
 #' at one site is one link, and a photo placed at two sites is two. A file that could not be
-#' read has no checksum, so it is reported and not linked.
+#' read has no checksum, and an empty file or one that is not an image or video has no
+#' `media_type`: neither is a photo, so each is reported and not linked. (Every empty file
+#' has the same checksum, so linking them would join every empty file to every site.)
 #'
 #' Linking a photo to a form record (`form`, `source_version`, `record_id`) is matching a
 #' form's photo references to files, which flick leaves to the package holding the photo
 #' store: those columns are `NA` here.
 #'
-#' @param x A data frame from [flk_index_read()], or any with `path` and `checksum`.
+#' @param x A data frame from [flk_index_read()], or any with `path` and `checksum`. Where it
+#'   has a `media_type` column, rows with none are not linked.
 #' @param project A string: the dataset the photos belong to.
 #' @param rule Either a regular expression (Perl syntax) matched against `path`, with named
 #'   groups `site` and/or `view` that capture them, or a data frame with a `path` column and
@@ -27,7 +30,8 @@
 #'
 #'   Two classed warnings report what is not linked, each carrying the paths in its `paths`
 #'   field: `flick_unplaced` for files the rule gives neither a site nor a view, and
-#'   `flick_unlinkable` for rows with no checksum.
+#'   `flick_unlinkable` for rows that are not a readable photo (no checksum, or no media
+#'   type).
 #' @export
 #'
 #' @examples
@@ -35,12 +39,14 @@
 #' x <- flk_index_read(photos, ext = "jpg")
 #'
 #' # A folder per site: the files outside site_a and site_b are reported, not guessed.
+#' report <- function(w) {
+#'   message(class(w)[1], ": ", paste(basename(w$paths), collapse = ", "))
+#'   invokeRestart("muffleWarning")
+#' }
 #' links <- withCallingHandlers(
 #'   flk_index_link(x, project = "example", rule = "/(?<site>site_[ab])/"),
-#'   flick_unplaced = function(w) {
-#'     message("Not placed: ", paste(basename(w$paths), collapse = ", "))
-#'     invokeRestart("muffleWarning")
-#'   }
+#'   flick_unplaced = report,
+#'   flick_unlinkable = report
 #' )
 #' links[, c("checksum", "site", "view")]
 #'
@@ -64,7 +70,9 @@ flk_index_link <- function(x, project, rule) {
   path <- as.character(x$path)
   place <- if (is.character(rule)) link_by_pattern(path, rule) else link_by_table(path, rule)
 
+  # Not a readable photo: no checksum, or (where the column exists) no media type.
   no_checksum <- is.na(x$checksum)
+  if ("media_type" %in% names(x)) no_checksum <- no_checksum | is.na(x$media_type)
   placed <- !is.na(place$site) | !is.na(place$view)
   unplaced <- path[!placed & !no_checksum]
   if (length(unplaced)) {
@@ -79,7 +87,7 @@ flk_index_link <- function(x, project, rule) {
   if (any(no_checksum)) {
     cli::cli_warn(
       c(
-        "{sum(no_checksum)} file{?s} {?has/have} no checksum, so {?it is/they are} not linked.",
+        "{sum(no_checksum)} file{?s} {?is/are} not a readable photo, so {?it is/they are} not linked.",
         i = "The paths are in the warning's {.field paths} field; {.field problem} says why."
       ),
       class = "flick_unlinkable", paths = path[no_checksum]

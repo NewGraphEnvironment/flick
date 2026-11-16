@@ -122,3 +122,13 @@ ExifTool's `SourceFile` is the `~`-expanded path, so a `~` path lost all non-JPE
 built zero-row frames by recycling a scalar; a JPEG cut after its frame was reported as cut
 before it, and a segment length under 2 as cut short; `match()` paired an NA path with an
 NA table path.
+
+## Code-check round 2 (`review-round2.md`)
+
+Three findings, none inside a round 1 fix; all fixed, each test fails with its bug restored:
+an IFD pointer of TIFF type 13 was dropped by `read_ifd()` (time, offset and position lost
+with no problem); `list.files()` passes over a directory it cannot open, so its files were
+neither rows nor problems (now a `flick_unlisted` warning, and the directory given is always
+checked, since `list.dirs()` on a closed one returns nothing); empty files and non-images
+were linked to sites (every empty file shares one SHA-256), now `flick_unlinkable` when
+`media_type` is NA.

@@ -5,8 +5,14 @@
 
 cols_photo_links <- c("checksum", "project", "form", "source_version", "record_id", "site", "view")
 
+# The fixtures' readable photos: the empty file and the text file are not linked (tested below).
+photo_rows <- function(...) {
+  x <- flk_index_read(...)
+  x[!is.na(x$media_type), ]
+}
+
 test_that("a pattern with named groups places each photo, as photo_links rows", {
-  x <- flk_index_read(photos_copy(), ext = "jpg")
+  x <- photo_rows(photos_copy(), ext = "jpg")
   rule <- "/(?<site>site_[a-c])/(?<view>IMG)_"
   # Only the IMG_ files are placed; the rest are reported.
   expect_warning(y <- flk_index_link(x, "example", rule), class = "flick_unplaced")
@@ -21,7 +27,7 @@ test_that("a pattern with named groups places each photo, as photo_links rows", 
 })
 
 test_that("a group the pattern has but a path does not fill is NA, and one group is enough", {
-  x <- flk_index_read(photos_copy())
+  x <- photo_rows(photos_copy())
   y <- flk_index_link(x, "example", "/(?<site>site_[a-c])/")
   expect_true(all(is.na(y$view)))
   expect_setequal(y$site, c("site_a", "site_b", "site_c"))
@@ -48,7 +54,7 @@ test_that("one photo at two sites is two links", {
 })
 
 test_that("a file the rule does not place is reported by path and gets no link", {
-  x <- flk_index_read(photos_copy())
+  x <- photo_rows(photos_copy())
   cnd <- expect_warning(
     y <- flk_index_link(x, "example", "/(?<site>site_[ab])/"),
     class = "flick_unplaced"
@@ -93,9 +99,9 @@ test_that("a table rule places by path as written, site and view each optional",
 test_that("a pattern reads the path as given, so relative and absolute differ", {
   photos <- photos_copy()
   rule <- "^photos/(?<site>[^/]+)/"
-  expect_warning(flk_index_link(flk_index_read(photos), "example", rule), class = "flick_unplaced")
+  expect_warning(flk_index_link(photo_rows(photos), "example", rule), class = "flick_unplaced")
   withr::local_dir(dirname(photos))
-  expect_no_warning(flk_index_link(flk_index_read("photos"), "example", rule))
+  expect_no_warning(flk_index_link(photo_rows("photos"), "example", rule))
 })
 
 test_that("bad arguments are refused", {
@@ -118,4 +124,17 @@ test_that("an unknown path is not matched to an unknown path in a table rule", {
   rule <- data.frame(path = c(NA, "b.jpg"), site = c("wrong", "s"))
   expect_warning(y <- flk_index_link(x, "example", rule), class = "flick_unplaced")
   expect_identical(nrow(y), 0L)
+})
+
+test_that("an empty file and a file that is not an image are not linked", {
+  x <- flk_index_read(file.path(photos_copy(), "site_b"))
+  cnd <- expect_warning(
+    y <- flk_index_link(x, "example", "/(?<site>site_b)/"),
+    class = "flick_unlinkable"
+  )
+  expect_setequal(basename(cnd$paths), c("empty.jpg", "not_an_image.jpg"))
+  bad <- x$checksum[basename(x$path) %in% c("empty.jpg", "not_an_image.jpg")]
+  expect_false(any(y$checksum %in% bad))
+  # Without a media_type column, only the checksum decides.
+  expect_no_warning(flk_index_link(x[c("path", "checksum")], "example", "/(?<site>site_b)/"))
 })

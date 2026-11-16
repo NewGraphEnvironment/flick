@@ -200,6 +200,10 @@ moves a verdict.
   non-breaking space. Each hit was then read. tidyr, purrr and stringr were added to the read.
 - Two statements in this file were false and are corrected above, one of them a set of line
   counts that were never measured.
+- **The forced-failure check, run again** (04:56Z to 05:02Z, beside a second copy): passes
+  with the complement held. Against a copy whose table script prints a licence as "none
+  stated" when the repo itself was unread, it fails: `repo, crate: column 4 reads 'none
+  stated', not 'not read'`.
 
 ## Errors Encountered
 

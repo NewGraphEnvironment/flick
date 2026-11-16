@@ -24,4 +24,5 @@
   track; added the second survey's findings to the dependency-rule proposal. Each body read
   back: no private repo's name in any of #3 to #8
 - `/code-check branch` round 1 (spawned 04:04Z, reported 04:27Z): 9 findings, all fixed
-- Next: round 2, then archive and the PR
+- Round 2 (spawned 04:38Z, reported 04:54Z): 6 findings, 5 inside round 1's fixes, all fixed
+- Next: round 3, asked for the mechanism and an enumeration; then archive and the PR

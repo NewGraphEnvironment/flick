@@ -15,3 +15,6 @@
 - Phase 5: the ExifTool backend landed with Phase 3 (`41a2741`); its tests pass with ExifTool 13.55
 - Phase 6: exif run on the fixtures (log `data-raw/logs/exif_compare/20261116_*`); research/dependencies.md and boundary.md revised
 - Phase 7: README example with real output, NEWS, CLAUDE.md (above the marker), roxygen; check_pkgdown clean
+- devtools::check(): 0 errors, 0 warnings, 1 note (unable to verify current time: the environment)
+- Phase 8: crate#68 names the photo indexer as a caller (in words); #4 body gained `## Decisions`
+- Next: /code-check branch

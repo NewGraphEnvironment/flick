@@ -136,15 +136,15 @@ DateTime, which record other events.
   - the README's "no functions yet" line, with an example and its real output
   - CLAUDE.md's "No functions yet" bullet
   - NEWS
-- [ ] `devtools::document()`, `lintr::lint_package()`, `pkgdown::check_pkgdown()`, `devtools::check()`
+- [x] `devtools::document()`, `lintr::lint_package()`, `pkgdown::check_pkgdown()`, `devtools::check()`
 
 ## Phase 8: Issues
-- [ ] crate#68 body: add the photo indexer as a caller passing `"nge"`, in words (crate is
+- [x] crate#68 body: add the photo indexer as a caller passing `"nge"`, in words (crate is
   public and flick is private)
-- [ ] flick#4 body: add `## Decisions` (this section) and the two-function split
+- [x] flick#4 body: add `## Decisions` (this section) and the two-function split
 
 ## Validation
-- [ ] Tests pass (`devtools::test()` and `devtools::check()`, 0 errors, 0 warnings)
+- [x] Tests pass (`devtools::test()` and `devtools::check()`, 0 errors, 0 warnings)
 - [ ] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion

@@ -23,10 +23,9 @@
   edited #3's body once; edited the umbrella issue's flick rows and attached #3 to #8 to its
   track; added the second survey's findings to the dependency-rule proposal. Each body read
   back: no private repo's name in any of #3 to #8
-- `/code-check branch` round 1 (spawned 04:04Z, reported 04:27Z): 9 findings, all fixed
-- Round 2 (spawned 04:38Z, reported 04:53Z): 6 findings, 5 inside round 1's fixes. Five fixed;
-  the sixth (two statements in `findings.md`) was corrected wrongly and fixed in round 3
-- Round 3 (spawned 05:02Z, reported 05:33Z): mechanism and enumeration. 211 statements, 21 not
-  holding, and 9 findings, 2 inside round 2's fixes. Fixed with scripts first and prose last
-- Review agents on this task: four (a plan review and three code-check rounds)
-- Next: archive and the PR
+- `/code-check branch`, four rounds so far, each in `planning/active/review-round<N>.md` with
+  the commits after it as the answer: round 1 (spawned 04:04Z) 9 findings; round 2 (04:38Z) 6,
+  five inside round 1's fixes; round 3 (05:02Z), asked for the mechanism and an enumeration,
+  9, two inside round 2's fixes; round 4 (05:48Z) 7, all inside round 3's fixes
+- Review agents on this task so far: five (a plan review and four code-check rounds)
+- Next: round 5 on round 4's fixes; then archive and the PR

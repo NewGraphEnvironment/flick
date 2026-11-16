@@ -1,6 +1,6 @@
 # Check the rule against research/dependencies.csv, offline, in a second or two (#3).
 # Adapted on 2026-11-16 from the survey scripts of a sibling package of ours, which ran the
-# first survey of this kind. What differs from that copy is listed in research/dependencies.md.
+# first survey of this kind. The main differences from that copy are in research/dependencies.md.
 #
 #   Rscript data-raw/dependencies_rule_check.R
 #

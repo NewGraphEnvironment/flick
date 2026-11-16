@@ -1,12 +1,12 @@
 # Make each read in data-raw/dependencies_measure.R fail for real, and hold the checks' model of
 # a failed read to what the script then wrote (#3).
 # Adapted on 2026-11-16 from the survey scripts of a sibling package of ours, which ran the
-# first survey of this kind. What differs from that copy is listed in research/dependencies.md.
+# first survey of this kind. The main differences from that copy are in research/dependencies.md.
 #
 #   Rscript data-raw/dependencies_fail_check.R
 #
-# Needs the network: it runs the measuring script thirteen times on three candidates, a few
-# minutes in all, into temporary directories. Nothing under research/ is touched.
+# Needs the network: it runs the measuring script thirteen times on three candidates, into
+# temporary directories. Nothing under research/ is touched.
 #
 # For each read it compares, column by column, the row the script wrote with the row
 # `read_failures` in dependencies_rule.R predicts from an untouched run (a read with no entry
@@ -50,8 +50,12 @@ if (length(unused)) {
 # A cell can hold two reads' results, joined by "; " (test files and coverage; packages installed
 # and what else is needed). `part` names which one: that part must read exactly `text`, and the
 # cell's other parts must read as they did untouched. With no `part` the whole cell is `text`.
+# `starts` asks only that the part begin with `text`: what else a package needs is listed after
+# "compiled: not read" in the same part, for a candidate that needs something.
 # Releases and tags have no cell.
-shown <- function(col, text, where = "all", part = NA) list(col = col, text = text, where = where, part = part)
+shown <- function(col, text, where = "all", part = NA, starts = FALSE) {
+  list(col = col, text = text, where = where, part = part, starts = starts)
+}
 shows <- list(
   repo = list(
     shown(5, "no repo read"), shown(6, "no repo read"), shown(7, "no repo read"),
@@ -60,7 +64,9 @@ shows <- list(
   ),
   DESCRIPTION = list(shown(4, "not read", "off CRAN"), shown(8, "not read", "off CRAN")),
   commits = list(shown(5, "not read")),
-  tree = list(shown(6, "not read", part = 1), shown(8, "compiled: not read", "off CRAN", part = 2)),
+  tree = list(
+    shown(6, "not read", part = 1), shown(8, "compiled: not read", "off CRAN", part = 2, starts = TRUE)
+  ),
   issues = list(shown(7, "not read")),
   coverage = list(shown(6, "not read", part = 2)),
   "r-universe" = list(shown(3, "not read", "off CRAN")),
@@ -76,8 +82,9 @@ holds <- function(want, now, was) {
   }
   now <- parts_of(now)
   was <- parts_of(was)
-  length(now) == length(was) && length(now) >= want$part && identical(now[want$part], want$text) &&
-    !identical(was[want$part], want$text) && identical(now[-want$part], was[-want$part])
+  reads <- function(x) if (want$starts) startsWith(x, want$text) else identical(x, want$text)
+  length(now) == length(was) && length(now) >= want$part && reads(now[want$part]) &&
+    !reads(was[want$part]) && identical(now[-want$part], was[-want$part])
 }
 cell_of <- function(lines, pkg, col) {
   parts <- lapply(strsplit(lines, "|", fixed = TRUE), trimws)

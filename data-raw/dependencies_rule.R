@@ -1,5 +1,5 @@
 # Adapted on 2026-11-16 from the survey scripts of a sibling package of ours, which ran the
-# first survey of this kind. What differs from that copy is listed in research/dependencies.md.
+# first survey of this kind. The main differences from that copy are in research/dependencies.md.
 #
 # The rule that bars a candidate from *use* (research/dependencies.md, "The three verdicts"),
 # as a function of one row of research/dependencies.csv (#3). Sourced by

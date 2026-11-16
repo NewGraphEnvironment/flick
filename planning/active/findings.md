@@ -239,6 +239,35 @@ a verdict.
 - **One cell test passed only because of the candidate it ran on.** It now asks that the cell
   begin with the words, so a candidate that needs something more passes too.
 
+## Code check, round 5, and how the review ended (2026-11-16)
+
+Three findings, in `planning/active/review-round5.md`, all inside round 4's fixes. The
+reviewer recounted the callers by two methods of its own and both agree with the log for all
+22 functions; it found no stale count in any tracked file or in issues #3 to #8.
+
+- **The document check did not ask whether it had found every function.** With a row deleted,
+  or with every row renamed and every count wrong, it said "agrees". It now requires each of
+  fpr's 22 photo functions in exactly one row with its count, and prints how many it compared.
+- **Two sentences** (that the scripts' history is the record of what differs from the copy;
+  that four reworded sentences were each shorter) were false and are deleted.
+
+Findings by round: 9, 6, 9, 7, 3. Rounds 2 to 5 each found defects inside the previous
+round's fixes, and none moved a verdict or a `rule_out` cell. The loop ended on an
+enumeration, not on a quiet round: the last fix adds one guard and no new claim about the
+tree, and the guard was run against six planted faults in a copy.
+
+| planted in `research/boundary.md` | the script's answer |
+|---|---|
+| nothing | `agrees with this count: 22 functions compared`, exit 0 |
+| the row for `rotate` deleted | `fpr_photo_rotate: named in 0 rows of the table, not one`, exit 1 |
+| every row renamed to full names, every count 99, 99 | each function `named in 0 rows`, exit 1 |
+| one count changed (`qa_df` 9, 34 to 9, 35) | `the document says '9, 35', the count is '9, 34'`, exit 1 |
+| the row for `rotate` given twice | `named in 2 rows of the table, not one`, exit 1 |
+| the grouped row's count changed (6, 6 to 5, 5) | three functions, `the document says '5, 5', the count is '6, 6'`, exit 1 |
+
+Run from another directory the script stops with an error before it reaches the check. No
+reviewer has read this last fix; the table above is what stands in for one.
+
 ## Errors Encountered
 
 | Error | Resolution |

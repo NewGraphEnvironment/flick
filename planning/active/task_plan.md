@@ -97,27 +97,27 @@ Mine, not asked (mechanism or a conventional default):
 
 ## Phase 2: The boundary, and where each inherited job goes
 
-- [ ] Count the callers of each of fpr's 22 `fpr_photo_*` exports across our repos (code search
+- [x] Count the callers of each of fpr's 22 `fpr_photo_*` exports across our repos (code search
       over default branches, confirmed in local clones), and record the method. Reconcile with
       the issue's "12 in use: eight called, four named"; correct #3's body if the count differs.
-- [ ] Map all 22 to a family and the shape of the redesigned function, or to the reason flick
+- [x] Map all 22 to a family and the shape of the redesigned function, or to the reason flick
       does not do it, with what the old code assumed or got wrong and the case a test must
       cover. Map the photo-matching job in the field-data scripts the same way, in words.
       A job that fits no stem goes to the owner as a question; no stem is added here.
-- [ ] Walk every tool row of our package registry, plus the package that holds the store and
+- [x] Walk every tool row of our package registry, plus the package that holds the store and
       the packages the umbrella issue plans. For each, read its exports and the project part
       of its `CLAUDE.md`, match them against flick's subject (photo, image, exif, metadata,
       resize, checksum, camera, media, rename, duplicate, thumbnail, file) and read the hits.
-- [ ] Write `research/boundary.md`: the one-subject statement, each public tool by name with
+- [x] Write `research/boundary.md`: the one-subject statement, each public tool by name with
       its relation to flick (no overlap, flick reads what it wrote, flick hands rows to it),
       the private ones counted and described in words, and the job map.
-- [ ] List what flick needs the photo table to carry, each column with the job that needs it:
+- [x] List what flick needs the photo table to carry, each column with the job that needs it:
       the issue's eight (record id, site, view, path, checksum, time, GPS, size), SHA-256 as
       the checksum, and whatever the job map adds (for example which original a resized copy
       came from). Compare it with the Camtrap DP media table.
-- [ ] Draft the crate issue for the photo-table schema to the public standard. Shown in the
+- [x] Draft the crate issue for the photo-table schema to the public standard. Shown in the
       final report; not filed here.
-- [ ] Update `CLAUDE.md` above the marker: the Boundary section, and the "Scaffold only" line
+- [x] Update `CLAUDE.md` above the marker: the Boundary section, and the "Scaffold only" line
       in Repository Context.
 
 ## Phase 3: The rule first, then the measurements

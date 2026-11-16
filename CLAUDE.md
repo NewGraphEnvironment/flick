@@ -9,10 +9,15 @@ places it among NGE's packages is NewGraphEnvironment/soul#605.
 **Repository:** NewGraphEnvironment/flick
 **Primary Language:** R
 
-- **Scaffold only: no functions and no `flk_` exports.** flick#1 built the package skeleton,
-  checks, citation and soul's registry row (soul PR #883). Names, families, the boundary with bag, crate, peek
-  and chef, and the dependency survey are #3; functions wait
-  on NewGraphEnvironment/soul#542's storage policy and crate's photo-table schema.
+- **No functions yet, and no `flk_` exports.** flick#1 built the package skeleton, checks,
+  citation and soul's registry row (soul PR #883). #3 set the names, the families and the
+  boundary (Working Conventions, below) and surveyed the packages flick could build on.
+  Functions are written one family at a time, and wait on NewGraphEnvironment/soul#542's
+  storage policy and crate's photo-table schema.
+- `research/README.md` indexes what is settled: `research/boundary.md` (every tool's relation
+  to flick, where each of fpr's 22 photo functions goes, and the columns flick asks of the
+  photo table) and `research/dependencies.md` (the survey, measured again with
+  `data-raw/dependencies_measure.R`). Read the survey before adding a dependency.
 - **The pkgdown site builds in CI and never deploys** (`deploy: false` in
   `.github/workflows/pkgdown.yaml`, and the job carries no `contents: write`), because Pages
   from a private repo is public. When flick goes public: set `deploy: true`, give the pkgdown
@@ -109,15 +114,23 @@ flick works on photos already on disk and never touches the network (owner, 2026
   resized copies live is soul#542's convention. flick holds no store and gets no storage
   package of its own.
 - **Interface: rows for crate's photo table.** A checksum and a path or store key are the seam
-  flick intends with trap. rtj's resolver (`photo_index()`, written for rtj#282 and extended
+  flick intends with trap. The checksum is SHA-256 (owner, 2026-11-15, #3): crate's receipts
+  already carry it for file parts. rtj's resolver (`photo_index()`, written for rtj#282 and extended
   to archive roots by rtj#284's first piece) matches photos by lowercased basename today, which a resized copy sharing an original's basename
   defeats; a checksum is what separates them.
+- **flick writes no matcher.** `trp_form_photos(x, cols, files)` already reports references
+  with no file and files nothing refers to, from a listing with `path` and optionally `size`
+  and `checksum`. flick's index rows are that listing, under those column names (#3).
+- **Removing a photo's metadata is flick's.** `rfp_photo_metadata_rm()` does it today through
+  ExifTool; the job moves to `derive` with a forwarder (soul#605, rule 3) when that family is
+  written (#3).
 - **peek takes the detection records made from the images**; camera images and their metadata
   are flick's (soul#605, NewGraphEnvironment/peek#7).
 
 **How to apply:** a function that would fetch, upload or decide where a file is stored belongs
-in bag or trap, not here. The boundary survey (#3) settles the rest against bag,
-crate, peek and chef.
+in bag or trap, not here. Before writing a function, check it against `research/boundary.md`,
+which holds each tool's relation to flick, the job each old function did and what it got
+wrong, and one open question: whether flick deletes the duplicates a check finds.
 
 <!-- BEGIN SOUL CONVENTIONS — DO NOT EDIT BELOW THIS LINE -->
 

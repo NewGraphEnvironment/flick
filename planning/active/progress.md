@@ -11,4 +11,7 @@
   "Names and families" in CLAUDE.md. With a temporary export `flk_bogus_x()` the export test
   failed (`FAIL 1 | PASS 4`, `actual: "flk_bogus_x"`) and `check_pkgdown()` aborted in
   `check_missing_topics()`; without it `FAIL 0 | PASS 5`, `check_pkgdown()` clean, 0 lints
-- Next: Phase 2
+- Phase 2 done: `research/boundary.md` (31 tool rows, all 22 fpr photo exports, the photo
+  table's columns, one open question), CLAUDE.md's Boundary and Repository Context, and
+  `planning/active/draft_crate_issue.md` (not filed). The caller count is 16 of 22, not 12
+- Next: Phase 3

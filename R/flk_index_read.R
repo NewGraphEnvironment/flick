@@ -55,7 +55,7 @@
 #'   - `camera`: make and model.
 #'   - `derived_from`: always `NA` here; a copy flick makes records its original.
 #'   - `orientation`: the EXIF orientation, 1 to 8, which says how to rotate the stored image
-#'     to view it.
+#'     to view it. `NA` for HEIF and AVIF, whose decoders apply the container's own rotation.
 #'   - `problem`: what was not read and why, or `NA`.
 #' @export
 #'
@@ -115,16 +115,23 @@ index_list <- function(path, ext, recurse) {
   closed <- character()
   linked <- character()
   join <- function(d, name) if (endsWith(d, "/")) paste0(d, name) else file.path(d, name)
+  # `list.files()` returns nothing, without a signal, for a directory it cannot open, and
+  # `file.access()` can say yes where opening fails (macOS privacy protection, a network
+  # mount), so the listing itself is what is asked: fs raises an error where it cannot open.
   walk <- function(d) {
-    if (file.access(d, 4L) != 0L || file.access(d, 1L) != 0L) {
+    names <- tryCatch(
+      basename(as.character(fs::dir_ls(d, all = FALSE))),
+      error = function(e) NULL
+    )
+    if (is.null(names)) {
       closed <<- c(closed, d)
       return(invisible())
     }
-    full <- join(d, list.files(d, all.files = FALSE, no.. = TRUE))
+    full <- join(d, names)
     sub <- dir.exists(full)
     files <<- c(files, full[!sub])
     if (!recurse) return(invisible())
-    link <- sub & nzchar(Sys.readlink(full))
+    link <- sub & fs::is_link(full) # unlike Sys.readlink(), also on Windows
     linked <<- c(linked, full[link])
     for (s in full[sub & !link]) walk(s)
   }
@@ -200,7 +207,7 @@ index_fill <- function(x) {
 
   if (any(backend)) {
     if (exiftool_available()) {
-      meta <- exiftool_meta(x$path[backend])
+      meta <- exiftool_meta(x$path[backend], x$media_type[backend])
       b <- which(backend)
       x$gps_lat[b] <- meta$gps_lat
       x$gps_lon[b] <- meta$gps_lon

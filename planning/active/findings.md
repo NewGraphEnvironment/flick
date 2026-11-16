@@ -237,3 +237,63 @@ directories listed. Tested: unreadable directory (given and nested), a link to a
 
 The earlier table's other rows (checksum, media type, crate conform, link rule) stand as
 verified.
+
+## Code-check round 5 (`review-round5.md`)
+
+Four findings, two inside earlier fixes (round 3's `pick()`, round 1's `exiftool_key()`); all
+fixed, each test fails with its bug restored:
+
+- a blank placeholder (a zeroed EXIF date, a whitespace make) in an early group hid a real
+  value in a later one: `pick_from()` now skips blanks, using `exif_blank()` for times;
+- `exiftool_key()` rewrote `\` to `/` on every platform, so `a\b.png` and `a/b.png` shared a
+  key: the rewrite is now Windows-only;
+- `file.access()` and `list.files()` can disagree (opendir failing where access says yes, as
+  under macOS privacy protection), and `list.files()` returns nothing without a signal: the
+  walker now lists with `fs::dir_ls()` and treats its error as a closed directory;
+- `Sys.readlink()` is always `""` on Windows: links are found with `fs::is_link()`.
+
+From the enumeration check: orientation is read from IFD0 only (IFD1's is the thumbnail's),
+and not given for HEIF or AVIF, whose decoders apply the container's own rotation; ExifTool
+is passed `-charset filename=utf8`, since exiftoolr writes its argument file in UTF-8; the
+`gone` guard also refuses a path that is now a directory (exiftoolr stops the whole call for
+one); and a value ExifTool returns as `base64:` (under exiftoolr's `-b`, for text that is
+not UTF-8) is decoded, Latin-1 where not UTF-8, as the JPEG reader does.
+
+## Enumeration, final (2026-11-16)
+
+Built from the code: `exiftool_run()`'s argument vector, exiftoolr 0.2.10's `exif_read()`
+source for what it adds and checks, every `pick`/`pick_from`/`one` call in
+`R/exiftool_read.R`, and `index_list()`.
+
+**Into ExifTool**, per call:
+
+| what | value | guarded by | tested |
+|---|---|---|---|
+| file argument | `exiftool_arg()`: absolute, joined to `getwd()` as written, no link resolved | no `\r`/`\n` in that string; file exists and is not a directory | option-like, `#`, line break in the working directory, gone file |
+| options | `-n -G1 -a -api structformat=jsonq -charset filename=utf8`, plus exiftoolr's `-j -q -b` | fixed in code | jsonq (number-like make), base64 decode |
+| tags | the 13 names in `exiftool_meta()` | read back only through the table below | |
+| exiftoolr's own preconditions | `path.expand()`, stop on missing or directory | the `gone` guard mirrors both | gone file |
+
+**Out of ExifTool**: rows matched on `SourceFile` against the argument string,
+`exiftool_key()` (separator rewrite on Windows only; tested off Windows), unmatched rows say
+"returned nothing". Every value is a string (jsonq), `base64:` decoded, blanks skipped.
+
+| field | groups, in order | fallback | tested |
+|---|---|---|---|
+| time | `ExifIFD:`, `XMP-exif:`, then any group's `DateTimeOriginal` | `Keys:`, `ItemList:`, `UserData:`, then any group's `CreationDate` | PNG, HEIC, XMP-only, MOV, blank EXIF date |
+| offset | `ExifIFD:OffsetTimeOriginal`, only with an ExifIFD time | the offset in the time string | pairing, clash, unreadable offset, blank EXIF date |
+| make, model | `IFD0:`, `Keys:`, `QuickTime:`, then any | | PNG group, number-like, blank, base64 |
+| orientation | `IFD0:` only; 1 to 8; none for HEIF/AVIF | | thumbnail's, HEIC |
+| width, height | `File:`, `IFD0:`, `PNG:`, `QuickTime:`, `Track1:`, then any | flick's PNG IHDR read first | PNG, HEIC |
+| position | GPS block: Composite (signed) when refs exist, else unsigned with a problem; no GPS block: Composite, then `XMP-exif:` | | void, no hemisphere, MOV |
+| status | `GPS:GPSStatus` | | void |
+
+Both readers share `exif_time_local()`, `exif_time_offset()`, `gps_finish()` and
+`exif_camera()`.
+
+**Listing**: one walker; a directory is closed when `fs::dir_ls()` errors; links to
+directories found by `fs::is_link()` and not followed; hidden names skipped by `dir_ls(all =
+FALSE)`. Tested: closed directory given and nested, a link cycle. Not testable here: Windows
+junctions and macOS privacy-protected folders; both rest on fs's documented behaviour.
+
+Each row has a source of truth in the code and a test or a stated reason it has none.

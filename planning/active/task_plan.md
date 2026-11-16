@@ -61,7 +61,7 @@ DateTime, which record other events.
 - [x] Install the four in the table; record versions in `findings.md`
 
 ## Phase 1: Fixtures
-- [ ] `data-raw/fixtures_make-photos.R`: tiny non-square images from magick, tagged by
+- [x] `data-raw/fixtures_make-photos.R`: tiny non-square images from magick, tagged by
   ExifTool (`system2`), written to `inst/testdata/photos/` (under 100 KB in all). Cases:
   - full tags with offset `-07:00`, BC GPS (N/W), make and model, orientation 6
   - a resized copy with the same name in a sibling folder, keeping stale EXIF pixel sizes
@@ -71,7 +71,7 @@ DateTime, which record other events.
   - a text file named `.jpg`; a truncated JPEG; a PNG's bytes under a `.jpg` name
   - PNG and HEIC (`sips`) tagged by ExifTool, for the backend
   - an empty file; a JPEG carrying an EXIF thumbnail (whose SOF must not be read as the frame)
-- [ ] Log ExifTool's read-back of every fixture to `data-raw/logs/fixtures_make/` (with a README)
+- [x] Log ExifTool's read-back of every fixture to `data-raw/logs/fixtures_make/` (with a README)
 
 ## Phase 2: Tests first, `flk_index_read()`
 - [ ] DESCRIPTION Imports, Suggests (exiftoolr, withr) and Remotes first, so `load_all` resolves

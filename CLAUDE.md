@@ -12,8 +12,9 @@ places it among NGE's packages is NewGraphEnvironment/soul#605.
 - **No functions yet, and no `flk_` exports.** flick#1 built the package skeleton, checks,
   citation and soul's registry row (soul PR #883). #3 set the names, the families and the
   boundary (Working Conventions, below) and surveyed the packages flick could build on.
-  Functions are written one family at a time, and wait on NewGraphEnvironment/soul#542's
-  storage policy and crate's photo-table schema.
+  Functions are written one family at a time, an issue each (#4 `index`, #5 `check`,
+  #6 `organise`, #7 `derive`, #8 `sheet`), and wait on NewGraphEnvironment/soul#542's storage
+  policy and crate's photo-table schema, which is drafted and not yet filed.
 - `research/README.md` indexes what is settled: `research/boundary.md` (every tool's relation
   to flick, where each of fpr's 22 photo functions goes, and the columns flick asks of the
   photo table) and `research/dependencies.md` (the survey, measured again with

@@ -342,9 +342,9 @@ From the repository root, with a GitHub token in the environment and nothing els
 beyond gh, httr2 and jsonlite:
 
 ```sh
-TZ=UTC Rscript data-raw/dependencies_measure.R      # about 3 minutes; writes the CSV and a log
-Rscript data-raw/dependencies_rule_check.R          # offline, seconds
-python3 data-raw/dependencies_rule_mutate.py        # offline, under a minute
+TZ=UTC Rscript data-raw/dependencies_measure.R      # needs the network; writes the CSV and a log
+Rscript data-raw/dependencies_rule_check.R          # offline
+python3 data-raw/dependencies_rule_mutate.py        # offline
 TZ=UTC Rscript data-raw/dependencies_fail_check.R   # needs the network
 python3 data-raw/dependencies_tables.py             # rewrites the tables in this file
 TZ=UTC Rscript data-raw/dependencies_checksums.R    # offline; needs the four packages it compares

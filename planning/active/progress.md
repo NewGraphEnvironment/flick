@@ -24,5 +24,9 @@
   track; added the second survey's findings to the dependency-rule proposal. Each body read
   back: no private repo's name in any of #3 to #8
 - `/code-check branch` round 1 (spawned 04:04Z, reported 04:27Z): 9 findings, all fixed
-- Round 2 (spawned 04:38Z, reported 04:54Z): 6 findings, 5 inside round 1's fixes, all fixed
-- Next: round 3, asked for the mechanism and an enumeration; then archive and the PR
+- Round 2 (spawned 04:38Z, reported 04:53Z): 6 findings, 5 inside round 1's fixes. Five fixed;
+  the sixth (two statements in `findings.md`) was corrected wrongly and fixed in round 3
+- Round 3 (spawned 05:02Z, reported 05:33Z): mechanism and enumeration. 211 statements, 21 not
+  holding, and 9 findings, 2 inside round 2's fixes. Fixed with scripts first and prose last
+- Review agents on this task: four (a plan review and three code-check rounds)
+- Next: archive and the PR

@@ -254,3 +254,53 @@ test_that("without ExifTool, a HEIC is a row that names what to install", {
   # JPEG needs no ExifTool.
   expect_true(is.na(row_of(x, "photos/site_a/IMG_0001.JPG")$problem))
 })
+
+test_that("ExifTool's rows are matched to a path written with `~`", {
+  # exiftoolr expands `~` before ExifTool sees it, so its SourceFile is the expanded path.
+  local_mocked_bindings(exiftool_run = function(paths, tags) {
+    data.frame(
+      SourceFile = rev(path.expand(paths)), DateTimeOriginal = c("2021:01:01 00:00:00", "2020:01:01 00:00:00"),
+      stringsAsFactors = FALSE
+    )
+  })
+  out <- exiftool_meta(c("~/a.png", "~/b.heic"))
+  expect_identical(out$datetime, c("2020:01:01 00:00:00", "2021:01:01 00:00:00"))
+  expect_true(all(is.na(out$problem)))
+})
+
+test_that("a real `~` path keeps its ExifTool metadata", {
+  skip_if_not(exiftool_here(), "ExifTool and exiftoolr are not installed")
+  home <- normalizePath(path.expand("~"), mustWork = TRUE)
+  photos <- normalizePath(system.file("testdata", "photos", "site_c", package = "flick"))
+  skip_if_not(startsWith(photos, paste0(home, "/")), "the fixtures are not under the home directory")
+  tilde <- paste0("~", substring(photos, nchar(home) + 1))
+  x <- flk_index_read(tilde)
+  expect_true(all(startsWith(x$path, "~/")))
+  expect_identical(x$time_local, c("2025-03-04T05:06:07", "2021-06-07T08:09:10"))
+  expect_true(all(is.na(x$problem)))
+})
+
+test_that("ExifTool given no paths returns no rows", {
+  out <- exiftool_meta(character(0))
+  expect_identical(nrow(out), 0L)
+  expect_identical(class(out$orientation), "integer")
+})
+
+test_that("a JPEG cut after its frame keeps its size and says it ends before its data", {
+  photos <- photos_copy()
+  src <- file.path(photos, "site_a", "IMG_0001.JPG")
+  b <- readBin(src, "raw", file.size(src))
+  sos <- which(b[-length(b)] == as.raw(0xff) & b[-1] == as.raw(0xda))[1]
+  cut <- file.path(photos, "cut.jpg")
+  writeBin(b[seq_len(sos - 1L)], cut) # just before the start-of-scan marker
+  x <- flk_index_read(cut)
+  expect_identical(c(x$width, x$height), c(32L, 24L))
+  expect_match(x$problem, "ends before its image data")
+  expect_false(grepl("image frame", x$problem))
+})
+
+test_that("a segment whose length is under 2 is malformed, not cut short", {
+  b <- as.raw(c(0xff, 0xd8, 0xff, 0xe0, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00))
+  m <- jpeg_meta(b)
+  expect_identical(m$problems, "a JPEG segment is malformed")
+})

@@ -112,3 +112,10 @@ test_that("bad arguments are refused", {
   )
   expect_error(flk_index_link(x["path"], "example", "(?<site>a)"))
 })
+
+test_that("an unknown path is not matched to an unknown path in a table rule", {
+  x <- data.frame(path = NA_character_, checksum = strrep("a", 64))
+  rule <- data.frame(path = c(NA, "b.jpg"), site = c("wrong", "s"))
+  expect_warning(y <- flk_index_link(x, "example", rule), class = "flick_unplaced")
+  expect_identical(nrow(y), 0L)
+})

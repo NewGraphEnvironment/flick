@@ -18,6 +18,11 @@ jpeg_meta <- function(b) {
   exif <- NULL
   frame <- FALSE
   ended <- FALSE
+  broken <- FALSE
+  malformed <- function() {
+    out$problems <<- c(out$problems, "a JPEG segment is malformed")
+    broken <<- TRUE
+  }
 
   i <- 3L # just past the start-of-image marker
   repeat {
@@ -26,7 +31,7 @@ jpeg_meta <- function(b) {
       break
     }
     if (b[i] != ff) {
-      out$problems <- c(out$problems, "a JPEG segment is malformed")
+      malformed()
       break
     }
     while (i <= n && b[i] == ff) i <- i + 1L # fill bytes before a marker
@@ -43,7 +48,11 @@ jpeg_meta <- function(b) {
       break
     }
     len <- as.integer(b[i]) * 256L + as.integer(b[i + 1L])
-    if (len < 2L || i + len - 1L > n) {
+    if (len < 2L) {
+      malformed()
+      break
+    }
+    if (i + len - 1L > n) {
       ended <- TRUE
       break
     }
@@ -63,14 +72,17 @@ jpeg_meta <- function(b) {
     i <- i + len
   }
 
-  if (ended) {
+  if (ended && frame) {
+    out$problems <- c(out$problems, "the file ends before its image data; it may be cut short")
+  } else if (ended) {
     out$problems <- c(out$problems, "the file ends before its image frame; it may be cut short")
-  } else if (!frame) {
+  } else if (!frame && !broken) {
     out$problems <- c(out$problems, "no image frame found")
   }
 
   if (is.null(exif)) {
-    if (!ended) out$problems <- c(out$problems, "no EXIF block")
+    # Only a walk that reached the scan can say the file has no EXIF block.
+    if (!ended && !broken) out$problems <- c(out$problems, "no EXIF block")
     return(out)
   }
   tags <- tryCatch(tiff_tags(exif), error = function(e) NULL)

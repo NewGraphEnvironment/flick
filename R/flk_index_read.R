@@ -117,9 +117,9 @@ index_list <- function(path, ext, recurse) {
 index_fill <- function(x) {
   n <- nrow(x)
   problems <- vector("list", n)
+  na_chr <- rep(NA_character_, n)
   raw <- data.frame(
-    datetime = rep(NA_character_, n), offset = NA_character_, make = NA_character_,
-    model = NA_character_, stringsAsFactors = FALSE
+    datetime = na_chr, offset = na_chr, make = na_chr, model = na_chr, stringsAsFactors = FALSE
   )
   backend <- logical(n)
 

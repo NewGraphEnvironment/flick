@@ -75,4 +75,4 @@ downloads: made to fail 2 time(s)
 commits of fs unread, among fs, rlang, cli:
   rlang       commits by people 215 -> 215 | owner's repos all read: TRUE -> FALSE | 
   cli         commits by people 83 -> 83 | owner's repos all read: TRUE -> FALSE | 
-fail check passed: 12 reads in the measuring script, 10 that fill a column each failed for real on 3 candidates, each row as modelled
+fail check passed: 12 reads in the measuring script; each of the 10 that fill a column failed for real on every candidate it is made for (downloads on 2 of 3, the rest on all 3), each row as modelled

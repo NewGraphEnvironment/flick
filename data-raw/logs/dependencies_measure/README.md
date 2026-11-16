@@ -10,8 +10,9 @@ read on its day. A re-run on the same day overwrites that day's log.
 They are kept as evidence of a measurement, not left behind by accident.
 
 `yyyymmdd_dependencies_fail_check_three-candidates.txt` is the output of
-`data-raw/dependencies_fail_check.R`: each of the measuring script's reads made to fail on three
-candidates, with the row the script then wrote and what the rule and the tables made of it.
+`data-raw/dependencies_fail_check.R`: each read in the measuring script that fills a column, made
+to fail on every one of three candidates the read is made for, with the row the script then
+wrote and what the rule and the tables made of it. Its last line gives the counts.
 
 `yyyymmdd_dependencies_rule_mutate_rule.txt` is the output of `data-raw/dependencies_rule_mutate.py`:
 how many defects, restored one at a time in a copy of the rule, its check noticed.

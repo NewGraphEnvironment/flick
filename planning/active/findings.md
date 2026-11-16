@@ -52,25 +52,20 @@ Relates to #1
 
 ## Who calls fpr's photo functions (2026-11-16)
 
-Method: `git grep` for `fpr_photo_[a-z0-9_]+` on `origin/HEAD` of every clone under the
-projects directory (183 clones with an `origin/HEAD`, fpr itself left out, after a fetch of
-each clone that had a hit), over tracked files outside `docs/`, `renv/` and html, json and
-lock files. A hit counts as a call when it is in an `.R`, `.Rmd` or `.qmd` file, not in a
-comment line, not in backticks, and is followed by `(` or is passed by name as
-`fpr::<name>`. Clones were deduplicated by origin. GitHub's code search for `fpr_photo`
-across the organisation (352 hits, 31 repositories) named two repositories with no local
-clone; one holds calls, read through the API.
+Counted by `data-raw/callers_count.py`; its log under `data-raw/logs/callers_count/` holds the
+numbers, and `research/boundary.md` quotes it. The method is in the script's header.
 
-- 16 of 22 exports have a caller; 6 are named only (`change_ext`, `ext_to_change`,
-  `interval_idx`, `paths_to_copy_phase2`, `qa2`, `rename_ext`).
-- The issue's "12 in use: eight called, four named" came from an inventory that searched for
-  `name(` on checkouts that had not been fetched. Its four "named" are passed to
-  `purrr::map()` in 9 to 14 repositories each. Four it marked unused (`rotate`,
-  `sort_metadat`, `sort_plan`, `time_prep`) are called in the scripts of reports for the 2021
-  to 2023 field seasons: three of them in 5 repositories each, `rotate` in one.
-- Five names matched that are not fpr exports: local copies in report scripts (a rotate under
-  an older name, and a function that shortens long names) and a package's internal objects.
-- Per-function counts are in `research/boundary.md`.
+- 16 of 22 exports have a caller; the log names the six that have none.
+- The issue's "12 in use: eight called, four named" was taken by searching for `name(`. Its
+  four "named" are passed to `purrr::map()`. Four it left out as unused are called in
+  repositories named for 2021 to 2023: `sort_metadat`, `sort_plan` and `time_prep` in five
+  each, `rotate` in one.
+- The first count here was taken by an unsaved one-off search and differs from the log in a few
+  cells: it counted a call of a repository's own copy of a function as a call of fpr's, and
+  missed a function passed by name on a line of its own. The script does neither. A reviewer
+  asked for a committed producer; that is how both were found.
+- GitHub's code search named two repositories that mention these functions and are not cloned
+  where the script ran. They are not in the count.
 
 ## The neighbours (2026-11-16)
 
@@ -87,12 +82,13 @@ clone; one holds calls, read through the API.
 
 ## The survey scripts, as adapted (2026-11-16)
 
-Copied from the sibling package's default branch at its commit of 2026-11-16T00:32Z. Lines
-added and removed against that copy, by `git diff --no-index --numstat` at the end of the
-second review round: measure +35 -6, rule +25 -5, rule check +78 -4, mutation table +21 -3,
-forced-failure check +44 -16, table script +56 -55. The counts first written here (9, 11, 26,
-15, 21) were not measurements: the command meant to produce them printed 0 for every file
-(Errors Encountered), and the figures were written anyway. A reviewer caught it.
+Copied from the sibling package's default branch at its commit of 2026-11-16T00:32Z. No line
+counts are given: the copy they would be measured against is not in this repository, so
+nothing committed could reproduce them, and the scripts kept changing through the review.
+Counts were written here twice and were wrong twice: first as figures that were never
+measured (the command printed 0 for every file; Errors Encountered), then as figures measured
+in the same commit that went on to change one of the files. What differs is described below
+and in `research/dependencies.md`.
 
 - **Every script:** the header names this issue and says where the script was adapted from.
 - **Measure:** two columns, `cran_deadline_read` and `cran_deadline`, from the `Deadline`
@@ -154,8 +150,8 @@ they are classed by hand in `research/dependencies.md`.
   (`fastpng`, `imager`). No rule column moved. The second run's CSV and log replaced the
   first's as the record, since it read more; the first is in the branch's history.
 - **Forced failures** (03:55Z to 03:59Z): 12 reads in the measuring script; each of the 10
-  that fill a column was made to fail on `digest`, `exifr` and `crate`, and each row came out
-  as modelled. With `fs`'s commits unread, `rlang` and `cli` went from "owner's repos all
+  that fill a column was made to fail on every one of `digest`, `exifr` and `crate` it is made
+  for (download counts are asked of CRAN only, so on two), and each row came out as modelled. With `fs`'s commits unread, `rlang` and `cli` went from "owner's repos all
   read" to not.
 - **Hand check:** `exif`, `magick` and `digest` agree with their CRAN pages (version, date,
   licence, system requirements) and with GitHub (fork, archived, visibility, releases).
@@ -165,11 +161,11 @@ they are classed by hand in `research/dependencies.md`.
 - **SHA-256:** base R (`tools::sha256sum()`, added in R 4.5.0 by R's NEWS), digest, openssl,
   secretbase and cli give the same 64 lower-case hex characters for a png and for 50 MB of seeded bytes
   (`data-raw/dependencies_checksums.R` and its log).
-- **One change to the rule after the first measurement:** `Perl5` counts as Perl (code-check
-  round 1). The rule check recomputes the stored columns from the CSV and they match, so no
-  `rule_out` cell moved. The rule check itself changed three times after it: its "on CRAN
-  with no repository" base row is built when no candidate is one, two known answers for
-  `Perl5` were added, and it lists the requirements the rule has no word for.
+- **Changes to the rule after the first measurement** are the commits `git log bfc8e0e..
+  -- data-raw/dependencies_rule.R` lists. The one that changes a clause makes `Perl5` count as
+  Perl (code-check round 1). The rule check recomputes the stored columns from the CSV on
+  every run and they match, so no `rule_out` cell moved. The same command on
+  `data-raw/dependencies_rule_check.R` lists the changes to the check.
 
 ## Code check, round 1 (2026-11-16)
 
@@ -204,6 +200,30 @@ moves a verdict.
   with the complement held. Against a copy whose table script prints a licence as "none
   stated" when the repo itself was unread, it fails: `repo, crate: column 4 reads 'none
   stated', not 'not read'`.
+
+## Code check, round 3 (2026-11-16)
+
+Asked for the mechanism and an enumeration, in `planning/active/review-round3.md`.
+
+- **Mechanism:** a statement and the thing it states are two artifacts written at different
+  moments, and nothing runs the first against the second. A fix commit both moved the tree
+  and wrote sentences about the tree, before the tree had stopped moving.
+- **Enumeration A**, every checkable statement in the research files, the project part of
+  `CLAUDE.md` and these planning files: 211, of which 190 held, 7 were contradicted and 14
+  had no committed producer. **Enumeration B**, eight hand-written lists in the checks against
+  what each must equal: all agree.
+- **What was done with the 21:** each contradicted statement is corrected or replaced by a
+  pointer to the thing that knows (`git log`, a log's last line). Each unproduced number
+  either has a producer now (`data-raw/callers_count.py` and its log, for the callers of each
+  fpr function) or is gone (line counts against the copied scripts, how long a run takes, how
+  many clones and search hits there were).
+- **In the checks:** a cell holding two reads' results is held part by part, and against a
+  copy whose table script prints coverage as "not read" whenever the tree was unread the
+  check fails: `tree, digest: column 6 reads 'not read; not read', where part 1 should be
+  'not read' and nothing else changed`. The check counts how many candidates each read failed
+  on and its last line says so. Two rule conditions that had no mutation entry have one.
+- **Order of work, changed for this round:** scripts first and committed, runs second, prose
+  last, with each number copied from a log or filled in by a script.
 
 ## Errors Encountered
 

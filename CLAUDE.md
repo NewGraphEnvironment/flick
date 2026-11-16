@@ -2398,7 +2398,7 @@ The repos most work routes to: compass (why), soul (how), compost (who), rtj (wh
 
 **Adaptive management:** Conventions evolve from real project work, not theory. When a pattern is learned or refined during project work, propagate it back to soul so all projects benefit. The `/claude-md-init` skill builds each project's `CLAUDE.md` from soul conventions.
 
-**Promoting a convention means deleting the local copy, in the same commit.** A repo-local section lives *above* the CLAUDE.md marker and the soul copy lands *below* it, so after promotion both are present and both read as authoritative — and nothing warns you, because the two halves are maintained by different mechanisms. They then drift, and the next reader has no way to tell which one is current. Two sections promoted out of rfp in one session both left duplicates behind. Verify after `/claude-md-init`:
+**Promoting a convention means deleting the local copy before the sync lands.** A repo-local section lives *above* the CLAUDE.md marker and the soul copy lands *below* it, so both then read as authoritative, with nothing to warn you, and drift. Two promoted out of rfp left duplicates. `apply` (`/compact-prep` step 6) refuses a sync that moves text above the marker, so once the soul copy is on soul's main, commit the deletion unpushed on the default branch and run `apply`, which pushes both (on `IN-SYNC`, push it yourself). Verify:
 
 ```bash
 grep -c "^#\+ <the heading you promoted>" CLAUDE.md   # must be 1

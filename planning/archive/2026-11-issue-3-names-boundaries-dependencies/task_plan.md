@@ -76,7 +76,8 @@ Mine, not asked (mechanism or a conventional default):
   backend in `Suggests`) or build. No package is installed and no machine change is made:
   the survey reads CRAN, r-universe, Codecov and GitHub over HTTP from `data-raw/`. flick's
   own functions still never touch the network.
-- Nothing is posted outside our repos. The crate issue is drafted and shown, not filed.
+- Nothing is posted outside our repos. The crate issue is drafted and shown, not filed. (It was
+  filed on 2026-11-16, after the review, on the owner's word.)
 - The plan review runs in the background once the baseline is committed; `/code-check branch`
   runs once over the branch before the PR.
 

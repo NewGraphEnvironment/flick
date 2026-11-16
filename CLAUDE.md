@@ -135,7 +135,7 @@ flick works on photos already on disk and never touches the network (owner, 2026
 **How to apply:** a function that would fetch, upload or decide where a file is stored belongs
 in bag or trap, not here. Before writing a function, check it against `research/boundary.md`,
 which holds each tool's relation to flick, the job each old function did and what it got
-wrong. flick reports the duplicates a check finds and never deletes a photo (owner,
+wrong. flick reports the duplicates a check finds and does not delete them (owner,
 2026-11-16).
 
 <!-- BEGIN SOUL CONVENTIONS — DO NOT EDIT BELOW THIS LINE -->

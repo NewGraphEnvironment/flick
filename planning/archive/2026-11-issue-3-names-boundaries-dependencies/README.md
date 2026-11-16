@@ -27,7 +27,7 @@ Learned:
 - **A rule is only as good as its word list.** As copied, the survey's rule had no word for
   Perl, so the two packages that need ExifTool would have passed as importable. A plan review
   caught it before anything was measured.
-- **The sentences drift unless they are written last.** Five review rounds found 34 defects
+- **The sentences drift unless they are written last.** Six review rounds found 37 defects
   and none moved a verdict. From round 2 on, each round's findings sat inside the previous
   round's fixes: counts written before the file they counted stopped changing, a figure that
   was never measured, "none marked" written from the top of a NEWS file. What ended it was
@@ -58,10 +58,10 @@ Learned:
 - **Package:** `devtools::test()` 6 pass; `lintr` 0 lints; `check_pkgdown()` clean;
   `devtools::check()` 0 errors, 0 warnings, 0 notes; the built package's top level is
   unchanged.
-- **Reviews:** a plan review and five code-check rounds (9, 6, 9, 7 and 3 findings), six
+- **Reviews:** a plan review and six code-check rounds (9, 6, 9, 7, 3 and 3 findings), seven
   reviewer agents. Round 3 enumerated 211 statements: 190 held, 7 were contradicted, 14 had
-  no committed producer. The last fix was not read by a reviewer; `findings.md` has the six
-  planted faults that stand in for one.
+  no committed producer. The fix after round 5 was checked against six planted faults
+  (`findings.md`), and the three small fixes after round 6 by hand; no reviewer read either.
 
 ## Evidence
 

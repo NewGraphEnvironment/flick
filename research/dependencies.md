@@ -1,25 +1,26 @@
 # The packages flick could build on: use, wrap or build
 
-**Verified:** 2026-11-16 · **Issues:** #3; it feeds the five family issues · **Produced by:**
+**Verified:** 2026-11-16 · **Issues:** #3; it feeds the five family issues, and #4 settled
+the metadata readers · **Produced by:**
 `data-raw/dependencies_measure.R` over `data-raw/dependencies_candidates.csv`, which writes
 `dependencies.csv`; the tables below are written from that file by
 `data-raw/dependencies_tables.py`; the rule is `data-raw/dependencies_rule.R` · **Log:**
-`data-raw/logs/dependencies_measure/20261116_*` · **Status:** checksums, files, rows, checks
-and our own are settled; every metadata and image verdict is provisional until the family
-that opens real photos has tested it.
+`data-raw/logs/dependencies_measure/20261116_*`; for the metadata readers,
+`data-raw/exif_compare-fixtures.R` (log: `data-raw/logs/exif_compare/20261116_*`) ·
+**Status:** checksums, files, rows, checks, our own and metadata are settled; the image
+verdict is provisional until `derive` has tested it.
 
 ## What was decided
 
 flick takes **digest** for checksums, **fs** for paths and files, **tibble** and **dplyr**
 for the rows it returns, **chk** for argument checks, **cli** for conditions a caller can
-catch, and our own **crate** for the photo-table schema once it is registered. Installing
+catch, and our own **crate** for the photo tables, registered in crate 0.17.0. Installing
 crate already installs the other six, so none of them adds anything to what a user installs.
 
-For changing images it uses **magick**, provisionally. For reading metadata it tries **exif**
-first, which reads JPEG only, and wraps **exiftoolr** behind its own function for everything
-exif cannot read and for removing metadata. Both metadata choices are provisional, and so is
-the order: if exif does not read the `index` family's fixture files correctly, flick reads
-the few tags it needs itself.
+For changing images it uses **magick**, provisionally. For reading metadata it reads JPEG
+itself, in base R, and wraps **exiftoolr** behind its own function for every other format and
+for removing metadata. exif was tried first on the `index` family's fixture files (#4) and
+misread them (Metadata, below). dplyr is not imported yet: no function so far joins or groups.
 
 flick takes nothing for camera-trap data. Its rows can fill a Camtrap DP media table
 (`research/boundary.md`), and a caller who wants a data package hands them to camtrapdp.
@@ -123,23 +124,35 @@ the metadata removed. Photos arrive as JPEG, and from phones often as HEIC.
 | package | CRAN: version, published; checks | downloads in a year; CRAN packages that need it | licence | commits by people (authors) in 12 months | test files; coverage | outside issues and pull requests answered; median days | packages it installs; what else it needs | ruled out of use by | verdict |
 |---|---|---|---|---|---|---|---|---|---|
 | exifr | 0.3.2, 2021-03-20; OK 13 | 15,579; 1 | GPL-2 | 0 (0) | 3; 85.8% | none opened | 15; Perl | unmaintained; needs Perl | not taken |
-| exiftoolr | 0.2.10, 2026-10-28; OK 13 | 15,023; 1 | GPL-2 | 3 (1) | 0; none published | 3 of 3; 0.8 d | 6; Perl | needs Perl | wrap (provisional) |
-| exif | 0.1.1, 2025-11-30; OK 13 | 3,249; 0 | BSD_2_clause + file LICENSE | 2 (1) | 2; none published | none opened | 1; compiled | nothing | use for JPEG (provisional) |
-| build our own | | | | | | | | | build, if exif fails on the fixture files |
+| exiftoolr | 0.2.10, 2026-10-28; OK 13 | 15,023; 1 | GPL-2 | 3 (1) | 0; none published | 3 of 3; 0.8 d | 6; Perl | needs Perl | wrap, for what flick does not read |
+| exif | 0.1.1, 2025-11-30; OK 13 | 3,249; 0 | BSD_2_clause + file LICENSE | 2 (1) | 2; none published | none opened | 1; compiled | nothing | not taken: misreads the fixture files |
+| build our own | | | | | | | | | build, for JPEG |
 <!-- end table -->
 
 - **exif** passes every clause: it installs one other package, is compiled, and states no
   system requirement. It is small in every sense: 3,249 downloads in a year, no package on
   CRAN that needs it, one author, two test files, no NEWS file. It reads JPEG only and writes
-  nothing.
+  nothing. Not taken, measured on the fixture files (2026-11-16, exif 0.1.1, #4):
+  - it returns no offset from UTC, because its parser has no field for one;
+  - it gives a missing position as 0, 0, on 2 of the 5 files it read;
+  - its pixel size is the EXIF tag's, so a resized copy reads as its original's 32 x 24, not
+    its own 16 x 12, and a file with no size tag reads 0 x 0, on 4 of 5;
+  - it stops the whole vector at the first file it cannot parse, and a valid JPEG with no
+    EXIF block is one, so one such file loses every row.
+
+  It read the time correctly on all 5.
 - **exiftoolr** reads and writes through ExifTool, a Perl program. That makes it a backend,
-  not an import. All three outside issues were answered, in a median of under a day.
+  not an import. All three outside issues were answered, in a median of under a day. Through
+  it flick reads PNG, TIFF, HEIC, AVIF and video, tested on a PNG and a HEIC fixture with
+  ExifTool 13.55; its Composite GPS tags carry the hemisphere's sign.
 - **exifr** is what the old photo functions use. No commit by a person in 12 months, last
   CRAN release in 2021, and it needs Perl.
 - **Build our own:** the tags above sit in one block of a JPEG, in a format that has not
   changed in decades, so a reader for JPEG is small enough to hold and test. HEIC is not: the
   block sits inside a container that needs a parser of its own. Base R has no function for
-  either.
+  either. Built for JPEG in #4, about 200 lines: it walks the segments by length, reads the
+  pixel size from the image frame, and reads the tags in both byte orders. The fixture files
+  are tagged by ExifTool, so the reader is checked against an independent writer.
 
 ## Images
 
@@ -280,13 +293,15 @@ warnings a caller can catch, where the old code printed an alert.
 <!-- table: our own -->
 | package | CRAN: version, published; checks | downloads in a year; CRAN packages that need it | licence | commits by people (authors) in 12 months | test files; coverage | outside issues and pull requests answered; median days | packages it installs; what else it needs | ruled out of use by | verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| crate | not on CRAN | not on r-universe | MIT + file LICENSE | 260 (1); 0 sweep, 16 bot | 26; none published | none opened | 35; nothing more | nothing | use, once the photo-table schema is registered |
+| crate | not on CRAN | not on r-universe | MIT + file LICENSE | 260 (1); 0 sweep, 16 bot | 26; none published | none opened | 35; nothing more | nothing | use (>= 0.17.0) |
 | bag | not on CRAN | not on r-universe | MIT + file LICENSE | 110 (2); 0 sweep, 12 bot | 17; none published | none opened | 95; GDAL | nothing | not a dependency |
 <!-- end table -->
 
-- **crate** holds table schemas, and will hold the photo table's. It is not on CRAN, so flick
-  lists it under `Remotes:`. It moves fast: 16 releases, the latest with a breaking change to
-  what `crt_receipt_write()` returns. flick pins a release.
+- **crate** holds table schemas, and holds the photo tables from 0.17.0 (`photo_files`,
+  `photo_links`). It is not on CRAN, so flick lists it under `Remotes:`. It moves fast: 17
+  releases, one with a breaking change to what `crt_receipt_write()` returns. flick requires
+  `crate (>= 0.17.0)` and leaves the remote unpinned, since two packages pinning one remote
+  at different tags cannot both be installed.
 - **bag** fetches files to disk. flick reads what it wrote and does not call it.
 
 ## Breaking changes, read by hand

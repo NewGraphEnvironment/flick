@@ -1,0 +1,116 @@
+ExifTool 13.55
+magick 2.9.0 | ImageMagick 6.9.13.29
+
+     723  a2a6faeb1839640ea16d9e211ec652c8  inst/testdata/photos/resized/site_a/IMG_0001.JPG
+     907  f780646df5c53424e045cf2aef6fe337  inst/testdata/photos/site_a/IMG_0001.JPG
+    1357  6248e02fd839ef55b8dbeb6a17048664  inst/testdata/photos/site_a/IMG_0002.JPG
+       0  d41d8cd98f00b204e9800998ecf8427e  inst/testdata/photos/site_b/empty.jpg
+     415  b06d42eaf3f2c0b0402fd4c39ef477d5  inst/testdata/photos/site_b/no_exif.jpg
+     876  21a166f2e04cfa8c97553926b16ccaae  inst/testdata/photos/site_b/no_offset.jpg
+      21  39ecd7de98847636b3fec8d288531a6a  inst/testdata/photos/site_b/not_an_image.jpg
+     529  0acdcf35696d386e64c32ab2821f11e0  inst/testdata/photos/site_b/png_named.jpg
+     529  f4d6cc7f6beafea8a620146b081cdadd  inst/testdata/photos/site_b/site_1(2).v2.JPG
+      43  a74e253064cd30bbba4c6434ccda03ae  inst/testdata/photos/site_b/truncated.jpg
+    2152  bb62eda99a030ce434427a29df09a92b  inst/testdata/photos/site_c/photo.heic
+    1902  21e6247bd82aedccbbb677dedfb9f8e6  inst/testdata/photos/site_c/photo.png
+
+Error: File is empty - inst/testdata/photos/site_b/empty.jpg
+======== inst/testdata/photos/resized/site_a/IMG_0001.JPG
+[File]          FileType                        : JPEG
+[File]          MIMEType                        : image/jpeg
+[File]          ExifByteOrder                   : II
+[File]          ImageWidth                      : 16
+[File]          ImageHeight                     : 12
+[ExifIFD]       ExifImageWidth                  : 32
+[ExifIFD]       ExifImageHeight                 : 24
+[ExifIFD]       DateTimeOriginal                : 2024:07:14 10:32:05
+[ExifIFD]       OffsetTimeOriginal              : -07:00
+[Composite]     GPSLatitude                     : 54.3921
+[Composite]     GPSLongitude                    : -126.6612
+[IFD0]          Make                            : Apple
+[IFD0]          Model                           : iPhone 13
+[IFD0]          Orientation                     : 6
+======== inst/testdata/photos/site_a/IMG_0001.JPG
+[File]          FileType                        : JPEG
+[File]          MIMEType                        : image/jpeg
+[File]          ExifByteOrder                   : II
+[File]          ImageWidth                      : 32
+[File]          ImageHeight                     : 24
+[ExifIFD]       ExifImageWidth                  : 32
+[ExifIFD]       ExifImageHeight                 : 24
+[ExifIFD]       DateTimeOriginal                : 2024:07:14 10:32:05
+[ExifIFD]       OffsetTimeOriginal              : -07:00
+[Composite]     GPSLatitude                     : 54.3921
+[Composite]     GPSLongitude                    : -126.6612
+[IFD0]          Make                            : Apple
+[IFD0]          Model                           : iPhone 13
+[IFD0]          Orientation                     : 6
+======== inst/testdata/photos/site_a/IMG_0002.JPG
+[File]          FileType                        : JPEG
+[File]          MIMEType                        : image/jpeg
+[File]          ExifByteOrder                   : MM
+[File]          ImageWidth                      : 24
+[File]          ImageHeight                     : 18
+[ExifIFD]       DateTimeOriginal                : 2024:07:14 10:40:00
+[ExifIFD]       OffsetTimeOriginal              : -07:00
+[IFD1]          ThumbnailLength                 : 623
+======== inst/testdata/photos/site_b/empty.jpg
+======== inst/testdata/photos/site_b/no_exif.jpg
+[File]          FileType                        : JPEG
+[File]          MIMEType                        : image/jpeg
+[File]          ImageWidth                      : 20
+[File]          ImageHeight                     : 10
+======== inst/testdata/photos/site_b/no_offset.jpg
+[File]          FileType                        : JPEG
+[File]          MIMEType                        : image/jpeg
+[File]          ExifByteOrder                   : MM
+[File]          ImageWidth                      : 24
+[File]          ImageHeight                     : 32
+[ExifIFD]       DateTimeOriginal                : 2023:01:02 03:04:05
+[Composite]     GPSLatitude                     : -33.8568
+[Composite]     GPSLongitude                    : 151.2153
+[IFD0]          Make                            : RECONYX
+[IFD0]          Model                           : HF2 PRO COVERT
+======== inst/testdata/photos/site_b/not_an_image.jpg
+[File]          FileType                        : TXT
+[File]          MIMEType                        : text/plain
+======== inst/testdata/photos/site_b/png_named.jpg
+[File]          FileType                        : PNG
+[File]          MIMEType                        : image/png
+[PNG]           ImageWidth                      : 12
+[PNG]           ImageHeight                     : 8
+======== inst/testdata/photos/site_b/site_1(2).v2.JPG
+[File]          FileType                        : JPEG
+[File]          MIMEType                        : image/jpeg
+[File]          ExifByteOrder                   : MM
+[File]          ImageWidth                      : 16
+[File]          ImageHeight                     : 16
+[ExifIFD]       DateTimeOriginal                : 2022:12:31 23:59:59
+[ExifIFD]       OffsetTimeOriginal              : +00:00
+======== inst/testdata/photos/site_b/truncated.jpg
+[File]          FileType                        : JPEG
+[File]          MIMEType                        : image/jpeg
+======== inst/testdata/photos/site_c/photo.heic
+[File]          FileType                        : HEIC
+[File]          MIMEType                        : image/heic
+[File]          ExifByteOrder                   : MM
+[File]          ImageWidth                      : 64
+[File]          ImageHeight                     : 48
+[ExifIFD]       DateTimeOriginal                : 2025:03:04 05:06:07
+[ExifIFD]       OffsetTimeOriginal              : -08:00
+[Composite]     GPSLatitude                     : 49.2827
+[Composite]     GPSLongitude                    : -123.1207
+[IFD0]          Make                            : Apple
+[IFD0]          Model                           : iPhone 15
+[IFD0]          Orientation                     : 1
+======== inst/testdata/photos/site_c/photo.png
+[File]          FileType                        : PNG
+[File]          MIMEType                        : image/png
+[File]          ExifByteOrder                   : MM
+[PNG]           ImageWidth                      : 30
+[PNG]           ImageHeight                     : 20
+[ExifIFD]       DateTimeOriginal                : 2021:06:07 08:09:10
+[ExifIFD]       OffsetTimeOriginal              : +05:30
+[IFD0]          Make                            : Example
+[IFD0]          Model                           : PNG Writer
+   12 image files read

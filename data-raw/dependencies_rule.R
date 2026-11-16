@@ -13,7 +13,9 @@
 # Perl is one: Windows does not come with it. Matched
 # by a whole word, in any case, in a requirement that is not marked optional ("python3" counts,
 # "Pythonic" and the package rPython do not), and by a package the candidate brings.
-install_word <- c(JAGS = "\\bjags\\b", ExifTool = "\\bexiftool\\b", Python = "\\bpython[0-9.]*\\b", Perl = "\\bperl\\b")
+install_word <- c(
+  JAGS = "\\bjags\\b", ExifTool = "\\bexiftool\\b", Python = "\\bpython[0-9.]*\\b", Perl = "\\bperl[0-9.]*\\b"
+)
 install_package <- c(
   rjags = "JAGS", jagsUI = "JAGS", runjags = "JAGS", R2jags = "JAGS",
   rstan = "Stan", StanHeaders = "Stan", cmdstanr = "Stan"

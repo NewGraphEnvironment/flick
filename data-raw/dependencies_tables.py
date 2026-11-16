@@ -24,6 +24,10 @@ DOC = "research/dependencies.md"
 ROWS_ONLY = "--rows" in sys.argv
 # The separator between entries is the rule file's, read from it and not typed again.
 DEP_SEP = re.search(r'^dep_sep <- "([^"]+)"', open("data-raw/dependencies_rule.R").read(), re.M).group(1)
+# Another CSV is for `--rows` only: the rule check below reads research/dependencies.csv, so a
+# document written from any other file would rest on rule columns nothing recomputed.
+if "DEPENDENCIES_CSV" in os.environ and not ROWS_ONLY:
+    sys.exit("DEPENDENCIES_CSV is for --rows only: the tables are written from research/dependencies.csv")
 rows = list(csv.DictReader(open(os.environ.get("DEPENDENCIES_CSV", "research/dependencies.csv"))))
 by = {r["package"]: r for r in rows}
 

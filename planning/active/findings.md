@@ -159,9 +159,10 @@ they are classed by hand in `research/dependencies.md`.
   licence, system requirements) and with GitHub (fork, archived, visibility, releases).
 - **Deadlines across CRAN** on the day: 116 packages with one; 68 of them with an ERROR or
   FAILURE and 48 with neither; 555 packages with an ERROR or FAILURE and none. 27 share one
-  date (2026-11-22).
+  date. First counted by hand; the measuring script now writes these to its log.
 - **SHA-256:** base R (`tools::sha256sum()`, added in R 4.5.0 by R's NEWS), digest, openssl
-  and cli give the same 64 lower-case hex characters for a png and for 50 MB of random bytes.
+  and cli give the same 64 lower-case hex characters for a png and for 50 MB of seeded bytes
+  (`data-raw/dependencies_checksums.R` and its log).
 - **No change to the rule after the first measurement**, so no `rule_out` cell could have
   moved for that reason. The rule check changed once after it: its "on CRAN with no
   repository" base row is built when no candidate is one.

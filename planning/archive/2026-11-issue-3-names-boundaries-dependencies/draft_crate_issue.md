@@ -1,4 +1,4 @@
-<!-- A draft for the crate repository (public). Shown to the owner; not filed. -->
+<!-- The draft for the crate repository (public). Filed 2026-11-16 as NewGraphEnvironment/crate#67. -->
 
 Title: Photo-table schema: one row per photo file
 

@@ -37,7 +37,13 @@ MUTATIONS = {
     # every word, package and pattern alternative, dropped or loosened
     "word JAGS dropped": ('JAGS = "\\\\bjags\\\\b", ', ""),
     "word ExifTool dropped": ('ExifTool = "\\\\bexiftool\\\\b", ', ""),
-    "word Python dropped": (', Python = "\\\\bpython[0-9.]*\\\\b")', ")"),
+    "word Python dropped": (', Python = "\\\\bpython[0-9.]*\\\\b"', ""),
+    "word Perl dropped": (', Perl = "\\\\bperl\\\\b")', ")"),
+    "Perl matched inside a word": ('Perl = "\\\\bperl\\\\b"', 'Perl = "perl"'),
+    "a private repo counts as a public source": (
+        '} else if (!identical(as.character(row$visibility), "public")) {', "} else if (FALSE) {"),
+    "an unread visibility passes": ('      untested <- c(untested, "whether the repo is public")', "      " + N),
+    "visibility asked of a package on CRAN": ("  if (found && !on_cran) {", "  if (found) {"),
     "Python must stand alone (python3 missed)": ('"\\\\bpython[0-9.]*\\\\b"', '"\\\\bpython\\\\b"'),
     "Python matched as a prefix (Pythonic caught)": ('"\\\\bpython[0-9.]*\\\\b"', '"\\\\bpython"'),
     "JAGS matched inside a word": ('JAGS = "\\\\bjags\\\\b"', 'JAGS = "jags"'),

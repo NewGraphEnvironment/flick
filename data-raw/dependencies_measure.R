@@ -109,6 +109,12 @@ ships_with_r <- c(
 )
 stopifnot(all(c("stats", "utils", "MASS") %in% ships_with_r))
 
+# The fix-by dates count as read only when the database has the field and some package carries
+# one: a field that is there and empty for every package is a read that failed quietly.
+deadline_read <- "Deadline" %in% names(cran_db) && any(!is.na(cran_db$Deadline))
+say("CRAN packages with a fix-by deadline: ",
+    if (deadline_read) sum(!is.na(cran_db$Deadline)) else "not read", " of ", nrow(cran_db))
+
 measure_cran <- function(pkg) {
   row <- cran_db[cran_db$Package == pkg, , drop = FALSE]
   if (nrow(row) == 0) {
@@ -129,10 +135,9 @@ measure_cran <- function(pkg) {
     cran_published = as.character(as.Date(row$Published)),
     cran_checks = paste(names(status), status, collapse = ", "),
     cran_flavors = nrow(checks),
-    # The date by which CRAN has told the maintainer to fix check problems, where it has. A
-    # database with no such field is a failed read of it, not "no deadline".
-    cran_deadline_read = "Deadline" %in% names(cran_db),
-    cran_deadline = if ("Deadline" %in% names(cran_db)) or_na(row$Deadline) else NA_character_,
+    # The date by which CRAN has told the maintainer to fix check problems, where it has.
+    cran_deadline_read = deadline_read,
+    cran_deadline = if (deadline_read) or_na(row$Deadline) else NA_character_,
     downloads_year = if (failed(dl) || is.null(dl)) NA_real_ else dl[[1]]$downloads,
     revdeps_strong = length(revdeps[[pkg]]),
     licence = row$License,
@@ -407,7 +412,8 @@ owner_ok <- function(owner) all(row_read[!is.na(row_owner) & row_owner == owner]
 
 cols <- c(
   "package", "role", "origin", "measured_on", "on_cran", "cran_version", "cran_published", "cran_checks",
-  "cran_flavors", "cran_deadline_read", "cran_deadline", "downloads_year", "revdeps_strong", "licence", "needs_compilation",
+  "cran_flavors", "cran_deadline_read", "cran_deadline", "downloads_year", "revdeps_strong", "licence",
+  "needs_compilation",
   "system_requirements", "linking_to", "deps_installed", "deps_unresolved", "system_requirements_deps",
   "repo_named", "gh_found", "repo", "visibility", "cran_names_repo", "repo_behind_cran", "r_universe",
   "r_universe_usedby", "fork", "archived", "mirror", "description_read", "description_package",

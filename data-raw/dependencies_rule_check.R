@@ -45,6 +45,12 @@ changes <- c(read_failures, list(
     row$cran_flavors <- 0L
     row
   },
+  "a check error, deadlines unread" = function(row) {
+    row$cran_checks <- "OK 11, ERROR 2"
+    row$cran_deadline_read <- FALSE
+    row
+  },
+  "no visibility" = function(row) set_na(row, "visibility"),
   "no licence" = function(row) set_na(row, c("licence", "repo_licence")),
   "no archived or fork flags" = function(row) set_na(row, c("archived", "fork", "mirror")),
   "an import nobody could follow" = function(row) {
@@ -68,6 +74,9 @@ must_mark <- list(
   # A CRAN release in the last 24 months settles "unmaintained" without the commits.
   commits = function(row) if (row$gh_found && !recent_cran(row)) "unmaintained",
   "no CRAN check results" = function(row) if (row$on_cran) "CRAN checks",
+  "a check error, deadlines unread" = function(row) if (row$on_cran) "CRAN deadline",
+  # CRAN is a public source whatever the repo is.
+  "no visibility" = function(row) if (row$gh_found && !row$on_cran) "whether the repo is public",
   "no licence" = function(row) "no licence stated",
   "no archived or fork flags" = function(row) if (row$gh_found) "archived, fork or mirror",
   "an import nobody could follow" = function(row) "what somepkg would bring"
@@ -203,6 +212,15 @@ cases <- list(
   k("cran", "requires JAGS", list(system_requirements = "JAGS (>= 4)"), out = "needs JAGS", needs = "JAGS"),
   k("cran", "requires ExifTool", list(system_requirements = "ExifTool (https://exiftool.org/)"),
     out = "needs ExifTool", needs = "ExifTool"),
+  k("cran", "requires Perl", list(system_requirements = "Perl"), out = "needs Perl", needs = "Perl"),
+  k("cran", "an import requires Perl", list(system_requirements_deps = "somepkg: Perl"), out = "needs Perl",
+    needs = "Perl"),
+  k("cran", "perl inside another word", list(system_requirements = "hyperlink support")),
+  k("cran", "Perl, optional", list(system_requirements = "Perl (optional)")),
+  k("ours", "our repo is private", list(visibility = "private"), out = "no public source read"),
+  k("ours", "our repo is internal", list(visibility = "internal"), out = "no public source read"),
+  k("ours", "our repo's visibility unread", list(visibility = NA), untested = "whether the repo is public"),
+  k("cran", "on CRAN, and the repo read is private", list(visibility = "private")),
   k("cran", "requires Python", list(system_requirements = "Python (>= 3.8)"), out = "needs Python",
     needs = "Python"),
   k("cran", "requires python3, lower case", list(system_requirements = "python3 (>= 3.8)"), out = "needs Python",
@@ -297,4 +315,22 @@ for (i in seq_len(nrow(judged))) {
   }
 }
 if (shown == 0) cat("  none\n")
+
+# ---- 5. requirements the rule has no word for --------------------------------------------------
+# A required item that matches neither list passes in silence, so each is listed for a person to
+# class as a separate install or as something CRAN's binaries carry (research/dependencies.md).
+cat("\nrequired items the rule has no word for, by the candidate that states or brings them:\n")
+known_words <- paste(c(install_word, bundled_word), collapse = "|")
+unmatched <- list()
+for (i in seq_len(nrow(judged))) {
+  row <- as.list(judged[i, , drop = FALSE])
+  items <- required(row)$items
+  for (item in unique(items[!grepl(known_words, items, ignore.case = TRUE)])) {
+    unmatched[[item]] <- c(unmatched[[item]], row$package)
+  }
+}
+for (item in names(unmatched)) {
+  cat("  ", substr(item, 1, 90), " <- ", paste(unmatched[[item]], collapse = ", "), "\n", sep = "")
+}
+if (length(unmatched) == 0) cat("  none\n")
 cat("\nrule check passed\n")

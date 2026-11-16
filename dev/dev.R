@@ -2,8 +2,8 @@
 # Run these interactively — they are NOT idempotent
 
 # 1. Package scaffold. DESCRIPTION, .Rbuildignore, .gitignore, .lintr, flick.Rproj and the
-#    testthat files were written by hand from peek's, since usethis::create_package()
-#    prompts in a non-empty directory.
+#    testthat files were written by hand from peek's, so they match the scaffold flick is
+#    modelled on, rather than from usethis::create_package()'s defaults.
 usethis::use_mit_license("New Graph Environment Ltd.")
 
 # 2. Hex sticker: data-raw/make_hexsticker.R copied from peek's (its long logo URL line

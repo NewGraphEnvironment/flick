@@ -19,10 +19,12 @@ places it among NGE's packages is NewGraphEnvironment/soul#605.
   job `permissions: contents: write`, serve Pages from the `gh-pages` branch, flip the repo's
   visibility, and follow soul's publication flip (`comms_peers.md`): `/claude-md-init
   --public-clean`, and a `comms/` purge if the repo has one by then.
-- **The tagline is written in seven places, and they change together:** DESCRIPTION's Title
-  (title case) and the start of its Description, the literal in
+- **The tagline is written by hand in eight places, and they change together:** DESCRIPTION's
+  Title (title case) and the start of its Description, the literal in
   `tests/testthat/test-flick-package.R` (which holds the installed Description to it), the
-  README, the GitHub About, soul#605's flick row, and flick's row in soul's `ecosystem.yml`.
+  README, the opening line of this file, the GitHub About, soul#605's flick row, and flick's
+  row in soul's `ecosystem.yml`. `CITATION.cff`, `man/flick-package.Rd` and soul's README
+  table are regenerated from those.
 - Setup steps are recorded in `dev/dev.R`; the hex sticker is `data-raw/make_hexsticker.R`.
 
 ## Working Conventions
@@ -41,8 +43,8 @@ flick works on photos already on disk and never touches the network (owner, 2026
   resized copies live is soul#542's convention. flick holds no store and gets no storage
   package of its own.
 - **Interface: rows for crate's photo table.** A checksum and a path or store key are the seam
-  flick intends with trap. rtj's resolver (`photo_index()`, rtj#284's first piece) matches
-  photos by lowercased basename today, which a resized copy sharing an original's basename
+  flick intends with trap. rtj's resolver (`photo_index()`, written for rtj#282 and extended
+  to archive roots by rtj#284's first piece) matches photos by lowercased basename today, which a resized copy sharing an original's basename
   defeats; a checksum is what separates them.
 - **peek takes the detection records made from the images**; camera images and their metadata
   are flick's (soul#605, NewGraphEnvironment/peek#7).

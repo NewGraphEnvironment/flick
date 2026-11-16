@@ -78,3 +78,11 @@ mandate; the merge stays with me.
   puts the lifecycle in trap and that its resolver matches by checksum; rtj#284 only proposes
   trap, and rtj's `photo_index()` matches by lowercased basename. Both corrected, and the
   checksum sentence in soul#605's body too, after a `cmp` showed the body unchanged
+- Round 2 (23:53Z to 23:55Z): clean
+- Round 3 (23:56Z to 00:02Z), asked for the mechanism: a claim copied from a restatement
+  (soul#605, peek's files) instead of its source. It checked 44 claims; three wrong, one
+  imprecise, all reproduced: the README carried peek's privacy condition; `dev/dev.R` said
+  `create_package()` prompts in a non-empty directory (probed: usethis 3.2.1 wrote into one
+  with no prompt); CLAUDE.md's tagline list missed its own opening line; and round 1's fix
+  credited `photo_index()` to rtj#284 when it was written for rtj#282 (rtj `276135d5`). The
+  last is inside a fix, so the loop ends only on the enumeration

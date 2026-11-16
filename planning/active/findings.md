@@ -68,6 +68,7 @@ Relates to NewGraphEnvironment/soul#605
 
 | Error | Resolution |
 |-------|------------|
+| Claims copied from soul#605 and peek's scaffold, not read from their sources (rtj#284's trap home and checksum matching; peek's privacy condition in the README; "create_package() prompts in a non-empty directory", false for usethis 3.2.1, probed) | Code-check rounds 1 and 3: each claim checked against its primary source (44 in round 3's table) and corrected. The gate decision above repeats the `create_package()` reason; it stays as the record of what was decided, and this row corrects it |
 
 ## Measured on the branch head (2026-11-15, resume)
 

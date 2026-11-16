@@ -297,3 +297,20 @@ FALSE)`. Tested: closed directory given and nested, a link cycle. Not testable h
 junctions and macOS privacy-protected folders; both rest on fs's documented behaviour.
 
 Each row has a source of truth in the code and a test or a stated reason it has none.
+
+## Code-check round 6 (`review-round6.md`)
+
+One finding, **inside round 5's fix**: the walker asked `fs::dir_ls()` whether a directory
+could be listed, then stat'ed each entry with `fs::is_link()` outside the `tryCatch`. A
+directory that can be listed but not searched (mode `r--`) lists its names and cannot stat
+them, so the whole call aborted (`[EACCES] Failed to stat`), a regression from round 4's
+walker. Fixed by reading each entry's type with the listing in one call,
+`fs::dir_info()`, inside the `tryCatch`: such a directory is closed and reported. Entries are
+sorted by their own type (lstat): regular files and links not leading to a directory are
+read; a FIFO, socket or device is not read, since reading a FIFO blocks. Tested with an
+`r--` directory and a FIFO; the first test fails with the stat moved back outside.
+
+Enumeration, Listing, revised: one call per directory, `fs::dir_info()`, gives the names
+and each entry's type together, so what is checked and what is listed cannot differ; the
+directory is closed when that call errors. Round 6 checked every other row of the final
+enumeration against the code and probes and found them to hold.

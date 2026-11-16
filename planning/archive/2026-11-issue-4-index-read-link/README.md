@@ -21,13 +21,14 @@ a write; what was learned there is `research/exiftool.md`. Decisions are in the 
   with no EXIF. Times correct on all 5. Verdict moved from "use for JPEG (provisional)" to
   "not taken" (`research/dependencies.md`).
 - Mutation checks: every guarded behaviour, restored, turns its test red (findings.md lists
-  each and the failure count); 229 tests pass at the end, `devtools::check()` 0 errors, 0
+  each and the failure count); 233 tests pass at the end, `devtools::check()` 0 errors, 0
   warnings.
-- `/code-check branch` ran five rounds plus the plan review (six reviewer agents, one over
-  the bound): 4, 3, 3, 5 and 4 findings; rounds 3, 4 and 5 each found a defect inside an
-  earlier fix, so the loop ended on an enumeration of every boundary a value crosses
-  (findings.md, "Enumeration, final"). Earlier enumerations were found incomplete by the next
-  round; that is recorded rather than tidied.
+- `/code-check branch` ran six rounds plus the plan review (seven reviewer agents, two over
+  the bound; the sixth at the owner's request): 4, 3, 3, 5, 4 and 1 findings; rounds 3 to 6
+  each found a defect inside an earlier fix, so the loop ended on an enumeration of every
+  boundary a value crosses (findings.md, "Enumeration, final", with round 6's revision of the
+  listing). Earlier enumerations were found incomplete by the next round; that is recorded
+  rather than tidied.
 
 ## Evidence
 

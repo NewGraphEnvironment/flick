@@ -27,5 +27,8 @@
   the commits after it as the answer: round 1 (spawned 04:04Z) 9 findings; round 2 (04:38Z) 6,
   five inside round 1's fixes; round 3 (05:02Z), asked for the mechanism and an enumeration,
   9, two inside round 2's fixes; round 4 (05:48Z) 7, all inside round 3's fixes
-- Review agents on this task so far: five (a plan review and four code-check rounds)
-- Next: round 5 on round 4's fixes; then archive and the PR
+- Round 5 (06:24Z): 3 findings, all inside round 4's fixes. The loop ended on an enumeration:
+  the last fix adds one guard, proved against six planted faults (`findings.md`)
+- Review agents on this task: six (a plan review and five code-check rounds), one past the
+  usual bound; each round after the first found defects inside the previous round's fixes
+- Next: archive and the PR

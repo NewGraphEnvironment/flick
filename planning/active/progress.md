@@ -14,4 +14,9 @@
 - Phase 2 done: `research/boundary.md` (31 tool rows, all 22 fpr photo exports, the photo
   table's columns, one open question), CLAUDE.md's Boundary and Repository Context, and
   `planning/active/draft_crate_issue.md` (not filed). The caller count is 16 of 22, not 12
-- Next: Phase 3
+- Plan review reported 03:44Z: two blockers and ten gaps in Phase 3, each checked, in
+  `planning/active/review-plan.md`. The rule was amended before any measuring run
+- Phase 3 done: six scripts adapted, 37 candidate rows, two measuring runs that differ in 2
+  cells, rule check 84 of 84, mutation table 99 of 99, forced failures as modelled
+- Phase 4 done: `research/dependencies.md` with verdicts, `research/README.md`
+- Next: Phase 5

@@ -145,6 +145,27 @@ they are classed by hand in `research/dependencies.md`.
   emptied, as the measuring script writes one (read from the script).
 - Rule check: 84 of 84 known answers. Mutation table: 99 of 99 restored defects noticed.
 
+## Second run, forced failures, hand check (2026-11-16)
+
+- **Second run** (03:52Z to 03:55Z, into a scratch directory): 2 of 2,257 cells differ, both
+  `coverage_read` going from FALSE to TRUE where Codecov had answered HTTP 500 the first time
+  (`fastpng`, `imager`). No rule column moved. The second run's CSV and log replaced the
+  first's as the record, since it read more; the first is in the branch's history.
+- **Forced failures** (03:55Z to 03:59Z): 12 reads in the measuring script; each of the 10
+  that fill a column was made to fail on `digest`, `exifr` and `crate`, and each row came out
+  as modelled. With `fs`'s commits unread, `rlang` and `cli` went from "owner's repos all
+  read" to not.
+- **Hand check:** `exif`, `magick` and `digest` agree with their CRAN pages (version, date,
+  licence, system requirements) and with GitHub (fork, archived, visibility, releases).
+- **Deadlines across CRAN** on the day: 116 packages with one; 68 of them with an ERROR or
+  FAILURE and 48 with neither; 555 packages with an ERROR or FAILURE and none. 27 share one
+  date (2026-11-22).
+- **SHA-256:** base R (`tools::sha256sum()`, added in R 4.5.0 by R's NEWS), digest, openssl
+  and cli give the same 64 lower-case hex characters for a png and for 50 MB of random bytes.
+- **No change to the rule after the first measurement**, so no `rule_out` cell could have
+  moved for that reason. The rule check changed once after it: its "on CRAN with no
+  repository" base row is built when no candidate is one.
+
 ## Errors Encountered
 
 | Error | Resolution |

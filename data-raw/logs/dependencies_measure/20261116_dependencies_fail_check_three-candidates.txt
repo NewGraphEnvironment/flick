@@ -1,0 +1,78 @@
+untouched run of digest, exifr, crate 
+  | exifr | 0.3.2, 2021-03-20; OK 13 | 15,579; 1 | GPL-2 | 0 (0) | 3; 85.8% | none opened | 15; Perl | unmaintained; needs Perl | undecided |
+  | digest | 0.6.39, 2025-11-19; OK 13 | 14,675,536; 441 | GPL (>= 2) | 20 (4) | 14; 99.8% | 1 of 1; 0 d | 0; compiled | nothing | undecided |
+  | crate | not on CRAN | not on r-universe | MIT + file LICENSE | 260 (1); 0 sweep, 16 bot | 26; none published | none opened | 35; nothing more | nothing | undecided |
+repo: made to fail 3 time(s)
+  digest    ruled out by: nothing | untested: the repo could not be read
+  exifr     ruled out by: needs Perl | untested: the repo could not be read; unmaintained
+  crate     ruled out by: no public source read | untested: the repo could not be read
+  | exifr | 0.3.2, 2021-03-20; OK 13 | 15,579; 1 | GPL-2 | no repo read | no repo read | no repo read | 15; Perl | needs Perl; untested: the repo could not be read; unmaintained | undecided |
+  | digest | 0.6.39, 2025-11-19; OK 13 | 14,675,536; 441 | GPL (>= 2) | no repo read | no repo read | no repo read | 0; compiled | nothing; untested: the repo could not be read | undecided |
+  | crate | not on CRAN | not read | not read | no repo read | no repo read | no repo read | not read | no public source read; untested: the repo could not be read | undecided |
+DESCRIPTION: made to fail 3 time(s)
+  digest    ruled out by: nothing | untested: nothing
+  exifr     ruled out by: needs Perl | untested: unmaintained
+  crate     ruled out by: nothing | untested: licence; separate installs
+  | exifr | 0.3.2, 2021-03-20; OK 13 | 15,579; 1 | GPL-2 | 0 (0) | 3; 85.8% | none opened | 15; Perl | needs Perl; untested: unmaintained | undecided |
+  | digest | 0.6.39, 2025-11-19; OK 13 | 14,675,536; 441 | GPL (>= 2) | 20 (4) | 14; 99.8% | 1 of 1; 0 d | 0; compiled | nothing | undecided |
+  | crate | not on CRAN | not on r-universe | not read | 260 (1); 0 sweep, 16 bot | 26; none published | none opened | not read | nothing; untested: licence; separate installs | undecided |
+commits: made to fail 3 time(s)
+  digest    ruled out by: nothing | untested: nothing
+  exifr     ruled out by: needs Perl | untested: unmaintained
+  crate     ruled out by: nothing | untested: unmaintained
+  | exifr | 0.3.2, 2021-03-20; OK 13 | 15,579; 1 | GPL-2 | not read | 3; 85.8% | none opened | 15; Perl | needs Perl; untested: unmaintained | undecided |
+  | digest | 0.6.39, 2025-11-19; OK 13 | 14,675,536; 441 | GPL (>= 2) | not read | 14; 99.8% | 1 of 1; 0 d | 0; compiled | nothing | undecided |
+  | crate | not on CRAN | not on r-universe | MIT + file LICENSE | not read | 26; none published | none opened | 35; nothing more | nothing; untested: unmaintained | undecided |
+tree: made to fail 3 time(s)
+  digest    ruled out by: nothing | untested: nothing
+  exifr     ruled out by: unmaintained; needs Perl | untested: nothing
+  crate     ruled out by: nothing | untested: nothing
+  | exifr | 0.3.2, 2021-03-20; OK 13 | 15,579; 1 | GPL-2 | 0 (0) | not read; 85.8% | none opened | 15; Perl | unmaintained; needs Perl | undecided |
+  | digest | 0.6.39, 2025-11-19; OK 13 | 14,675,536; 441 | GPL (>= 2) | 20 (4) | not read; 99.8% | 1 of 1; 0 d | 0; compiled | nothing | undecided |
+  | crate | not on CRAN | not on r-universe | MIT + file LICENSE | 260 (1); 0 sweep, 16 bot | not read; none published | none opened | 35; compiled: not read | nothing | undecided |
+releases: made to fail 3 time(s)
+  digest    ruled out by: nothing | untested: nothing
+  exifr     ruled out by: unmaintained; needs Perl | untested: nothing
+  crate     ruled out by: nothing | untested: nothing
+  | exifr | 0.3.2, 2021-03-20; OK 13 | 15,579; 1 | GPL-2 | 0 (0) | 3; 85.8% | none opened | 15; Perl | unmaintained; needs Perl | undecided |
+  | digest | 0.6.39, 2025-11-19; OK 13 | 14,675,536; 441 | GPL (>= 2) | 20 (4) | 14; 99.8% | 1 of 1; 0 d | 0; compiled | nothing | undecided |
+  | crate | not on CRAN | not on r-universe | MIT + file LICENSE | 260 (1); 0 sweep, 16 bot | 26; none published | none opened | 35; nothing more | nothing | undecided |
+tags: made to fail 3 time(s)
+  digest    ruled out by: nothing | untested: nothing
+  exifr     ruled out by: unmaintained; needs Perl | untested: nothing
+  crate     ruled out by: nothing | untested: nothing
+  | exifr | 0.3.2, 2021-03-20; OK 13 | 15,579; 1 | GPL-2 | 0 (0) | 3; 85.8% | none opened | 15; Perl | unmaintained; needs Perl | undecided |
+  | digest | 0.6.39, 2025-11-19; OK 13 | 14,675,536; 441 | GPL (>= 2) | 20 (4) | 14; 99.8% | 1 of 1; 0 d | 0; compiled | nothing | undecided |
+  | crate | not on CRAN | not on r-universe | MIT + file LICENSE | 260 (1); 0 sweep, 16 bot | 26; none published | none opened | 35; nothing more | nothing | undecided |
+issues: made to fail 3 time(s)
+  digest    ruled out by: nothing | untested: nothing
+  exifr     ruled out by: unmaintained; needs Perl | untested: nothing
+  crate     ruled out by: nothing | untested: nothing
+  | exifr | 0.3.2, 2021-03-20; OK 13 | 15,579; 1 | GPL-2 | 0 (0) | 3; 85.8% | not read | 15; Perl | unmaintained; needs Perl | undecided |
+  | digest | 0.6.39, 2025-11-19; OK 13 | 14,675,536; 441 | GPL (>= 2) | 20 (4) | 14; 99.8% | not read | 0; compiled | nothing | undecided |
+  | crate | not on CRAN | not on r-universe | MIT + file LICENSE | 260 (1); 0 sweep, 16 bot | 26; none published | not read | 35; nothing more | nothing | undecided |
+coverage: made to fail 3 time(s)
+  digest    ruled out by: nothing | untested: nothing
+  exifr     ruled out by: unmaintained; needs Perl | untested: nothing
+  crate     ruled out by: nothing | untested: nothing
+  | exifr | 0.3.2, 2021-03-20; OK 13 | 15,579; 1 | GPL-2 | 0 (0) | 3; not read | none opened | 15; Perl | unmaintained; needs Perl | undecided |
+  | digest | 0.6.39, 2025-11-19; OK 13 | 14,675,536; 441 | GPL (>= 2) | 20 (4) | 14; not read | 1 of 1; 0 d | 0; compiled | nothing | undecided |
+  | crate | not on CRAN | not on r-universe | MIT + file LICENSE | 260 (1); 0 sweep, 16 bot | 26; not read | none opened | 35; nothing more | nothing | undecided |
+r-universe: made to fail 3 time(s)
+  digest    ruled out by: nothing | untested: nothing
+  exifr     ruled out by: unmaintained; needs Perl | untested: nothing
+  crate     ruled out by: nothing | untested: nothing
+  | exifr | 0.3.2, 2021-03-20; OK 13 | 15,579; 1 | GPL-2 | 0 (0) | 3; 85.8% | none opened | 15; Perl | unmaintained; needs Perl | undecided |
+  | digest | 0.6.39, 2025-11-19; OK 13 | 14,675,536; 441 | GPL (>= 2) | 20 (4) | 14; 99.8% | 1 of 1; 0 d | 0; compiled | nothing | undecided |
+  | crate | not on CRAN | not read | MIT + file LICENSE | 260 (1); 0 sweep, 16 bot | 26; none published | none opened | 35; nothing more | nothing | undecided |
+downloads: made to fail 2 time(s)
+  digest    ruled out by: nothing | untested: nothing
+  exifr     ruled out by: unmaintained; needs Perl | untested: nothing
+  crate     ruled out by: nothing | untested: nothing
+  | exifr | 0.3.2, 2021-03-20; OK 13 | not read | GPL-2 | 0 (0) | 3; 85.8% | none opened | 15; Perl | unmaintained; needs Perl | undecided |
+  | digest | 0.6.39, 2025-11-19; OK 13 | not read | GPL (>= 2) | 20 (4) | 14; 99.8% | 1 of 1; 0 d | 0; compiled | nothing | undecided |
+  | crate | not on CRAN | not on r-universe | MIT + file LICENSE | 260 (1); 0 sweep, 16 bot | 26; none published | none opened | 35; nothing more | nothing | undecided |
+commits of fs unread, among fs, rlang, cli:
+  rlang       commits by people 215 -> 215 | owner's repos all read: TRUE -> FALSE | 
+  cli         commits by people 83 -> 83 | owner's repos all read: TRUE -> FALSE | 
+fail check passed: 12 reads in the measuring script, 10 that fill a column each failed for real on 3 candidates, each row as modelled

@@ -139,29 +139,29 @@ Mine, not asked (mechanism or a conventional default):
       (exifr, exiftoolr, magick, digest, openssl, camtrapdp, crate, bag), add what fpr's photo
       functions import, and add what a search per role turns up. Every role gets a "build our
       own" row, and base R counts as one (`tools::md5sum()` for checksums).
-- [ ] Run `data-raw/dependencies_measure.R` in one process, writing
+- [x] Run `data-raw/dependencies_measure.R` in one process, writing
       `research/dependencies.csv` and a log under `data-raw/logs/dependencies_measure/`. Run it
       a second time and compare every field that does not depend on the clock.
-- [ ] Run the forced-failure check on three candidates, so a failed read is seen to be written
+- [x] Run the forced-failure check on three candidates, so a failed read is seen to be written
       as missing and never as a zero or an absence.
-- [ ] Spot-check three candidates' rows by hand against their CRAN and GitHub pages.
+- [x] Spot-check three candidates' rows by hand against their CRAN and GitHub pages.
 
 ## Phase 4: Recommend
 
-- [ ] Read NEWS by hand for breaking changes, for the candidates recommended use or wrap, and
+- [x] Read NEWS by hand for breaking changes, for the candidates recommended use or wrap, and
       record what was read (moved here by the plan review, O2: the verdicts come first).
-- [ ] Give each "build our own" row a written scope, and class every required item the rule
+- [x] Give each "build our own" row a written scope, and class every required item the rule
       has no word for (review G2, G4).
 
-- [ ] Write `research/dependencies.md`: provenance header (verified date, issue, produced by,
+- [x] Write `research/dependencies.md`: provenance header (verified date, issue, produced by,
       log prefix), how to measure again, the rule, then one row per candidate with its
       measurements and a use, wrap or build verdict with the reason. Its tables are written
       from the CSV by the table script, not by hand.
-- [ ] Mark the metadata and image verdicts provisional: this survey measures maintenance,
+- [x] Mark the metadata and image verdicts provisional: this survey measures maintenance,
       build quality and licence, and the family issue that reads real photos confirms or
       replaces each one with a test on fixture files.
-- [ ] Write `research/README.md`: the index and the naming line.
-- [ ] Add a pointer to `research/README.md` above `CLAUDE.md`'s marker, with "read the survey
+- [x] Write `research/README.md`: the index and the naming line.
+- [x] Add a pointer to `research/README.md` above `CLAUDE.md`'s marker, with "read the survey
       before adding a dependency".
 
 ## Phase 5: Carry the decisions to what depends on them

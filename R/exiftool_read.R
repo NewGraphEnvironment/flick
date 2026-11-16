@@ -23,7 +23,9 @@ exiftool_missing <- function(media_type) {
 # quotes every value, so a model named `1.10` is not read back as the number 1.1. exiftoolr
 # warns when ExifTool prints nothing; those files are reported as returning nothing.
 exiftool_run <- function(paths, tags) {
-  args <- c("-n", "-G1", "-a", "-api", "structformat=jsonq")
+  # exiftoolr writes its argument file in UTF-8; ExifTool reads file names in the system's
+  # character set unless told, which on Windows is not UTF-8.
+  args <- c("-n", "-G1", "-a", "-api", "structformat=jsonq", "-charset", "filename=utf8")
   suppressWarnings(suppressMessages(
     exiftoolr::exif_read(paths, tags = tags, args = args, quiet = TRUE)
   ))
@@ -40,13 +42,31 @@ exiftool_arg <- function(paths) {
   ifelse(absolute, p, file.path(getwd(), p))
 }
 
-# A path as ExifTool reports it back in `SourceFile`, for matching: `/` as the separator.
-exiftool_key <- function(paths) gsub("\\\\", "/", path.expand(paths))
+# A path as ExifTool reports it back in `SourceFile`, for matching. On Windows ExifTool
+# writes `/` for `\\`; elsewhere a backslash is a character of the file name, and rewriting it
+# would give `a\\b.png` and `a/b.png` one key.
+exiftool_key <- function(paths) {
+  if (.Platform$OS.type == "windows") gsub("\\\\", "/", paths) else paths
+}
+
+# exiftoolr asks ExifTool for `-b`, under which a value that is not valid UTF-8 comes back
+# as `base64:` and its bytes; exiftoolr does not decode it. Decode it as the JPEG reader
+# reads text: UTF-8 where valid, otherwise Latin-1.
+exiftool_text <- function(v) {
+  v <- as.character(v)
+  b64 <- !is.na(v) & startsWith(v, "base64:")
+  v[b64] <- vapply(v[b64], function(x) {
+    s <- tryCatch(rawToChar(jsonlite::base64_dec(substring(x, 8))), error = function(e) NA_character_)
+    if (!is.na(s) && !validUTF8(s)) s <- iconv(s, "latin1", "UTF-8")
+    s
+  }, character(1), USE.NAMES = FALSE)
+  v
+}
 
 # One ExifTool call for every path. Returns one row per path, in order, with the raw fields
 # the callers turn into columns, and a problem where ExifTool returned nothing for a file.
 # GPS comes from ExifTool's Composite tags, which carry the hemisphere's sign.
-exiftool_meta <- function(paths) {
+exiftool_meta <- function(paths, media_types = rep(NA_character_, length(paths))) {
   n <- length(paths)
   na_chr <- rep(NA_character_, n)
   out <- data.frame(
@@ -61,7 +81,8 @@ exiftool_meta <- function(paths) {
   arg <- exiftool_arg(paths)
   unsafe <- grepl("[\r\n]", arg)
   out$problem[unsafe] <- "the path holds a line break, so it is not passed to ExifTool"
-  gone <- !unsafe & !file.exists(paths)
+  # exiftoolr stops the whole call for a path that is missing or is a directory.
+  gone <- !unsafe & (!file.exists(paths) | dir.exists(paths))
   out$problem[gone] <- "the file is gone"
   unsafe <- unsafe | gone
   if (all(unsafe)) return(out)
@@ -88,34 +109,43 @@ exiftool_meta <- function(paths) {
   }
   # A tag from the first of `groups` that holds it, then from any other group; with the
   # group each value came from.
-  pick_from <- function(tag, groups = character()) {
+  # A blank placeholder (spaces, or a camera's zeroed date) is no value, so it never hides
+  # one from a later group.
+  pick_from <- function(tag, groups = character(), only = FALSE, blank = function(v) {
+    is.na(v) | !nzchar(trimws(v))
+  }) {
     cols <- grep(paste0(":", tag, "$"), names(res), value = TRUE)
-    cols <- c(intersect(paste0(groups, ":", tag), cols), setdiff(cols, paste0(groups, ":", tag)))
+    first <- intersect(paste0(groups, ":", tag), cols)
+    cols <- if (only) first else c(first, setdiff(cols, first))
     v <- rep(NA_character_, n)
     from <- rep(NA_character_, n)
     for (cl in cols) {
-      got <- as.character(res[[cl]][i])
-      fill <- is.na(v) & !is.na(got) & nzchar(got)
+      got <- exiftool_text(res[[cl]][i])
+      fill <- is.na(v) & !blank(got)
       v[fill] <- got[fill]
       from[fill] <- sub(":.*$", "", cl)
     }
     list(value = v, group = from)
   }
-  pick <- function(tag, groups = character(), as = as.character) {
-    suppressWarnings(as(pick_from(tag, groups)$value))
+  pick <- function(tag, groups = character(), as = as.character, only = FALSE) {
+    suppressWarnings(as(pick_from(tag, groups, only)$value))
   }
   # The time and its offset come as a pair: OffsetTimeOriginal belongs to EXIF's
   # DateTimeOriginal. Any other time (XMP's, or a video's CreationDate) carries its own
   # offset in the string or none. A video's QuickTime CreateDate is UTC by the standard but
   # local by many cameras, so it is not read.
-  taken <- pick_from("DateTimeOriginal", c("ExifIFD", "XMP-exif"))
-  created <- pick_from("CreationDate", c("Keys", "ItemList", "UserData"))
+  taken <- pick_from("DateTimeOriginal", c("ExifIFD", "XMP-exif"), blank = exif_blank)
+  created <- pick_from("CreationDate", c("Keys", "ItemList", "UserData"), blank = exif_blank)
   out$datetime <- ifelse(is.na(taken$value), created$value, taken$value)
   offset <- one("ExifIFD:OffsetTimeOriginal")
   out$offset <- ifelse(!is.na(taken$group) & taken$group == "ExifIFD", offset, NA_character_)
   out$make <- pick("Make", c("IFD0", "Keys", "QuickTime"))
   out$model <- pick("Model", c("IFD0", "Keys", "QuickTime"))
-  o <- pick("Orientation", "IFD0", as.integer)
+  # Orientation is IFD0's alone (IFD1's belongs to the thumbnail). A HEIF or AVIF file
+  # carries its own rotation in the container, which decoders apply, so its EXIF orientation
+  # does not say how the decoded image must be turned, and is not given.
+  o <- pick("Orientation", "IFD0", as.integer, only = TRUE)
+  o[media_types %in% c("image/heic", "image/heif", "image/heic-sequence", "image/avif")] <- NA_integer_
   out$orientation <- ifelse(!is.na(o) & o >= 1L & o <= 8L, o, NA_integer_)
   out$width <- pick("ImageWidth", c("File", "IFD0", "PNG", "QuickTime", "Track1"), as.integer)
   out$height <- pick("ImageHeight", c("File", "IFD0", "PNG", "QuickTime", "Track1"), as.integer)

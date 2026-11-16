@@ -40,7 +40,7 @@ for.
 \item \code{camera}: make and model.
 \item \code{derived_from}: always \code{NA} here; a copy flick makes records its original.
 \item \code{orientation}: the EXIF orientation, 1 to 8, which says how to rotate the stored image
-to view it.
+to view it. \code{NA} for HEIF and AVIF, whose decoders apply the container's own rotation.
 \item \code{problem}: what was not read and why, or \code{NA}.
 }
 }

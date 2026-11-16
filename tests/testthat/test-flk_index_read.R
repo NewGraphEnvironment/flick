@@ -511,3 +511,69 @@ test_that("a path holding a line break is not handed to ExifTool", {
   out <- exiftool_meta("a\nb.png")
   expect_match(out$problem, "line break")
 })
+
+test_that("a blank placeholder in one group does not hide a value in another", {
+  png <- file.path(photos_copy(), "site_c", "photo.png")
+  local_mocked_bindings(
+    exiftool_available = function() TRUE,
+    exiftool_run = function(paths, tags) {
+      data.frame(
+        SourceFile = paths,
+        `ExifIFD:DateTimeOriginal` = "0000:00:00 00:00:00",
+        `ExifIFD:OffsetTimeOriginal` = "+02:00",
+        `XMP-exif:DateTimeOriginal` = "2021:06:07 08:09:10-07:00",
+        `IFD0:Make` = "   ", `XMP-tiff:Make` = "Real",
+        stringsAsFactors = FALSE, check.names = FALSE
+      )
+    }
+  )
+  x <- flk_index_read(png)
+  expect_identical(x$time_local, "2021-06-07T08:09:10")
+  expect_identical(x$time_offset, "-07:00")
+  expect_identical(x$camera, "Real")
+})
+
+test_that("orientation is IFD0's, never the thumbnail's, and not given for HEIF", {
+  png <- file.path(photos_copy(), "site_c", "photo.png")
+  local_mocked_bindings(
+    exiftool_available = function() TRUE,
+    exiftool_run = function(paths, tags) {
+      data.frame(SourceFile = paths, `IFD1:Orientation` = "6",
+                 stringsAsFactors = FALSE, check.names = FALSE)
+    }
+  )
+  expect_true(is.na(flk_index_read(png)$orientation))
+  skip_if_not(exiftool_here(), "ExifTool and exiftoolr are not installed")
+  local_mocked_bindings(exiftool_run = function(paths, tags) {
+    data.frame(SourceFile = paths, `IFD0:Orientation` = "6", stringsAsFactors = FALSE, check.names = FALSE)
+  })
+  heic <- file.path(photos_copy(), "site_c", "photo.heic")
+  expect_true(is.na(flk_index_read(heic)$orientation))
+})
+
+test_that("a backslash in a file name is not a separator off Windows", {
+  skip_on_os("windows")
+  skip_if_not(exiftool_here(), "ExifTool and exiftoolr are not installed")
+  photos <- photos_copy()
+  dir <- file.path(photos, "site_c")
+  dir.create(file.path(dir, "a"))
+  file.copy(file.path(dir, "photo.png"), file.path(dir, "a", "b.png"))
+  file.copy(file.path(dir, "photo.heic"), file.path(dir, "a\\b.png"))
+  exiftool_edit(file.path(dir, "a", "b.png"), "-IFD0:Model=Slash")
+  x <- flk_index_read(c(file.path(dir, "a", "b.png"), file.path(dir, "a\\b.png")))
+  expect_identical(x$camera[x$path == file.path(dir, "a", "b.png")], "Example Slash")
+  expect_identical(x$camera[x$path == file.path(dir, "a\\b.png")], "Apple iPhone 15")
+})
+
+test_that("a value ExifTool returns as base64 is decoded", {
+  png <- file.path(photos_copy(), "site_c", "photo.png")
+  local_mocked_bindings(
+    exiftool_available = function() TRUE,
+    exiftool_run = function(paths, tags) {
+      # "Caf\xe9" in Latin-1, as ExifTool sends bytes that are not UTF-8.
+      data.frame(SourceFile = paths, `IFD0:Make` = "base64:Q2Fm6Q==",
+                 stringsAsFactors = FALSE, check.names = FALSE)
+    }
+  )
+  expect_identical(flk_index_read(png)$camera, "Café")
+})

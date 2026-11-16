@@ -1,0 +1,145 @@
+# Make each read in data-raw/dependencies_measure.R fail for real, and hold the checks' model of
+# a failed read to what the script then wrote (#3).
+# Adapted on 2026-11-16 from the survey scripts of a sibling package of ours, which ran the
+# first survey of this kind. What differs from that copy is listed in research/dependencies.md.
+#
+#   Rscript data-raw/dependencies_fail_check.R
+#
+# Needs the network: it runs the measuring script thirteen times on three or four candidates,
+# about four minutes in all, into temporary directories. Nothing under research/ is touched.
+#
+# For each read it compares, column by column, the row the script wrote with the row
+# `read_failures` in dependencies_rule.R predicts from an untouched run (a read with no entry
+# there is predicted to change none of the rule's inputs), prints what the rule and the tables
+# make of it, and stops on any difference. dependencies_rule_check.R feeds the same model to the
+# rule offline, so the two together say: a read that fails is never taken for a pass.
+
+source("data-raw/dependencies_rule.R")
+
+# On CRAN with a recent release and a repo; on CRAN with an old release and a repo; our own.
+pkgs <- c("digest", "exifr", "crate")
+# The name each read goes by in the measuring script's try_read() calls.
+reads <- c(
+  repo = "^repo ", DESCRIPTION = "^DESCRIPTION of ", commits = "^commits of ", tree = "^tree of ",
+  releases = "^releases of ", tags = "^tags of ", issues = "^issues of ", coverage = "^coverage of ",
+  "r-universe" = "^r-universe for ", downloads = "^downloads of "
+)
+stopifnot(all(names(read_failures) %in% names(reads)))
+# Reads that write a line in the log and no column.
+log_only <- c("the GitHub rate limit", "repos of")
+# Every try_read() in the measuring script is one or the other: the list above is checked
+# against the script's own text, so a read added there cannot go unforced here.
+script <- paste(readLines("data-raw/dependencies_measure.R"), collapse = "\n")
+sites <- regmatches(script, gregexpr('try_read\\((paste\\()?"[^"]+"', script))[[1]]
+sites <- sub('^try_read\\((paste\\()?"', "", sub('"$', "", sites))
+# Every call was parsed: a try_read() whose name is not a plain string would be missed above.
+stopifnot(length(sites) > 0, length(sites) == lengths(regmatches(script, gregexpr("try_read\\(", script))))
+known <- vapply(sites, function(site) {
+  site %in% log_only || any(vapply(reads, grepl, logical(1), x = paste0(site, " x")))
+}, logical(1))
+if (!all(known)) {
+  stop("the measuring script has a read this check does not force: ", paste(sites[!known], collapse = ", "))
+}
+unused <- names(reads)[!vapply(reads, function(pat) any(grepl(pat, paste0(sites, " x"))), logical(1))]
+if (length(unused)) {
+  stop("this check forces a read the measuring script does not make: ", paste(unused, collapse = ", "))
+}
+# What the tables must print for a read that failed. Releases and tags have no cell.
+shows <- c(
+  repo = "no repo read", DESCRIPTION = "not read", commits = "not read", tree = "not read",
+  issues = "not read", coverage = "not read", "r-universe" = "not read", downloads = "not read"
+)
+
+measure <- function(fail, pkgs) {
+  dir <- tempfile("dependencies_fail_")
+  env <- c(DEPENDENCIES_ONLY = paste(pkgs, collapse = ","), DEPENDENCIES_OUT = dir, DEPENDENCIES_FAIL = fail)
+  status <- system2("Rscript", "data-raw/dependencies_measure.R",
+                    env = paste0(names(env), "=", shQuote(env)), stdout = FALSE, stderr = FALSE)
+  if (status != 0) stop("the measuring script stopped with status ", status, " when '", fail, "' failed")
+  log <- readLines(list.files(file.path(dir, "data-raw/logs/dependencies_measure"), full.names = TRUE))
+  tab <- utils::read.csv(file.path(dir, "research/dependencies.csv"), na.strings = "", stringsAsFactors = FALSE)
+  stopifnot(setequal(tab$package, pkgs))
+  list(tab = tab[match(pkgs, tab$package), ], forced = sum(grepl("made to fail", log)), dir = dir)
+}
+text <- function(x) if (is.null(x) || length(x) == 0 || is.na(x)) "" else as.character(x)
+cells <- function(dir) {
+  out <- suppressWarnings(system2(
+    "python3", c("data-raw/dependencies_tables.py", "--rows"),
+    env = paste0("DEPENDENCIES_CSV=", shQuote(file.path(dir, "research/dependencies.csv"))), stdout = TRUE
+  ))
+  # With stdout = TRUE a failure is an attribute and a warning, not an error.
+  if (!is.null(attr(out, "status"))) stop("the tables script stopped with status ", attr(out, "status"))
+  out <- out[startsWith(out, "|")]
+  if (length(out) == 0) stop("the tables script printed no rows")
+  out
+}
+
+base <- measure("", pkgs)
+stopifnot(base$forced == 0)
+as_of <- as.Date(base$tab$measured_on[1])
+cat("untouched run of", paste(pkgs, collapse = ", "), "\n")
+base_cells <- cells(base$dir)
+cat(paste0("  ", base_cells), sep = "\n")
+stopifnot(length(base_cells) == length(pkgs), !any(grepl("not read|no repo read", base_cells)))
+
+wrong <- character(0)
+for (name in names(reads)) {
+  got <- measure(reads[[name]], pkgs)
+  cat("\n", name, ": made to fail ", got$forced, " time(s)\n", sep = "")
+  if (got$forced == 0) wrong <- c(wrong, paste(name, "never failed: the pattern matches no read"))
+  model <- if (is.null(read_failures[[name]])) identity else read_failures[[name]]
+  for (i in seq_along(pkgs)) {
+    predicted <- model(as.list(base$tab[i, , drop = FALSE]))
+    differ <- rule_inputs[vapply(rule_inputs, function(col) {
+      text(predicted[[col]]) != text(got$tab[[col]][i])
+    }, logical(1))]
+    res <- rule_apply(predicted, as_of)
+    same_rule <- res$out == text(got$tab$rule_out[i]) && res$untested == text(got$tab$rule_untested[i])
+    if (length(differ) || !same_rule) {
+      wrong <- c(wrong, sprintf("%s, %s: %s", name, pkgs[i],
+                                if (length(differ)) paste("inputs differ:", paste(differ, collapse = ", "))
+                                else "the rule's answer differs"))
+    }
+    cat(sprintf("  %-9s ruled out by: %s | untested: %s\n", pkgs[i],
+                if (nzchar(res$out)) res$out else "nothing",
+                if (nzchar(res$untested)) res$untested else "nothing"))
+  }
+  got_cells <- cells(got$dir)
+  cat(paste0("  ", got_cells), sep = "\n")
+  if (name %in% names(shows)) {
+    if (!any(grepl(shows[[name]], got_cells, fixed = TRUE))) {
+      wrong <- c(wrong, paste0(name, ": the tables do not print '", shows[[name]], "'"))
+    }
+  } else if (!setequal(got_cells, base_cells)) {
+    wrong <- c(wrong, paste0(name, ": has no cell in the tables, yet the rows changed"))
+  }
+}
+
+# ---- one repo's commits unread, and what it does to the owner's other repos ------------------
+# A sweep is found by comparing an owner's repos. With one repo's commits unread, housekeeping
+# that landed in the owner's other repos too may no longer look like a sweep, and would then be
+# counted as people's work: so none of them may come out as tested and maintained.
+peers <- c("fs", "rlang", "cli")
+unread <- "fs"
+before <- measure("", peers)$tab
+after <- measure("^commits of r-lib/fs$", peers)
+cat("\ncommits of ", unread, " unread, among ", paste(peers, collapse = ", "), ":\n", sep = "")
+for (p in setdiff(peers, unread)) {
+  i <- match(p, after$tab$package)
+  was <- before[match(p, before$package), ]
+  marks <- paste(text(after$tab$rule_out[i]), text(after$tab$rule_untested[i]))
+  cat(sprintf("  %-11s commits by people %s -> %s | owner's repos all read: %s -> %s | %s\n", p,
+              text(was$commits_people), text(after$tab$commits_people[i]),
+              text(was$owner_commits_read), text(after$tab$owner_commits_read[i]), trimws(marks)))
+  if (!isTRUE(as.logical(was$owner_commits_read)) || !isFALSE(as.logical(after$tab$owner_commits_read[i]))) {
+    wrong <- c(wrong, paste0(p, ": owner_commits_read did not go from TRUE to FALSE"))
+  }
+  if (grepl("unmaintained", paste(text(was$rule_out), text(was$rule_untested))) && !grepl("unmaintained", marks)) {
+    wrong <- c(wrong, paste0(p, ": was unmaintained, and reads as maintained with a peer's commits unread"))
+  }
+}
+if (after$forced != 1) wrong <- c(wrong, "the commits read of one repo was not the one read made to fail")
+
+if (length(wrong)) stop("the model of a failed read is not what the script writes: ", paste(wrong, collapse = "; "))
+cat("\nfail check passed: ", length(sites), " reads in the measuring script, ", length(reads),
+    " that fill a column each failed for real on ", length(pkgs), " candidates, each row as modelled\n", sep = "")

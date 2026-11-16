@@ -91,3 +91,25 @@ exiftoolr 0.2.10, exif 0.1.1, crate 0.16.0 -> 0.17.0 (github, `3342381`).
 `fs::dir_ls()` tidies a path it lists (`T//Rtmp` became `T/Rtmp`), so a listed path was not
 the directory as given. `index_list()` joins the directory exactly as written to the file's
 path from `list.files()`. Hidden files are skipped (`all.files = FALSE`).
+
+## Mutation checks on `flk_index_read()` (2026-11-16)
+
+Each mutation was applied to the committed tree, `devtools::test(filter = "flk_index_read")`
+run, and the file restored with `git checkout`. All five go red:
+
+| mutation | failures |
+|---|---|
+| byte order inverted in `tiff_tags()` | more than the reporter's cap (offset, time, UTC row) |
+| GPS latitude not signed by its ref | 1 |
+| frame size from a byte search for `FFC0` (reaches the thumbnail) | 1 |
+| offset sign inverted in `exif_time_utc()` | 2 |
+| `contains` read as a regular expression | 3 |
+| `flk_index_link()`: de-duplication removed | 2 |
+| `flk_index_link()`: unplaced warning removed | 6 |
+
+## `flk_index_link()` (Phase 4)
+
+An invalid PCRE pattern warns and then errors, so the pattern is compiled once on `""`
+inside `tryCatch(error =, warning =)` and refused with `flick_error_rule`; the paths are
+matched after. Unreadable rows (no checksum) get their own warning class,
+`flick_unlinkable`, apart from `flick_unplaced`.

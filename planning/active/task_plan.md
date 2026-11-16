@@ -155,9 +155,9 @@ Its report and the verdict on each finding are in `planning/active/review-plan.m
 - [x] Re-read `flows` `r-pkgdown.yaml` at the SHA `v1` names; record the SHA and the deploy
       step's `if:` line in `findings.md` (2026-11-15: `e2f6fd3`, line 137,
       `inputs.deploy && github.event_name != 'pull_request'`)
-- [ ] `/code-check branch` on flick, three-round floor
-- [ ] `/planning-archive`, with the outcome README
-- [ ] `/gh-pr-push`: flick PR, `Fixes #1`; the body names the About and a private issue edits. CI
+- [x] `/code-check branch` on flick, three-round floor
+- [x] `/planning-archive`, with the outcome README
+- [x] `/gh-pr-push`: flick PR, `Fixes #1`; the body names the About and a private issue edits. CI
       first runs here, after the archive: a fix it asks for lands as a follow-up commit and
       the archive README is amended to say so
 
@@ -175,10 +175,10 @@ Its report and the verdict on each finding are in `planning/active/review-plan.m
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved, on the PR head commit, after the favicons are committed:
 - `devtools::document()` run once leaves `git status --porcelain` empty; `devtools::test()`

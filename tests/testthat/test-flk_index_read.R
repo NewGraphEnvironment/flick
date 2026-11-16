@@ -255,12 +255,14 @@ test_that("without ExifTool, a HEIC is a row that names what to install", {
   expect_true(is.na(row_of(x, "photos/site_a/IMG_0001.JPG")$problem))
 })
 
-test_that("ExifTool's rows are matched to a path written with `~`", {
-  # exiftoolr expands `~` before ExifTool sees it, so its SourceFile is the expanded path.
+test_that("ExifTool's rows are matched back to the paths given, `~` included", {
+  # flick hands ExifTool absolute paths; ExifTool may return its rows in another order.
   local_mocked_bindings(exiftool_run = function(paths, tags) {
+    expect_true(all(startsWith(paths, "/") | grepl("^[A-Za-z]:", paths)))
     data.frame(
-      SourceFile = rev(path.expand(paths)), DateTimeOriginal = c("2021:01:01 00:00:00", "2020:01:01 00:00:00"),
-      stringsAsFactors = FALSE
+      SourceFile = rev(paths),
+      `ExifIFD:DateTimeOriginal` = c("2021:01:01 00:00:00", "2020:01:01 00:00:00"),
+      stringsAsFactors = FALSE, check.names = FALSE
     )
   })
   out <- exiftool_meta(c("~/a.png", "~/b.heic"))
@@ -334,4 +336,88 @@ test_that("an Exif IFD pointer written as type 13 (IFD) is followed", {
   x <- flk_index_read(typed)
   expect_identical(x$time_local, "2024-07-14T10:32:05")
   expect_identical(x$time_offset, "-07:00")
+})
+
+test_that("a file named like an ExifTool option is read, and nothing is written", {
+  skip_if_not(exiftool_here(), "ExifTool and exiftoolr are not installed")
+  photos <- photos_copy()
+  dir <- file.path(photos, "site_c")
+  file.copy(file.path(dir, "photo.png"), file.path(dir, "-Comment=written"))
+  file.copy(file.path(dir, "photo.png"), file.path(dir, "#hidden.png"))
+  before <- tools::md5sum(file.path(dir, "photo.png"))
+  withr::local_dir(dir)
+  x <- flk_index_read(c("-Comment=written", "#hidden.png", "photo.png"))
+  expect_identical(unname(tools::md5sum("photo.png")), unname(before))
+  expect_false(file.exists("photo.png_original"))
+  expect_identical(x$time_local, rep("2021-06-07T08:09:10", 3))
+  expect_true(all(is.na(x$problem)))
+})
+
+test_that("both readers report a void fix and a missing hemisphere the same way", {
+  skip_if_not(exiftool_here(), "ExifTool and exiftoolr are not installed")
+  photos <- photos_copy()
+  jpg <- file.path(photos, "site_a", "IMG_0001.JPG")
+  heic <- file.path(photos, "site_c", "photo.heic")
+  void <- c(file.path(photos, "void.jpg"), file.path(photos, "void.heic"))
+  file.copy(c(jpg, heic), void)
+  for (f in void) exiftool_edit(f, "-GPSStatus#=V")
+  nohemi <- c(file.path(photos, "nohemi.jpg"), file.path(photos, "nohemi.heic"))
+  file.copy(c(jpg, heic), nohemi)
+  for (f in nohemi) exiftool_edit(f, c("-GPSLatitudeRef=", "-GPSLongitudeRef="))
+  x <- flk_index_read(c(void, nohemi))
+  v <- x[match(void, x$path), ]
+  expect_true(all(is.na(v$gps_lat) & is.na(v$gps_lon)))
+  expect_true(all(grepl("marked void", v$problem)))
+  h <- x[match(nohemi, x$path), ]
+  expect_true(all(is.na(h$gps_lat) & is.na(h$gps_lon)))
+  expect_true(all(grepl("no hemisphere", h$problem)))
+})
+
+test_that("an offset written inside the time is used, not dropped", {
+  skip_if_not(exiftool_here(), "ExifTool and exiftoolr are not installed")
+  photos <- photos_copy()
+  png <- file.path(photos, "site_c", "photo.png")
+  exiftool_edit(png, c("-all=", "-XMP-exif:DateTimeOriginal=2021:06:07 08:09:10-07:00"))
+  x <- flk_index_read(png)
+  expect_identical(x$time_local, "2021-06-07T08:09:10")
+  expect_identical(x$time_offset, "-07:00")
+  expect_identical(x$time, as.POSIXct("2021-06-07 15:09:10", tz = "UTC"))
+})
+
+test_that("a time string's own offset, subseconds and Z are parsed; other text is refused", {
+  t <- exif_time_local(c(
+    "2021:06:07 08:09:10-07:00", "2021:06:07 08:09:10.35+05:30", "2021:06:07 08:09:10Z",
+    "2021:06:07 08:09:10", "2021:06:07 08:09:10 PST", "2021:06:07 08:09:10-0700"
+  ))
+  expect_identical(t$value, c(rep("2021-06-07T08:09:10", 4), NA, NA))
+  expect_identical(t$offset, c("-07:00", "+05:30", "+00:00", NA, NA, NA))
+  expect_true(all(is.na(t$problem[1:4])))
+  expect_true(all(grepl("not a date", t$problem[5:6])))
+})
+
+test_that("two offsets that differ give no instant", {
+  skip_if_not(exiftool_here(), "ExifTool and exiftoolr are not installed")
+  png <- file.path(photos_copy(), "site_c", "photo.png")
+  exiftool_edit(png, c("-XMP-exif:DateTimeOriginal=2021:06:07 08:09:10-07:00", "-ExifIFD:DateTimeOriginal="))
+  x <- flk_index_read(png)
+  expect_true(is.na(x$time_offset))
+  expect_true(is.na(x$time))
+  expect_match(x$problem, "differ")
+})
+
+test_that("the GPS checks are one helper", {
+  p <- gps_finish(c(91, 10, 10, 10, 10), c(0, NA, 20, 20, 20), c(NA, NA, "V", NA, "A"),
+                  c(TRUE, TRUE, TRUE, FALSE, TRUE))
+  expect_identical(p$lat, c(NA, NA, NA, NA, 10))
+  expect_match(p$problem[1], "out of range")
+  expect_match(p$problem[2], "incomplete")
+  expect_match(p$problem[3], "void")
+  expect_match(p$problem[4], "no hemisphere")
+  expect_true(is.na(p$problem[5]))
+})
+
+test_that("a path holding a line break is not handed to ExifTool", {
+  local_mocked_bindings(exiftool_run = function(paths, tags) stop("should not be called"))
+  out <- exiftool_meta("a\nb.png")
+  expect_match(out$problem, "line break")
 })

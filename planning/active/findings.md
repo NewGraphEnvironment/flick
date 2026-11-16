@@ -132,3 +132,53 @@ neither rows nor problems (now a `flick_unlisted` warning, and the directory giv
 checked, since `list.dirs()` on a closed one returns nothing); empty files and non-images
 were linked to sites (every empty file shares one SHA-256), now `flick_unlinkable` when
 `media_type` is NA.
+
+## Code-check round 3 (`review-round3.md`)
+
+The mechanism the reviewer named for rounds 1 to 3: **a fact handed across a boundary, each
+side written as though the other reads it the same way.** Three findings, all fixed with a
+test that fails with the bug restored. The first sits **inside round 1's fix**, which matched
+ExifTool's rows on the way back and never asked how the paths went in:
+
+- a relative path starting with `-` reached ExifTool as an option (reproduced: a file named
+  `-Comment=pwn` turned a read into a write of `photo.png`), and one starting with `#` as a
+  comment. flick now hands ExifTool absolute paths (`exiftool_arg()`, the directory
+  normalised, the name kept) and refuses a path holding a line break;
+- the two readers checked GPS differently (a void fix or a missing hemisphere was reported by
+  the JPEG reader and not by ExifTool's). Both now call `gps_finish()`, and ExifTool is asked
+  for tags by group (`-G1 -a`) so the reader sees the GPS block's own refs and status;
+- an offset written inside a time string (XMP, QuickTime) was dropped, so the row claimed the
+  camera recorded none. `exif_time_local()` now parses subseconds, an offset or `Z` after the
+  time, refuses other trailing text, and an offset that disagrees with OffsetTimeOriginal
+  gives no instant.
+
+Gotcha: `exiftool -GPSStatus=V` fails ("matches more than one PrintConv"); write the raw value,
+`-GPSStatus#=V`.
+
+## Enumeration: every boundary a fact crosses in the diff (2026-11-16)
+
+Found by grepping `R/` for every call into another reader or writer, and listing the pairs
+of flick's own functions that hand each other a value. Each has a verdict and its evidence.
+
+| boundary | fact | verdict | evidence |
+|---|---|---|---|
+| caller -> `index_list()` | path as written | holds | test "paths come back as given" (abs, relative, `./`, `../`) |
+| `list.dirs()`/`file.access()` -> `list.files()` | which directories are walked | holds | test "a directory that cannot be opened"; round 3 probed hidden and symlinked dirs |
+| `fs::path_ext()` -> `ext` | extension, any case | holds | test "extensions are an argument" |
+| `file.size()`, `digest::digest(file = TRUE)` -> crate receipt | size double, SHA-256 hex | holds | test "the checksum is the SHA-256 crate's receipts carry" |
+| `readBin()` header -> `media_sniff()` | media type from bytes | holds | tests "media type from the bytes", HEIC brand |
+| flick -> ExifTool argument file | each path one argument | fixed r3 | tests "named like an ExifTool option", "line break" |
+| ExifTool `SourceFile` -> rows | matching back | fixed r1, r3 | test "matched back to the paths given" |
+| ExifTool groups -> fields | which group's tag | fixed r3 | `pick()` with group preference; PNG and HEIC tests |
+| JPEG reader vs ExifTool reader -> time | `exif_time_local()` for both | holds | one function, called once on both readers' strings |
+| ... -> offset | `exif_time_offset()` for both, plus the time's own | fixed r3 | tests "offset written inside the time", "two offsets that differ" |
+| ... -> GPS | `gps_finish()` for both | fixed r3 | test "both readers report a void fix and a missing hemisphere" |
+| ... -> camera | `exif_camera()` for both | holds | one function |
+| ... -> orientation | 1 to 8 filter in both | holds, narrower in JPEG | the JPEG reader takes SHORT only, as EXIF specifies; accepted |
+| ... -> width, height | SOF frame (JPEG), PNG IHDR, ExifTool `File:` | holds | tests "resized copy", "thumbnail", PNG without ExifTool |
+| `flk_proto_*()` -> `crt_schema_conform()` | columns and types | holds | tests "columns carry the schema's types", conform on every return |
+| `flk_index_read()` rows -> `flk_index_link()` | path, checksum, media_type | fixed r2 | test "an empty file and a file that is not an image are not linked" |
+| caller rule -> `regexpr()` | named groups over path | holds | tests on patterns, invalid pattern refused |
+| caller table -> `match()` | path as written | fixed r1 | test "an unknown path is not matched" |
+
+Nothing listed sits above its source of truth.

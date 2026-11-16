@@ -6,7 +6,7 @@ What is known about flick's design, kept current. Each file is one topic, revise
 
 | file | what it covers |
 |---|---|
-| [`boundary.md`](boundary.md) | Where flick stops: its one subject, each tool's relation to it, what it would contradict, where each of fpr's 22 photo functions goes and what it got wrong, the columns the photo table needs, and that duplicates are reported, not deleted |
+| [`boundary.md`](boundary.md) | Where flick stops: its one subject, each tool's relation to it, what it would contradict, where each of fpr's 22 photo functions goes and what it got wrong, crate's two photo tables and the two columns flick adds, and that duplicates are reported, not deleted |
 | [`dependencies.md`](dependencies.md) | Every package flick could build on, measured, with a use, wrap or build verdict |
 | [`dependencies.csv`](dependencies.csv) | The measurements behind `dependencies.md`, one row per candidate, written by `data-raw/dependencies_measure.R`. `data-raw/dependencies_tables.py` rewrites the document's tables from it, and `data-raw/dependencies_rule.R` is the rule that fills its `rule_out` and `rule_untested` columns |
 

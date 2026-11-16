@@ -1,6 +1,6 @@
 # Where flick stops: its boundary, and where each inherited job goes
 
-**Verified:** 2026-11-16 · **Issues:** #3 · **Produced by:** each package's `NAMESPACE` on its
+**Verified:** 2026-11-16 · **Issues:** #3, and #4 for the photo tables · **Produced by:** each package's `NAMESPACE` on its
 default branch, read through the GitHub API; the tool rows of our package registry; fpr's
 photo functions at `b2806d6`, and `data-raw/callers_count.py` for who calls them (log:
 `data-raw/logs/callers_count/20261116_*`) ·
@@ -14,8 +14,8 @@ flick works on photos already on disk and their metadata, and nothing else.
   an online camera-trap database. flick never touches the network.
 - **Storage is not flick's.** Where originals and resized copies live, and the store that
   holds them, belong to a separate package. flick holds no store.
-- **Interface: rows for a photo table** whose schema is asked for in NewGraphEnvironment/crate#67
-  (it is not registered yet). "What the photo table needs to carry", below, is what flick asks of it.
+- **Interface: rows for crate's photo tables**, `photo_files` and `photo_links`, registered in
+  crate 0.17.0 (NewGraphEnvironment/crate#67). "The photo tables", below, is what they carry.
 - **Out:** rows, files written where the caller says, and checks that report what is wrong.
   Never a formatted table or report prose.
 - **Detections:** a package that models detections takes the records made from camera
@@ -129,32 +129,42 @@ hand in report scripts and are jobs already in the table: a function that rotate
 name for `rotate`) and one that shortens names too long for a submission, which is `organise`
 with a `check` for the length.
 
-## What the photo table needs to carry
+## The photo tables
 
-One row per file. flick asks crate's schema for these, each with the job that needs it:
+flick asked crate for one photo table (NewGraphEnvironment/crate#67), and crate registered two
+in 0.17.0, which `flk_index_read()` and `flk_index_link()` write (#4).
+
+**`photo_files`: one row per file**, keyed `(checksum, path)`, so one file's bytes at two paths
+are two rows. Required: `path`, `checksum`, `size`.
 
 | column | what it is | needed by |
 |---|---|---|
 | `path` | where the file is, as the caller gave it | every family; the store's listing |
 | `checksum` | SHA-256 of the file's bytes, in hex (owner, 2026-11-15) | finding duplicates; telling an original from a copy; a crate receipt, with no second hash |
 | `size` | bytes | the store's listing |
-| `record_id`, `site`, `view` | what the photo shows, from the caller's form or naming rule | checking views, organising, sheets |
-| `time`, with its offset from UTC | when it was taken. A camera writes local time, and often no offset, so the row says which it has | sorting photos into visits |
+| `time` | the instant in UTC, only where the file gives an offset | sorting photos into visits; joining to a track |
+| `time_local`, `time_offset` | the camera's wall clock, and its offset or missing. A camera writes local time, and often no offset, so the row says which it has | the same |
 | `gps_lon`, `gps_lat` | where it was taken, or missing once removed | the storage convention's rule on positions |
-| `width`, `height`, `media_type` | pixels, and the IANA media type | deriving copies; sheets |
+| `width`, `height`, `media_type` | pixels of the stored frame, and the IANA media type from the bytes | deriving copies; sheets |
 | `camera` | make and model | sorting when two cameras were in use |
 | `derived_from` | the checksum of the photo a copy was made from; missing for an original | telling an original from its copy without reading names |
 
-The key is `checksum` with `path`: one file's bytes can sit at two paths, and both rows are
-kept. A key in the store replaces `path` once a photo is stored, and that key is the store's
-to define.
+flick adds two columns, which pass `crt_schema_conform()`: `orientation`, the EXIF rotation
+(1 to 8) that `derive` needs to keep a portrait's shape, and `problem`, what was not read and
+why. crate's decision log leaves a reason for an unreadable file to the producer.
+
+**`photo_links`: one row per thing a photo shows**, joined on `checksum`: a form record by
+its whole key (`project`, `form`, `source_version`, `record_id`), or a site and view with
+`project`. `flk_index_link()` writes the site-and-view links from the caller's rule; linking
+to a form record is the matcher's, and flick writes no matcher.
 
 Against the Camtrap DP media table (version 1.0.2, 11 fields): `filePath`, `fileName`,
-`fileMediatype`, `timestamp` and `exifData` have a counterpart here; `mediaID` and
-`deploymentID` are a survey's identifiers, which a caller joins on; `filePublic`, `favorite`,
-`captureMethod` and `mediaComments` are a survey's judgements, not a file's. Camtrap DP has no
-checksum and no link from a copy to its original, so flick's rows can fill a media table but
-a media table cannot stand in for flick's rows.
+`fileMediatype` and `timestamp` have a counterpart here (crate's schema quotes the
+standard's constraints on each), and `exifData` is not carried; `mediaID` and
+`deploymentID` are a survey's identifiers, which a caller joins on; `filePublic`,
+`favorite`, `captureMethod` and `mediaComments` are a survey's judgements, not a file's.
+Camtrap DP has no checksum and no link from a copy to its original, so flick's rows can fill
+a media table but a media table cannot stand in for flick's rows.
 
 ## Duplicates are reported, not deleted
 

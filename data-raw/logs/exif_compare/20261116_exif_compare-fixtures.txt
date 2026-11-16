@@ -1,0 +1,11 @@
+exif 0.1.1 | R 4.5.2
+Whole vector of 8 files: stopped at site_b/no_exif.jpg
+
+site_a/IMG_0001.JPG                                             frame 32x24 exif 32x24 | time same | offset -07:00 exif-has-column FALSE | lat 54.3921 exif 54.3921 | lon -126.6612 exif -126.6612
+resized/site_a/IMG_0001.JPG                                     frame 16x12 exif 32x24 | time same | offset -07:00 exif-has-column FALSE | lat 54.3921 exif 54.3921 | lon -126.6612 exif -126.6612
+site_a/IMG_0002.JPG                                             frame 24x18 exif 0x0 | time same | offset -07:00 exif-has-column FALSE | lat NA exif 0 | lon NA exif 0
+site_b/no_offset.jpg                                            frame 24x32 exif 0x0 | time same | offset NA exif-has-column FALSE | lat -33.8568 exif -33.8568 | lon 151.2153 exif 151.2153
+site_b/no_exif.jpg             Can't parse information in file  frame 20x10 exif NAxNA | time both none | offset NA exif-has-column NA | lat NA exif NA | lon NA exif NA
+site_b/site_1(2).v2.JPG                                         frame 16x16 exif 0x0 | time same | offset +00:00 exif-has-column FALSE | lat NA exif 0 | lon NA exif 0
+site_b/truncated.jpg           Can't parse information in file  frame NAxNA exif NAxNA | time both none | offset NA exif-has-column NA | lat NA exif NA | lon NA exif NA
+site_b/not_an_image.jpg        Can't parse information in file  frame NAxNA exif NAxNA | time both none | offset NA exif-has-column NA | lat NA exif NA | lon NA exif NA

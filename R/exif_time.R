@@ -8,19 +8,31 @@
 
 exif_blank <- function(x) is.na(x) | grepl("^[0: ]*$", x)
 
+# A time string may carry subseconds and, from XMP or a QuickTime file, its own offset
+# (`2021:06:07 08:09:10.35-07:00`, or `Z`). Both are recognised; the offset is returned as
+# `offset` for the caller to use where the file has no OffsetTimeOriginal. Any other text
+# after the time makes the whole string unreadable, rather than being dropped.
 exif_time_local <- function(x) {
   out <- rep(NA_character_, length(x))
   problem <- rep(NA_character_, length(x))
+  offset <- rep(NA_character_, length(x))
   blank <- exif_blank(x)
-  pattern <- "^([0-9]{4}):([0-9]{2}):([0-9]{2}) ([0-9]{2}:[0-9]{2}:[0-9]{2})"
-  iso <- ifelse(grepl(pattern, x), sub(paste0(pattern, ".*$"), "\\1-\\2-\\3T\\4", x), NA_character_)
+  pattern <- paste0(
+    "^([0-9]{4}):([0-9]{2}):([0-9]{2})[ T]([0-9]{2}:[0-9]{2}:[0-9]{2})",
+    "(\\.[0-9]+)?([+-][0-9]{2}:[0-9]{2}|Z)? *$"
+  )
+  whole <- !is.na(x) & grepl(pattern, x)
+  iso <- ifelse(whole, sub(pattern, "\\1-\\2-\\3T\\4", x), NA_character_)
+  own <- ifelse(whole, sub(pattern, "\\6", x), "")
+  own[own == "Z"] <- "+00:00"
   parsed <- as.POSIXct(iso, format = "%Y-%m-%dT%H:%M:%S", tz = "UTC")
   valid <- !blank & !is.na(parsed) & format(parsed, "%Y-%m-%dT%H:%M:%S") == iso
   valid <- !is.na(valid) & valid
   out[valid] <- iso[valid]
   bad <- !blank & !valid
   problem[bad] <- paste0("the time taken is not a date (", x[bad], ")")
-  list(value = out, problem = problem)
+  offset[valid & nzchar(own)] <- own[valid & nzchar(own)]
+  list(value = out, problem = problem, offset = offset)
 }
 
 exif_time_offset <- function(x) {

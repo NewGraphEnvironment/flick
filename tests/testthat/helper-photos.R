@@ -19,3 +19,13 @@ row_of <- function(x, suffix) {
 exiftool_here <- function() {
   requireNamespace("exiftoolr", quietly = TRUE) && nzchar(Sys.which("exiftool"))
 }
+
+# Edit a copy of a fixture with ExifTool. Tests that call it skip without ExifTool.
+exiftool_edit <- function(file, args) {
+  res <- suppressWarnings(system2(
+    Sys.which("exiftool"), shQuote(c("-overwrite_original", "-q", "-q", args, file)),
+    stdout = TRUE, stderr = TRUE
+  ))
+  if (!is.null(attr(res, "status")) && attr(res, "status") != 0) stop(paste(res, collapse = "\n"))
+  invisible(file)
+}

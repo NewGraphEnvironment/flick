@@ -189,24 +189,15 @@ tiff_tags <- function(t) {
     lat_ref <- ascii(gps[["1"]])
     lon_ref <- ascii(gps[["3"]])
     status <- ascii(gps[["9"]])
-    if (!is.na(lat) || !is.na(lon)) {
-      if (identical(status, "V")) {
-        problems <- c(problems, "the GPS fix is marked void, so no position is given")
-      } else if (!lat_ref %in% c("N", "S") || !lon_ref %in% c("E", "W")) {
-        problems <- c(problems, "the GPS position has no hemisphere (N/S, E/W), so none is given")
-      } else if (is.na(lat) || is.na(lon)) {
-        problems <- c(problems, "the GPS position is incomplete, so none is given")
-      } else {
-        lat <- if (lat_ref == "S") -lat else lat
-        lon <- if (lon_ref == "W") -lon else lon
-        if (abs(lat) > 90 || abs(lon) > 180) {
-          problems <- c(problems, "the GPS position is out of range, so none is given")
-        } else {
-          values$gps_lat <- lat
-          values$gps_lon <- lon
-        }
-      }
+    hemisphere <- lat_ref %in% c("N", "S") && lon_ref %in% c("E", "W")
+    if (hemisphere) {
+      lat <- if (lat_ref == "S") -lat else lat
+      lon <- if (lon_ref == "W") -lon else lon
     }
+    pos <- gps_finish(lat, lon, status, hemisphere)
+    values$gps_lat <- pos$lat
+    values$gps_lon <- pos$lon
+    problems <- c(problems, pos$problem[!is.na(pos$problem)])
   }
   list(values = values, problems = problems)
 }

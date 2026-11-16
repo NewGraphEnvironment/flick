@@ -207,6 +207,16 @@ index_fill <- function(x) {
 
   local <- exif_time_local(raw$datetime)
   offset <- exif_time_offset(raw$offset)
+  # The offset is OffsetTimeOriginal, else one written in the time itself. Where both are
+  # given and differ, the instant is not known, and neither is used.
+  own <- exif_time_offset(local$offset)$value
+  clash <- !is.na(offset$value) & !is.na(own) & offset$value != own
+  offset$value <- ifelse(is.na(offset$value), own, offset$value)
+  offset$value[clash] <- NA_character_
+  offset$problem[clash] <- paste0(
+    "the time's own offset (", own[clash], ") and OffsetTimeOriginal (",
+    raw$offset[clash], ") differ, so no instant is given"
+  )
   x$time_local <- local$value
   x$time_offset <- offset$value
   x$time <- exif_time_utc(x$time_local, x$time_offset)

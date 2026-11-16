@@ -23,4 +23,5 @@
   edited #3's body once; edited the umbrella issue's flick rows and attached #3 to #8 to its
   track; added the second survey's findings to the dependency-rule proposal. Each body read
   back: no private repo's name in any of #3 to #8
-- Next: `/code-check branch`, then archive and the PR
+- `/code-check branch` round 1 (spawned 04:04Z, reported 04:27Z): 9 findings, all fixed
+- Next: round 2, then archive and the PR

@@ -158,7 +158,7 @@ link_by_table <- function(path, rule) {
       class = c("flick_error_rule", "flick_error")
     )
   }
-  i <- match(path, rule_path)
+  i <- match(path, rule_path, incomparables = NA) # an unknown path names no row
   col <- function(name) {
     if (!name %in% names(rule)) return(rep(NA_character_, length(path)))
     v <- as.character(rule[[name]])[i]

@@ -12,7 +12,7 @@ Metadata is read through exifr, which has had no commit by a person in 12 months
 
 ## Decided at the gate (owner, 2026-11-16)
 
-- **Build now, against crate's registered schemas.** crate#67 closed through crate PR #69.
+- **Build now, against crate's registered schemas.** crate#67 closed through crate PR crate#69.
   Both functions return `crate::crt_schema_conform()` output. Extra columns pass conform, so
   flick adds two: `problem`, which says why a file could not be read (crate's decision log
   leaves this to the producer), and `orientation`, the EXIF rotation, which `derive` needs.

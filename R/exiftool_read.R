@@ -17,31 +17,38 @@ exiftool_missing <- function(media_type) {
   )
 }
 
+# The ExifTool call, alone, so a test can stand in for it.
+exiftool_run <- function(paths, tags) {
+  suppressMessages(exiftoolr::exif_read(paths, tags = tags, args = "-n", quiet = TRUE))
+}
+
+# A path as ExifTool reports it back in `SourceFile`: exiftoolr expands `~`, and ExifTool
+# writes `/` as the separator. Used on both sides of the match, never in the output.
+exiftool_key <- function(paths) gsub("\\\\", "/", path.expand(paths))
+
 # One ExifTool call for every path. Returns one row per path, in order, with the raw fields
 # the callers turn into columns, and a problem where ExifTool returned nothing for a file.
 # GPS comes from ExifTool's Composite tags, which carry the hemisphere's sign.
 exiftool_meta <- function(paths) {
   n <- length(paths)
+  na_chr <- rep(NA_character_, n)
   out <- data.frame(
-    datetime = rep(NA_character_, n), offset = NA_character_, gps_lat = NA_real_,
-    gps_lon = NA_real_, make = NA_character_, model = NA_character_,
-    orientation = NA_integer_, width = NA_integer_, height = NA_integer_,
-    problem = NA_character_, stringsAsFactors = FALSE
+    datetime = na_chr, offset = na_chr, gps_lat = rep(NA_real_, n),
+    gps_lon = rep(NA_real_, n), make = na_chr, model = na_chr,
+    orientation = rep(NA_integer_, n), width = rep(NA_integer_, n),
+    height = rep(NA_integer_, n), problem = na_chr, stringsAsFactors = FALSE
   )
   if (n == 0L) return(out)
   tags <- c(
     "DateTimeOriginal", "OffsetTimeOriginal", "Composite:GPSLatitude", "Composite:GPSLongitude",
     "Make", "Model", "Orientation", "ImageWidth", "ImageHeight"
   )
-  res <- tryCatch(
-    suppressMessages(exiftoolr::exif_read(paths, tags = tags, args = "-n", quiet = TRUE)),
-    error = function(e) e
-  )
+  res <- tryCatch(exiftool_run(paths, tags), error = function(e) e)
   if (inherits(res, "error")) {
     out$problem <- paste("ExifTool failed:", conditionMessage(res))
     return(out)
   }
-  i <- match(paths, res$SourceFile)
+  i <- match(exiftool_key(paths), exiftool_key(as.character(res$SourceFile)), incomparables = NA)
   out$problem[is.na(i)] <- "ExifTool returned nothing for this file"
   col <- function(name, as) {
     v <- if (name %in% names(res)) res[[name]][i] else rep(NA, n)

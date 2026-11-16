@@ -113,3 +113,12 @@ An invalid PCRE pattern warns and then errors, so the pattern is compiled once o
 inside `tryCatch(error =, warning =)` and refused with `flick_error_rule`; the paths are
 matched after. Unreadable rows (no checksum) get their own warning class,
 `flick_unlinkable`, apart from `flick_unplaced`.
+
+## Code-check round 1 (`review-round1.md`)
+
+Four findings, all fixed with a test each, and each test fails with its bug restored:
+ExifTool's `SourceFile` is the `~`-expanded path, so a `~` path lost all non-JPEG metadata
+(matched now on `path.expand()` with `/` separators); `exiftool_meta()` and `index_fill()`
+built zero-row frames by recycling a scalar; a JPEG cut after its frame was reported as cut
+before it, and a segment length under 2 as cut short; `match()` paired an NA path with an
+NA table path.

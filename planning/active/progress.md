@@ -19,3 +19,4 @@
 - Phase 8: crate#68 names the photo indexer as a caller (in words); #4 body gained `## Decisions`
 - Next: /code-check branch
 - /code-check branch: rounds 1-3 found 4, 3, 3; all fixed with mutation-checked tests; round 3 found a defect inside round 1's fix, so the loop ends on the enumeration in findings.md
+- /code-check round 4: 5 findings (2 inside round 3 fixes), fixed; enumeration revised in findings.md

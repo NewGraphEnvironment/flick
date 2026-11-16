@@ -182,3 +182,58 @@ of flick's own functions that hand each other a value. Each has a verdict and it
 | caller table -> `match()` | path as written | fixed r1 | test "an unknown path is not matched" |
 
 Nothing listed sits above its source of truth.
+
+## Code-check round 4 (`review-round4.md`)
+
+Five findings; two sit **inside round 3's fixes**, so the loop went on. All fixed, each test
+fails with its bug restored:
+
+- the line-break check ran on the caller's path, but ExifTool was handed
+  `normalizePath(dirname())`, which resolves links (reproduced: a link to a directory named
+  `a\n-Comment=pwned` wrote to another photo). `exiftool_arg()` now joins a relative path to
+  the working directory as written, resolving nothing, and the check runs on that string;
+- round 3's GPS rewrite dropped a video's position (QuickTime `GPSCoordinates` arrives only as
+  Composite). Composite is now used whenever there is no GPS block, before XMP. A video's
+  `CreationDate` is read as its time (with the offset written in it); QuickTime `CreateDate`
+  is not, since cameras disagree with the standard about its zone;
+- an unreadable offset inside a time string left no problem;
+- ExifTool's JSON leaves number-like strings unquoted (`Model=1.10` came back as 1.1):
+  `-api structformat=jsonq` quotes every value;
+- `list.files(recursive = TRUE)` follows a link cycle (one file listed 33 times). One walker
+  now lists and checks access together and does not follow a link to a directory; both are
+  reported as `flick_unlisted`.
+
+Also from the enumeration check: EXIF's OffsetTimeOriginal is used only with EXIF's own
+DateTimeOriginal (not with an XMP time); TIFF width and height name `IFD0` after `File`
+rather than relying on ExifTool's listing order; a file gone after listing is a row of its
+own instead of failing exiftoolr's whole call; exiftoolr's warning when ExifTool prints
+nothing is muffled, since those files are rows saying ExifTool returned nothing.
+
+## Enumeration, revised after round 4 (2026-11-16)
+
+**What flick hands ExifTool** (`exiftool_meta()`): one string per file, `exiftool_arg()`,
+absolute, no link resolved, refused if it holds `\r` or `\n`, and only for files that exist.
+Tested: option-like and `#` names, a line break in the working directory, a gone file.
+
+**What flick takes from ExifTool's output**, every read, from
+`grep -nE 'pick(_from)?\("|one\("' R/exiftool_read.R`:
+
+| field | read from, in order | then | tested |
+|---|---|---|---|
+| time | `ExifIFD:`, `XMP-exif:DateTimeOriginal`, any other group | `Keys:`, `ItemList:`, `UserData:CreationDate` | PNG, HEIC, XMP-only PNG, MOV |
+| offset | `ExifIFD:OffsetTimeOriginal`, only with an ExifIFD time | the offset written in the time | pairing test, clash test, unreadable offset |
+| make, model | `IFD0:`, `Keys:`, `QuickTime:`, any other | | PNG (`PNG:` group), number-like strings |
+| orientation | `IFD0:`, any other; 1 to 8 | | HEIC |
+| width, height | `File:`, `IFD0:`, `PNG:`, `QuickTime:`, `Track1:`, any other | flick's own PNG IHDR first | PNG, HEIC |
+| position | GPS block: Composite if refs, else unsigned raw and a problem | no GPS block: Composite, then `XMP-exif:` | void, no hemisphere, MOV |
+| GPS status | `GPS:GPSStatus` | | void |
+
+Every value arrives as a string (`jsonq`) and is converted by flick. Both readers' times go
+through `exif_time_local()` and `exif_time_offset()`, positions through `gps_finish()` and
+cameras through `exif_camera()`.
+
+**What flick lists**: one walker, `index_list()`, so the directories checked are the
+directories listed. Tested: unreadable directory (given and nested), a link to a directory.
+
+The earlier table's other rows (checksum, media type, crate conform, link rule) stand as
+verified.

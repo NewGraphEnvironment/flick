@@ -11,15 +11,19 @@
 #'
 #' Nothing is guessed, and no file stops the rest. A file that cannot be opened, is not an
 #' image, has no metadata or has metadata flick cannot read is still a row, and its
-#' `problem` says what was not read and why. A directory that cannot be opened is reported
-#' in a warning of class `flick_unlisted`, which carries the directories in its `paths` field,
-#' since the files in it cannot be listed.
+#' `problem` says what was not read and why. A directory that cannot be opened, and a
+#' symbolic link to a directory, which is not followed, are reported in a warning of class
+#' `flick_unlisted` that carries the directories in its `paths` field.
 #'
 #' @section Time:
 #' A camera writes the time a photo was taken in its own local time, often with no offset
 #' from UTC. `time_local` is that wall clock and `time_offset` the offset when the file gives
 #' one. `time`, the instant in UTC, is filled only when the offset is known: a time with no
 #' offset names no instant, and is never presented as UTC.
+#'
+#' The time is EXIF's DateTimeOriginal with its OffsetTimeOriginal, else XMP's
+#' DateTimeOriginal or a video's CreationDate with any offset written in it. A video's
+#' QuickTime CreateDate is not read: the standard says UTC, and many cameras write local time.
 #'
 #' @section Readers:
 #' JPEG metadata is read by flick itself. Other formats (PNG, TIFF, HEIC, AVIF, video) are
@@ -97,44 +101,55 @@ flk_index_read <- function(path, ext = c("jpg", "jpeg", "png", "tif", "tiff", "h
 }
 
 # The files to read: those under each directory given, filtered by extension, and each file
-# given by path. Each listed path is the directory exactly as given joined to the file's path
-# below it, so nothing in what the caller wrote is tidied away. Sorted with
-# `method = "radix"`, so the order does not depend on the locale.
+# given by path. Each listed path is the directory exactly as given joined to the names below
+# it, so nothing the caller wrote is tidied away. Sorted with `method = "radix"`, so the order
+# does not depend on the locale.
 #
-# `list.files()` passes over a directory it cannot open without a word, so the files under
-# it would be neither rows nor problems. Every directory that would be listed is checked
-# first, and those that cannot be opened are reported in a classed warning.
+# One walk both lists and checks, so what is checked and what is listed cannot differ. A
+# directory that cannot be opened, and a symbolic link to a directory (not followed, since
+# one pointing above itself would list the same files without end), are reported in a
+# classed warning rather than passed over. Hidden files and directories are skipped.
 index_list <- function(path, ext, recurse) {
   is_dir <- dir.exists(path)
-  join <- function(p, rel) if (endsWith(p, "/")) paste0(p, rel) else file.path(p, rel)
-  dirs <- unlist(lapply(path[is_dir], function(p) {
-    # The directory given is always checked: `list.dirs()` on one it cannot open returns nothing.
-    rel <- if (recurse) unique(c("", list.dirs(p, full.names = FALSE, recursive = TRUE))) else ""
-    rel <- rel[!grepl("(^|/)[.]", rel)] # hidden directories are not listed anyway
-    ifelse(nzchar(rel), join(p, rel), p)
-  }), use.names = FALSE)
-  dirs <- as.character(dirs)
-  closed <- dirs[file.access(dirs, 4L) != 0L | file.access(dirs, 1L) != 0L]
-  if (length(closed)) {
-    cli::cli_warn(
-      c(
-        "{length(closed)} director{?y/ies} could not be opened, so the files in {?it/them} are not listed.",
-        i = "The paths are in the warning's {.field paths} field."
-      ),
-      class = "flick_unlisted", paths = sort(closed, method = "radix")
-    )
+  files <- character()
+  closed <- character()
+  linked <- character()
+  join <- function(d, name) if (endsWith(d, "/")) paste0(d, name) else file.path(d, name)
+  walk <- function(d) {
+    if (file.access(d, 4L) != 0L || file.access(d, 1L) != 0L) {
+      closed <<- c(closed, d)
+      return(invisible())
+    }
+    full <- join(d, list.files(d, all.files = FALSE, no.. = TRUE))
+    sub <- dir.exists(full)
+    files <<- c(files, full[!sub])
+    if (!recurse) return(invisible())
+    link <- sub & nzchar(Sys.readlink(full))
+    linked <<- c(linked, full[link])
+    for (s in full[sub & !link]) walk(s)
   }
-  listed <- unlist(lapply(path[is_dir], function(p) {
-    rel <- list.files(p, recursive = recurse, all.files = FALSE, no.. = TRUE)
-    full <- join(p, rel)
-    full[!dir.exists(full)]
-  }), use.names = FALSE)
-  listed <- as.character(listed)
+  for (p in path[is_dir]) walk(p)
+
+  for (what in list(
+    list(paths = closed, says = "could not be opened"),
+    list(paths = linked, says = "{?is a link/are links} to another directory, not followed")
+  )) {
+    if (length(what$paths)) {
+      paths <- sort(what$paths, method = "radix")
+      cli::cli_warn(
+        c(
+          paste0("{length(paths)} director{?y/ies} ", what$says, ", so the files in {?it/them} are not listed."),
+          i = "The paths are in the warning's {.field paths} field."
+        ),
+        class = "flick_unlisted", paths = paths
+      )
+    }
+  }
+
   if (!is.null(ext)) {
-    listed <- listed[tolower(as.character(fs::path_ext(listed))) %in% tolower(ext)]
+    files <- files[tolower(as.character(fs::path_ext(files))) %in% tolower(ext)]
   }
-  files <- unique(c(path[!is_dir], listed))
-  sort(files, method = "radix")
+  sort(unique(c(path[!is_dir], files)), method = "radix")
 }
 
 # Read each file in `x$path` into its row.
@@ -209,7 +224,9 @@ index_fill <- function(x) {
   offset <- exif_time_offset(raw$offset)
   # The offset is OffsetTimeOriginal, else one written in the time itself. Where both are
   # given and differ, the instant is not known, and neither is used.
-  own <- exif_time_offset(local$offset)$value
+  own_offset <- exif_time_offset(local$offset)
+  own <- own_offset$value
+  offset$problem <- ifelse(is.na(offset$problem), own_offset$problem, offset$problem)
   clash <- !is.na(offset$value) & !is.na(own) & offset$value != own
   offset$value <- ifelse(is.na(offset$value), own, offset$value)
   offset$value[clash] <- NA_character_

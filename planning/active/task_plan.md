@@ -95,16 +95,16 @@ DateTime, which record other events.
 - [x] Confirm they fail
 
 ## Phase 3: `flk_index_read()`
-- [ ] `R/flk_index_read.R`: `flk_index_read(path, ext = c("jpg","jpeg","png","tif","tiff","heic","heif"), contains = NULL, recurse = TRUE)`
+- [x] `R/flk_index_read.R`: `flk_index_read(path, ext = c("jpg","jpeg","png","tif","tiff","heic","heif"), contains = NULL, recurse = TRUE)`
   - `contains` is fixed text matched on the file name
   - paths stay as given (`fs::dir_ls`), sorted with `method = "radix"`
   - errors are classed `cli` aborts; a missing `path` aborts
-- [ ] `R/jpeg_exif.R` (internal): the APP1 TIFF header in both byte orders. Reads IFD0 (Make,
+- [x] `R/jpeg_exif.R` (internal): the APP1 TIFF header in both byte orders. Reads IFD0 (Make,
   Model, Orientation), the Exif IFD (DateTimeOriginal, OffsetTimeOriginal) and the GPS IFD
   (rationals plus refs to signed degrees), and width and height from the SOF frame
-- [ ] `R/media_type.R` (internal): magic bytes for jpeg, png, tiff, gif, webp, heic/heif and
+- [x] `R/media_type.R` (internal): magic bytes for jpeg, png, tiff, gif, webp, heic/heif and
   mp4/quicktime; NA plus a `problem` otherwise
-- [ ] DESCRIPTION: Imports cli, chk, crate (>= 0.17.0), digest, fs, tibble; Suggests
+- [x] DESCRIPTION: Imports cli, chk, crate (>= 0.17.0), digest, fs, tibble; Suggests
   exiftoolr; Remotes. Tests pass
 
 ## Phase 4: `flk_index_link()`

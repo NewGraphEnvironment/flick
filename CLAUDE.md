@@ -120,7 +120,11 @@ flick works on photos already on disk and never touches the network (owner, 2026
   defeats; a checksum is what separates them.
 - **flick writes no matcher.** `trp_form_photos(x, cols, files)` already reports references
   with no file and files nothing refers to, from a listing with `path` and optionally `size`
-  and `checksum`. flick's index rows are that listing, under those column names (#3).
+  and `checksum`. flick's index rows are that listing, under those column names (#3). trap
+  passes a source's own checksum through (the code that reads it does not say which
+  algorithm it is) and records MD5 for its
+  snapshot files, so a listing's `checksum` has to say which algorithm it is before it is
+  compared with flick's.
 - **Removing a photo's metadata is flick's.** `rfp_photo_metadata_rm()` does it today through
   ExifTool; the job moves to `derive` with a forwarder (soul#605, rule 3) when that family is
   written (#3).

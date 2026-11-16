@@ -60,6 +60,23 @@ The private ones, in words:
   returns rows, and whoever renders them calls the renderer.
 - **Two more private tools** (one for scraping, one dormant): no overlap.
 
+## What flick would contradict
+
+The walk above finds what flick would repeat. Three places where a neighbour already says
+something flick's rows must agree with:
+
+- **Which checksum.** flick's rows carry SHA-256. The package that holds the store passes a
+  source's own checksum through its file listing, whatever algorithm the source used, and
+  records MD5 for its own snapshot files. Two checksums can be compared only when both are the
+  same algorithm, so a listing's `checksum` is SHA-256 or says what it is. This goes to the
+  schema issue in crate and to the store.
+- **Which clock.** That package notes that a photo's file name carries the camera's local
+  time while a form's record is in UTC, and so parses no file name. flick's `time` carries
+  its offset, or says it has none, for the same reason.
+- **One name, several files.** The field-data scripts record a name with more than one path
+  as ambiguous, and do not pick one. flick's rows keep every path; a `check` reports the
+  shared name, and nothing chooses between them.
+
 ## Where fpr's photo functions go
 
 fpr exports 22 `fpr_photo_*` functions. Sixteen have a caller on a default branch: the 12 the

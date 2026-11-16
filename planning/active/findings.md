@@ -131,8 +131,23 @@ for: `libjpeg`, `libpng`, `OpenSSL`, `libuv`, `fftw3`, `libtiff`, `X11`, `libarm
 zoneinfo. The rule check's new part 5 lists these after each run. None was added to the rule:
 they are classed by hand in `research/dependencies.md`.
 
+## First measuring run (2026-11-16, 03:47Z to 03:50Z)
+
+- 37 rows, 61 columns; 28 of 30 packages on CRAN, all 30 with a public repository read. Two
+  reads failed, both Codecov answering HTTP 500 (`fastpng`, `imager`): written as not read.
+- CRAN's database: 116 of 25,784 packages carry a fix-by deadline; no candidate does.
+- Ruled out of use: `exifr` (unmaintained; needs Perl), `exiftoolr` (needs Perl), `camtrapR`
+  (needs ExifTool). No clause untested on any row.
+- Five candidates have a check ERROR today and no deadline (`dplyr`, `purrr`, `stringr`,
+  `rlang`, `cli`): the clause as copied would have barred all five.
+- No candidate is on CRAN with no repository, which the known-answer check needs as a base
+  row. The check now makes that row from its first base, with the columns a repository fills
+  emptied, as the measuring script writes one (read from the script).
+- Rule check: 84 of 84 known answers. Mutation table: 99 of 99 restored defects noticed.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
 | `ModuleNotFoundError: No module named 'yaml'` reading the registry in Python | Parsed the rows with a regular expression; the survey scripts must not assume PyYAML |
+| `pick_row(...)`: `any(keep) is not TRUE` in the rule check | No candidate is on CRAN without a repository; the base row is built instead |

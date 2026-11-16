@@ -85,3 +85,9 @@ Extra columns pass `crt_schema_conform()`. crate#68 (open) may rename `nge` to `
 
 ExifTool 13.55 (Homebrew; the install also upgraded `xz` to 5.8.4 and ran Homebrew's cleanup),
 exiftoolr 0.2.10, exif 0.1.1, crate 0.16.0 -> 0.17.0 (github, `3342381`).
+
+## Listing keeps the path as given (Phase 3)
+
+`fs::dir_ls()` tidies a path it lists (`T//Rtmp` became `T/Rtmp`), so a listed path was not
+the directory as given. `index_list()` joins the directory exactly as written to the file's
+path from `list.files()`. Hidden files are skipped (`all.files = FALSE`).

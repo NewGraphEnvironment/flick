@@ -43,7 +43,7 @@ test_that("no files is a typed zero-row tibble", {
 test_that("the checksum is the SHA-256 crate's receipts carry, and size is bytes", {
   photos <- photos_copy()
   x <- flk_index_read(photos)
-  orig <- row_of(x, "/site_a/IMG_0001.JPG")
+  orig <- row_of(x, "photos/site_a/IMG_0001.JPG")
   expect_identical(orig$checksum, digest::digest(orig$path, algo = "sha256", file = TRUE))
   expect_match(orig$checksum, "^[0-9a-f]{64}$")
   expect_identical(orig$size, as.double(file.size(orig$path)))

@@ -947,9 +947,9 @@ re-run before they fix it is refused the same way.
 *6 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
 
 ## A timed-out run reads `cancelled`
-Read a `cancelled` run's annotations before calling it superseded: its job ids from `gh run view <id> --json jobs --jq '.jobs[].databaseId'`, then `gh api repos/<o>/<r>/check-runs/<job id>/annotations`. A timeout says "The job has exceeded the maximum execution time", and its `--log-failed` is empty. A fine-grained token has no Checks permission, so it cannot read annotations: read the runs instead (`gh api 'repos/<o>/<r>/actions/workflows/<id>/runs?created=%3C%3D<updated_at>&per_page=100'`). The cancel was superseded when another run of its workflow, not from a pull request, was created or started in its last 5 minutes (a group that does not cancel in progress leaves an earlier one waiting); otherwise it was a timeout or a hand cancel (soul#826).
+Read a `cancelled` run's annotations before calling it superseded: its job ids from `gh run view <id> --json jobs --jq '.jobs[].databaseId'`, then `gh api repos/<o>/<r>/check-runs/<job id>/annotations`. A timeout says "The job has exceeded the maximum execution time", and its `--log-failed` is empty. A fine-grained token has no Checks permission, so it cannot read annotations: read the runs instead (`gh api 'repos/<o>/<r>/actions/workflows/<id>/runs?created=%3C%3D<updated_at>&per_page=100'`). The cancel was superseded when another run of its workflow, not from a pull request, was created or started in its last 5 minutes (a group that does not cancel in progress leaves an earlier one waiting); otherwise it was a timeout or a hand cancel.
 
-*5 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
+*7 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
 
 ## R workflows live in NewGraphEnvironment/flows
 Change a runner, timeout or step there and fast-forward `v1`; a workflow marked at its top as its own is changed in its repo. Re-run all jobs: re-run failed reuses the old copy.
@@ -980,13 +980,13 @@ concurrency:
 
 **It fails in the quiet direction.** A cancelled run reports `cancelled`, not `failure`, so
 two platforms that never ran look like two superseded by a newer push, and nothing says the
-coverage was lost. `/gh-pr-merge` step 10 read it as `⊘ superseded` until soul#826; with no other
-run arriving during it, it now reads `✗`, but the status column does not.
+coverage was lost. `/gh-pr-merge` step 10 reads it as `✗` when no other run of its workflow
+arrived in its last 5 minutes, but the status column does not.
 
 The entries above concern cancellation **between pushes**, which is the behaviour you
 want. This is cancellation **within one push**, which is never what you want.
 
-*10 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
+*11 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
 
 
 ## A push `paths:` filter skips an empty commit, and dispatch and schedule run only from the default branch

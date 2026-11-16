@@ -188,10 +188,9 @@ string crate's receipts hold.
   taken now. It gives the same string, so it can replace digest later without changing a
   stored checksum.
 - **openssl** and **secretbase** pass every clause; neither is needed beside digest.
-- `data-raw/dependencies_checksums.R` compares base R, digest, openssl and
-  `cli::hash_file_sha256()` on a png and on 50 MB of seeded bytes: all four give the same 64
-  lower-case hex characters (its log is beside the measuring log). secretbase was not
-  installed and was not compared.
+- `data-raw/dependencies_checksums.R` compares base R, digest, openssl, secretbase and
+  `cli::hash_file_sha256()` on a png and on 50 MB of seeded bytes: all five give the same 64
+  lower-case hex characters (its log is beside the measuring log).
 
 ## Camera-trap media
 
@@ -292,10 +291,11 @@ warnings a caller can catch, where the old code printed an alert.
 
 ## Breaking changes, read by hand
 
-For the packages marked use or wrap, each one's NEWS or ChangeLog was read on 2026-11-16 from
-its repository's default branch, the whole file, for every line that says "breaking". The
-versions below are the ones whose entry has such a line; a change a maintainer did not call
-breaking is not in this list.
+For each of the 13 packages whose verdict starts "use" or "wrap", the NEWS or ChangeLog was
+read on 2026-11-16 from its repository's default branch: the whole file was searched for
+"breaking", and each line found was read. The versions below are the ones a maintainer marked;
+a change nobody called breaking is not in this list. One line found was not a breaking change
+(cli 2.1.0, about a non-breaking space) and is left out.
 
 - **exif:** has no NEWS file.
 - **exiftoolr** (124 lines) and **digest** (a ChangeLog of 1,653 lines): no line says it.
@@ -306,7 +306,11 @@ breaking is not in this list.
   tibble stricter, which is the kind of change flick's callers would meet in its rows.
 - **dplyr:** eight releases from 0.5.0 to 1.2.0, the latest stopping `if_else()` taking an
   array as its condition.
-- **cli:** 2.1.0, 3.1.0 and 3.2.0.
+- **cli:** 3.1.0 and 3.2.0.
+- **tidyr:** 0.7.0, 1.0.0, 1.2.0 and 1.3.0; 0.8.0 has the heading and says none is deliberate.
+- **purrr:** 0.2.3, 0.3.0, 1.0.0 and 1.2.0.
+- **stringr:** 1.5.0 and 1.6.0, the latter changing what a replacement function receives in
+  `str_replace_all()`.
 - **chk:** 0.11.0, which requires R 4.1 and tightens `check_data()` and `check_values()`.
 - **crate:** 0.16.0, above.
 
@@ -323,7 +327,8 @@ this kind. Besides the candidate list, the verdicts and the roles:
 - the table script stops when the CSV's roles and its tables differ, or when a repository
   that is not public was read;
 - the forced-failure check names three of this survey's candidates and a group of three that
-  share an owner, and holds each failed read to its own cell of the tables;
+  share an owner, holds each failed read to its own cells of the tables, and holds every
+  other cell to what it read when nothing failed;
 - the table script refuses another CSV unless it is only printing rows;
 - a row's owner, for telling whether all of an owner's repositories were read, is taken from
   both the name GitHub answers with and the name as given;
@@ -342,7 +347,7 @@ Rscript data-raw/dependencies_rule_check.R          # offline, seconds
 python3 data-raw/dependencies_rule_mutate.py        # offline, under a minute
 TZ=UTC Rscript data-raw/dependencies_fail_check.R   # needs the network
 python3 data-raw/dependencies_tables.py             # rewrites the tables in this file
-Rscript data-raw/dependencies_checksums.R           # offline; needs digest, openssl and cli installed
+TZ=UTC Rscript data-raw/dependencies_checksums.R    # offline; needs the four packages it compares
 ```
 
 A candidate is a row in `data-raw/dependencies_candidates.csv`; a verdict is a line in

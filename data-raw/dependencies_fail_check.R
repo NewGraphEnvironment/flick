@@ -50,7 +50,11 @@ if (length(unused)) {
 # Releases and tags have no cell.
 shown <- function(col, text, where = "all") list(col = col, text = text, where = where)
 shows <- list(
-  repo = list(shown(5, "no repo read"), shown(6, "no repo read"), shown(7, "no repo read")),
+  repo = list(
+    shown(5, "no repo read"), shown(6, "no repo read"), shown(7, "no repo read"),
+    # Off CRAN the repo is the only source, so its licence, its dependencies and r-universe go too.
+    shown(3, "not read", "off CRAN"), shown(4, "not read", "off CRAN"), shown(8, "not read", "off CRAN")
+  ),
   DESCRIPTION = list(shown(4, "not read", "off CRAN"), shown(8, "not read", "off CRAN")),
   commits = list(shown(5, "not read")),
   tree = list(shown(6, "not read;"), shown(8, "compiled: not read", "off CRAN")),
@@ -124,6 +128,7 @@ for (name in names(reads)) {
   cat(paste0("  ", got_cells), sep = "\n")
   if (name %in% names(shows)) {
     on_cran <- as.logical(base$tab$on_cran)
+    listed <- stats::setNames(lapply(pkgs, function(pkg) integer(0)), pkgs)
     for (want in shows[[name]]) {
       touched <- pkgs[switch(want$where, all = rep(TRUE, length(pkgs)), "on CRAN" = on_cran, "off CRAN" = !on_cran)]
       if (length(touched) == 0) wrong <- c(wrong, paste0(name, ": no candidate is ", want$where, " to show it"))
@@ -132,6 +137,19 @@ for (name in names(reads)) {
         was <- cell_of(base_cells, pkg, want$col)
         if (!grepl(want$text, now, fixed = TRUE) || grepl(want$text, was, fixed = TRUE)) {
           wrong <- c(wrong, sprintf("%s, %s: column %d reads '%s', not '%s'", name, pkg, want$col, now, want$text))
+        }
+        listed[[pkg]] <- c(listed[[pkg]], want$col)
+      }
+    }
+    # And the other way: a measured cell this read is not listed for must read as it did in the
+    # untouched run, so a cell a failed read changes cannot go unnamed above. (A commit or an
+    # issue landing in a candidate's repo during the run shows up here too: run it again.)
+    for (pkg in pkgs) {
+      for (col in setdiff(2:8, listed[[pkg]])) {
+        now <- cell_of(got_cells, pkg, col)
+        if (!identical(now, cell_of(base_cells, pkg, col))) {
+          wrong <- c(wrong, sprintf("%s, %s: column %d changed to '%s' and is not listed for this read",
+                                    name, pkg, col, now))
         }
       }
     }

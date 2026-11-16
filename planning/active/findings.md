@@ -88,9 +88,11 @@ clone; one holds calls, read through the API.
 ## The survey scripts, as adapted (2026-11-16)
 
 Copied from the sibling package's default branch at its commit of 2026-11-16T00:32Z. Lines
-that differ from that copy (`diff`, lines added or removed): measure 9, rule 11, rule check
-26, mutation table 15, forced-failure check 21. The table script is written with the verdicts
-in Phase 4.
+added and removed against that copy, by `git diff --no-index --numstat` at the end of the
+second review round: measure +35 -6, rule +25 -5, rule check +78 -4, mutation table +21 -3,
+forced-failure check +44 -16, table script +56 -55. The counts first written here (9, 11, 26,
+15, 21) were not measurements: the command meant to produce them printed 0 for every file
+(Errors Encountered), and the figures were written anyway. A reviewer caught it.
 
 - **Every script:** the header names this issue and says where the script was adapted from.
 - **Measure:** two columns, `cran_deadline_read` and `cran_deadline`, from the `Deadline`
@@ -160,12 +162,14 @@ they are classed by hand in `research/dependencies.md`.
 - **Deadlines across CRAN** on the day: 116 packages with one; 68 of them with an ERROR or
   FAILURE and 48 with neither; 555 packages with an ERROR or FAILURE and none. 27 share one
   date. First counted by hand; the measuring script now writes these to its log.
-- **SHA-256:** base R (`tools::sha256sum()`, added in R 4.5.0 by R's NEWS), digest, openssl
-  and cli give the same 64 lower-case hex characters for a png and for 50 MB of seeded bytes
+- **SHA-256:** base R (`tools::sha256sum()`, added in R 4.5.0 by R's NEWS), digest, openssl,
+  secretbase and cli give the same 64 lower-case hex characters for a png and for 50 MB of seeded bytes
   (`data-raw/dependencies_checksums.R` and its log).
-- **No change to the rule after the first measurement**, so no `rule_out` cell could have
-  moved for that reason. The rule check changed once after it: its "on CRAN with no
-  repository" base row is built when no candidate is one.
+- **One change to the rule after the first measurement:** `Perl5` counts as Perl (code-check
+  round 1). The rule check recomputes the stored columns from the CSV and they match, so no
+  `rule_out` cell moved. The rule check itself changed three times after it: its "on CRAN
+  with no repository" base row is built when no candidate is one, two known answers for
+  `Perl5` were added, and it lists the requirements the rule has no word for.
 
 ## Code check, round 1 (2026-11-16)
 
@@ -182,9 +186,25 @@ five weak spots in the scripts. All fixed; no verdict and no `rule_out` cell mov
 - **Breaking changes** were first read from the top 250 lines of each NEWS file, which is how
   "none marked" was written for tibble, cli and fs. The whole of each file was then searched.
 
+## Code check, round 2 (2026-11-16)
+
+Six findings, in `planning/active/review-round2.md`, five of them inside round 1's fixes. None
+moves a verdict.
+
+- The forced-failure check listed three cells for a failed repo read where six change off
+  CRAN, so round 1's planted defect still passed one read over. It now lists all six and
+  holds the complement: a cell not listed for a read must read as it did untouched.
+- "secretbase was not installed" was written without looking; it is. The checksum script
+  compares five ways now, and ends in an error unless all of them ran.
+- A search for "breaking" is not a list of breaking changes: one hit in cli's NEWS is about a
+  non-breaking space. Each hit was then read. tidyr, purrr and stringr were added to the read.
+- Two statements in this file were false and are corrected above, one of them a set of line
+  counts that were never measured.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
 | `ModuleNotFoundError: No module named 'yaml'` reading the registry in Python | Parsed the rows with a regular expression; the survey scripts must not assume PyYAML |
 | `pick_row(...)`: `any(keep) is not TRUE` in the rule check | No candidate is on CRAN without a repository; the base row is built instead |
+| `diff a b \| grep -c '^[<>]'` printed 0 for files that differ | `diff` is a shell function in this profile, with other output; use `git diff --no-index --numstat` or `cmp`. The CLAUDE.md below-marker check was redone with `cmp` |

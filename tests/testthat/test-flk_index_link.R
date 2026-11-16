@@ -1,0 +1,114 @@
+# flk_index_link() gives each photo the site and view a caller's rule names, as crate's
+# photo_links rows. The old code took them from a folder per site and a name ending
+# `_<view>.` (research/boundary.md); here nothing is guessed, and what the rule does not
+# place is reported.
+
+cols_photo_links <- c("checksum", "project", "form", "source_version", "record_id", "site", "view")
+
+test_that("a pattern with named groups places each photo, as photo_links rows", {
+  x <- flk_index_read(photos_copy(), ext = "jpg")
+  rule <- "/(?<site>site_[a-c])/(?<view>IMG)_"
+  # Only the IMG_ files are placed; the rest are reported.
+  expect_warning(y <- flk_index_link(x, "example", rule), class = "flick_unplaced")
+  expect_s3_class(y, "tbl_df")
+  expect_identical(names(y), cols_photo_links)
+  expect_identical(unique(y$site), "site_a")
+  expect_identical(unique(y$view), "IMG")
+  expect_identical(class(y$record_id), "integer")
+  expect_true(all(is.na(y$form) & is.na(y$source_version) & is.na(y$record_id)))
+  expect_identical(class(y$form), "character")
+  expect_true(all(y$project == "example"))
+})
+
+test_that("a group the pattern has but a path does not fill is NA, and one group is enough", {
+  x <- flk_index_read(photos_copy())
+  y <- flk_index_link(x, "example", "/(?<site>site_[a-c])/")
+  expect_true(all(is.na(y$view)))
+  expect_setequal(y$site, c("site_a", "site_b", "site_c"))
+})
+
+test_that("one file's bytes at two paths, at one site, is one link", {
+  photos <- photos_copy()
+  dir.create(file.path(photos, "site_a", "again"))
+  file.copy(file.path(photos, "site_a", "IMG_0001.JPG"), file.path(photos, "site_a", "again"))
+  x <- flk_index_read(file.path(photos, "site_a"))
+  expect_identical(nrow(x), 3L)
+  y <- flk_index_link(x, "example", "/(?<site>site_a)/")
+  expect_identical(nrow(y), 2L)
+  expect_false(anyDuplicated(y$checksum) > 0)
+})
+
+test_that("one photo at two sites is two links", {
+  photos <- photos_copy()
+  file.copy(file.path(photos, "site_a", "IMG_0001.JPG"), file.path(photos, "site_b"))
+  x <- flk_index_read(photos, contains = "IMG_0001")
+  y <- flk_index_link(x, "example", "/(?<site>site_[ab])/")
+  orig <- x$checksum[endsWith(x$path, "photos/site_a/IMG_0001.JPG")]
+  expect_setequal(y$site[y$checksum == orig], c("site_a", "site_b"))
+})
+
+test_that("a file the rule does not place is reported by path and gets no link", {
+  x <- flk_index_read(photos_copy())
+  cnd <- expect_warning(
+    y <- flk_index_link(x, "example", "/(?<site>site_[ab])/"),
+    class = "flick_unplaced"
+  )
+  site_c <- x$path[grepl("/site_c/", x$path)]
+  expect_identical(cnd$paths, site_c)
+  expect_false(any(y$checksum %in% x$checksum[x$path %in% site_c]))
+})
+
+test_that("a row with no checksum is reported, not linked", {
+  x <- flk_index_read(photos_copy(), contains = "IMG_0002")
+  x$checksum <- NA_character_
+  cnd <- expect_warning(
+    y <- flk_index_link(x, "example", "/(?<site>site_a)/"),
+    class = "flick_unlinkable"
+  )
+  expect_identical(cnd$paths, x$path)
+  expect_identical(nrow(y), 0L)
+  expect_identical(names(y), cols_photo_links)
+})
+
+test_that("a table rule places by path as written, site and view each optional", {
+  photos <- photos_copy()
+  withr::local_dir(dirname(photos))
+  x <- flk_index_read("photos/site_a", recurse = FALSE)
+  rule <- data.frame(
+    path = c("photos/site_a/IMG_0001.JPG", "./photos/site_a/IMG_0002.JPG"),
+    site = c("125000", "125000"),
+    view = c("upstream", NA)
+  )
+  # The second path is written differently from the listing, so it does not match.
+  cnd <- expect_warning(y <- flk_index_link(x, "example", rule), class = "flick_unplaced")
+  expect_identical(cnd$paths, "photos/site_a/IMG_0002.JPG")
+  expect_identical(y$site, "125000")
+  expect_identical(y$view, "upstream")
+
+  y2 <- flk_index_link(x, "example", data.frame(path = x$path, view = c("a", "b")))
+  expect_identical(sort(y2$view), c("a", "b"))
+  expect_true(all(is.na(y2$site)))
+})
+
+test_that("a pattern reads the path as given, so relative and absolute differ", {
+  photos <- photos_copy()
+  rule <- "^photos/(?<site>[^/]+)/"
+  expect_warning(flk_index_link(flk_index_read(photos), "example", rule), class = "flick_unplaced")
+  withr::local_dir(dirname(photos))
+  expect_no_warning(flk_index_link(flk_index_read("photos"), "example", rule))
+})
+
+test_that("bad arguments are refused", {
+  x <- flk_index_read(photos_copy(), contains = "IMG_0002")
+  expect_error(flk_index_link(x, NA_character_, "(?<site>a)"))
+  expect_error(flk_index_link(x, c("a", "b"), "(?<site>a)"))
+  expect_error(flk_index_link(x, "example", "site_(a)"), class = "flick_error_rule")
+  expect_error(flk_index_link(x, "example", "(?<site>"), class = "flick_error_rule")
+  expect_error(flk_index_link(x, "example", data.frame(site = "a")), class = "flick_error_rule")
+  expect_error(flk_index_link(x, "example", data.frame(path = "a")), class = "flick_error_rule")
+  expect_error(
+    flk_index_link(x, "example", data.frame(path = c("a", "a"), site = c("1", "2"))),
+    class = "flick_error_rule"
+  )
+  expect_error(flk_index_link(x["path"], "example", "(?<site>a)"))
+})

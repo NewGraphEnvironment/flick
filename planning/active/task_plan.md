@@ -108,7 +108,7 @@ DateTime, which record other events.
   exiftoolr; Remotes. Tests pass
 
 ## Phase 4: `flk_index_link()`
-- [ ] Tests, then `R/flk_index_link.R`:
+- [x] Tests, then `R/flk_index_link.R`:
   `flk_index_link(x, project, rule)` turns `flk_index_read()` rows into `photo_links` rows
   (`checksum`, `project`, `site`, `view`; form keys NA)
   - `rule` is either a regex with named groups `site` and/or `view` over `path`, or a data

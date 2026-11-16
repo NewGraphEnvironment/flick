@@ -11,3 +11,4 @@
 - Phase 1: 12 fixtures (9,454 bytes) in `inst/testdata/photos/`, tagged by ExifTool 13.55; rebuild is byte-identical
 - Phase 2: 24 tests for `flk_index_read()`, failing on the missing function
 - Phase 3: `flk_index_read()` with its own JPEG reader, media sniffing, time helpers and the ExifTool backend; 114 tests pass, lintr clean
+- Phase 4: `flk_index_link()`, 38 tests; 152 pass in all; mutation checks on both functions go red

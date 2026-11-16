@@ -21,3 +21,4 @@
 - /code-check branch: rounds 1-3 found 4, 3, 3; all fixed with mutation-checked tests; round 3 found a defect inside round 1's fix, so the loop ends on the enumeration in findings.md
 - /code-check round 4: 5 findings (2 inside round 3 fixes), fixed; enumeration revised in findings.md
 - /code-check round 5: 4 findings (2 inside earlier fixes), fixed; final enumeration in findings.md ends the loop
+- Archived to `planning/archive/2026-11-issue-4-index-read-link`

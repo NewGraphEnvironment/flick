@@ -145,9 +145,9 @@ DateTime, which record other events.
 
 ## Validation
 - [x] Tests pass (`devtools::test()` and `devtools::check()`, 0 errors, 0 warnings)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 Verification:
 - Each reader test is mutation-checked: break the byte order, drop the GPS ref sign, or take

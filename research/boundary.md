@@ -1,0 +1,140 @@
+# Where flick stops: its boundary, and where each inherited job goes
+
+**Verified:** 2026-11-16 · **Issues:** #3 · **Produced by:** each package's `NAMESPACE` on its
+default branch, read through the GitHub API; the tool rows of our package registry; fpr's
+photo functions at `b2806d6`, and a search for their callers on the default branch of every
+repository cloned on the machine that ran it, checked against GitHub's code search ·
+**Status:** settled at #3's plan gate; one question below is open.
+
+## One subject
+
+flick works on photos already on disk and their metadata, and nothing else.
+
+- **In: files on disk.** Fetching them is bag's, whatever the source: a camera card, a phone,
+  an online camera-trap database. flick never touches the network.
+- **Storage is not flick's.** Where originals and resized copies live, and the store that
+  holds them, belong to a separate package. flick holds no store.
+- **Interface: rows for a photo table** whose schema is to be registered in crate (it is not
+  registered yet). "What the photo table needs to carry", below, is what flick asks of it.
+- **Out:** rows, files written where the caller says, and checks that report what is wrong.
+  Never a formatted table or report prose.
+- **Detections:** a package that models detections takes the records made from camera
+  images. The images and their metadata stay flick's.
+
+## Every tool, checked for what flick would repeat
+
+Our package registry lists 31 tools: 26 public and 5 private, flick among the private ones.
+Each one's exports were matched against the words of flick's subject (photo, image, exif,
+metadata, resize, checksum, md5, sha, hash, camera, media, rename, duplicate, thumbnail, jpg,
+png, file, folder, directory) and every hit was read. Three private repositories that are not
+tools were added because they hold photo code.
+
+| tool | exports | relation to flick |
+|---|---|---|
+| fpr | 85 | its 22 `fpr_photo_*` functions hold the jobs flick covers; the map is below. fpr keeps fish passage |
+| bag | 14 | fetches to disk; flick reads what it wrote. No photo export |
+| crate | 15 | will hold the photo-table schema; flick writes rows to that shape. Its receipts already carry a SHA-256 for each file part |
+| ngr | 46 | no overlap: its file helpers (copy if missing, find what is missing from a directory, rename files containing some text) are general, not about photos, and ngr is retiring |
+| fly | 12 | no overlap: `fly_camera_patb` is a camera model for air photo footprints, not a file on disk |
+| knowledge | 70 | no overlap: `knw_walk_md5` matched on its letters and is a walk down a stream network |
+| link, wet, gq | 70, 60, 37 | no overlap: each matched on a part of a word (`files`, `shape`, `share`) |
+| fresh, flooded, drift, cd, mc, xciter, cred, breaks, diggs | 50, 18, 33, 25, 19, 10, 26, 1, 1 | no overlap: no export matched |
+| floodplains, stacs, flows | not packages | no overlap |
+| five dormant tools | 15 between the two that are packages | no overlap: no export matched |
+
+The private ones, in words:
+
+- **The package that holds the store** has one function that takes a form's photo columns
+  and a listing of files (`path`, and optionally `size` and `checksum`) and reports both
+  directions: references with no file, and files nothing refers to. flick does not repeat
+  it. flick's index rows are that listing, so they carry `path`, `size` and `checksum` under
+  those names.
+- **A field-reporting package** has one function that removes all metadata from a photo
+  through ExifTool. That job is flick's (`derive`): the function moves here when the family
+  is written.
+- **Field-data scripts** index every image under a project by lowercased file name and
+  resolve a form's reference against that index. A name with more than one path is recorded
+  as ambiguous. This is the matching job, mapped below.
+- **The detection-modelling package** has no functions yet; it takes records, not images.
+- **The table-rendering package** is not yet a package. flick hands it nothing: flick
+  returns rows, and whoever renders them calls the renderer.
+- **Two more private tools** (one for scraping, one dormant): no overlap.
+
+## Where fpr's photo functions go
+
+fpr exports 22 `fpr_photo_*` functions. Sixteen have a caller on a default branch: the 12 the
+issue names, and four more (`rotate`, `sort_metadat`, `sort_plan`, `time_prep`) that are
+called only in the scripts of reports for the 2021 to 2023 field seasons. The earlier count
+of 12 came from a search for `name(` over checkouts that had not been fetched, which does not
+see a function passed by name (`purrr::map(fpr::fpr_photo_sort_plan)`). Four of the 12 are
+used only that way. One repository that is not cloned here also names `change_ext` and
+`rename_ext` in uncommented lines; whether those are fpr's or local copies was not checked.
+
+"Callers" is repositories calling it and call sites, on default branches, fpr itself excluded.
+
+| fpr function | callers | the job | goes to | what the old code assumed or got wrong | the case a test must cover |
+|---|---|---|---|---|---|
+| `pull_by_str` | 14, 456 | list one site's photos whose names contain some text | `index` | photos live in `data/photos/<site>`; the default site is a global object; the text is read as a regular expression; the working directory is cut out of the path | a name holding `.` or `(`; photos outside the working directory |
+| `document_all` | 14, 46 | list every photo under a directory | `index` | only jpg, jpeg and png count as photos | another extension given as an argument; an unreadable file is a row, not an omission |
+| `paths_to_copy` | 14, 51 | pick a site's photos by view, in a fixed order, and keep the first ten | `index` gives the view; the order and the cap are the caller's | the order is a table inside fpr, and ten is a submission's limit, not a photo's | rows carry the view, so a caller can order and cap them |
+| `qa` | 13, 38 | which views each site has | `check` | six views, written out twice; names must end `_<view>.`; a site with no folder returns nothing | views given as an argument; a site with no photos is reported |
+| `qa_df` | 9, 39 | sites with a missing or repeated view, as one table | `check` | by default it reads one project's survey workbooks; a repeat is detected by a column having become a list | a repeated view is a row that says so |
+| `qa_missing_all` | 8, 9 | sites with no photos at all | `check` | site ids are turned into numbers, so a site named with letters becomes `NA` | a site id that is not a number |
+| `qa2` | 0 | `qa` with a looser name match | not carried | the same job with a different pattern | covered by the pattern being an argument |
+| `remove_dupes` | 10, 84 | find repeated photos in a folder and delete them | `check` finds them; deleting is the open question below | two photos count as the same when taken in the same second by the same camera at the same ISO, so a burst loses frames; one file is deleted per group, so three copies leave two; nothing records what was deleted; EXIF is read through a Perl program | two different photos from one second are kept; two identical files with different names are found |
+| `rename` | 11, 43 | copy the photos a form names into a folder per site, with the view added to the name | `organise` | photo columns start `photo_`; five extra slots are written out by hand; every copy is named `.JPG` whatever it is, so a png is mislabelled; copies overwrite; a failed copy prints an alert and nothing is returned; two references with one file name collide | any number of slots; the extension is kept; nothing is overwritten unless asked; each failure is a row |
+| `folders` | 14, 79 | make a folder per site | `organise`, inside the function that fills them | none worth carrying | folders are made only for sites that get a photo |
+| `sort_metadat`, `time_prep`, `interval_idx`, `sort_plan` | 5, 5 each (`interval_idx` 0) | assign photos to sites by when they were taken, from a table of visits | `index` reads the time; `organise` sorts | it reads one project's workbooks itself; the last visit is given an end of 23:00; a photo in two visits breaks it; videos are dropped silently; it needs a global object | a photo in no visit is reported unassigned; a photo in two is reported ambiguous; the time zone is stated |
+| `ext_to_change`, `change_ext`, `rename_ext` | 0 | make every extension `.JPG` | not carried as functions: `organise` keeps the extension, and a caller who wants one case asks for it | renames without converting | covered by `rename` |
+| `resize_convert` | 7, 13 | write a resized jpg copy of a photo | `derive` | a fixed size that forces the shape, so a portrait photo is squashed; with no folder given it writes to the root of the disk | a portrait photo keeps its shape; a folder is required |
+| `resize_batch` | 10, 47 | resize every photo in a directory | `derive` | it does not look in subfolders; failures are not reported; a copy has the original's name, which is what defeats matching by name | the row for a copy carries the checksum of the photo it was made from |
+| `rotate` | 1, 1 | write a rotated copy | `derive` | finds the photo by a piece of its name | the photo is given by path |
+| `amalg_cv` | 9, 14 | tile six views of a site into one image | `sheet` | the six views, their order and the output name are fixed; a missing view silently leaves a gap, a repeated one adds a panel | views and layout as arguments; a missing view is reported |
+| `paths_to_copy_phase2` | 0 | pick photos by a naming habit of one season | not carried | a rule about one project's file names | none |
+
+Two jobs live outside fpr and come to flick too:
+
+- **Matching a form's photo references to files.** Done today by lowercased file name, which
+  a resized copy with the original's name defeats. flick does not write a matcher: the package
+  that holds the store already reports references and files in both directions from a
+  listing. flick's part is that listing, with a checksum that tells an original from its
+  copy, and a `check` that reports files sharing a name or a checksum.
+- **Removing metadata from a photo**, including its GPS position: `derive`.
+
+Two local copies in report scripts name jobs already in the table: a function that rotates
+(an older name for `rotate`) and one that shortens names too long for a submission, which is
+`organise` with a `check` for the length.
+
+## What the photo table needs to carry
+
+One row per file. flick asks crate's schema for these, each with the job that needs it:
+
+| column | what it is | needed by |
+|---|---|---|
+| `path` | where the file is, as the caller gave it | every family; the store's listing |
+| `checksum` | SHA-256 of the file's bytes, in hex (owner, 2026-11-15) | finding duplicates; telling an original from a copy; a crate receipt, with no second hash |
+| `size` | bytes | the store's listing |
+| `record_id`, `site`, `view` | what the photo shows, from the caller's form or naming rule | checking views, organising, sheets |
+| `time`, with its offset from UTC | when it was taken. A camera writes local time, and often no offset, so the row says which it has | sorting photos into visits |
+| `gps_lon`, `gps_lat` | where it was taken, or missing once removed | the storage convention's rule on positions |
+| `width`, `height`, `media_type` | pixels, and the IANA media type | deriving copies; sheets |
+| `camera` | make and model | sorting when two cameras were in use |
+| `derived_from` | the checksum of the photo a copy was made from; missing for an original | telling an original from its copy without reading names |
+
+The key is `checksum` with `path`: one file's bytes can sit at two paths, and both rows are
+kept. A key in the store replaces `path` once a photo is stored, and that key is the store's
+to define.
+
+Against the Camtrap DP media table (version 1.0.2, 11 fields): `filePath`, `fileName`,
+`fileMediatype`, `timestamp` and `exifData` have a counterpart here; `mediaID` and
+`deploymentID` are a survey's identifiers, which a caller joins on; `filePublic`, `favorite`,
+`captureMethod` and `mediaComments` are a survey's judgements, not a file's. Camtrap DP has no
+checksum and no link from a copy to its original, so flick's rows can fill a media table but
+a media table cannot stand in for flick's rows.
+
+## Open question
+
+**Does flick delete duplicates?** `check` finds them. Deleting is the one job here that
+destroys a file, and the old function did it without a record. Either `organise` moves or
+removes what a check found, returning a row per file, or flick only reports and the caller
+deletes. The owner decides before the `organise` issue is started.

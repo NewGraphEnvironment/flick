@@ -50,7 +50,43 @@ Candidates, as a start:
 
 Relates to #1
 
+## Who calls fpr's photo functions (2026-11-16)
+
+Method: `git grep` for `fpr_photo_[a-z0-9_]+` on `origin/HEAD` of every clone under the
+projects directory (183 clones with an `origin/HEAD`, fpr itself left out, after a fetch of
+each clone that had a hit), over tracked files outside `docs/`, `renv/` and html, json and
+lock files. A hit counts as a call when it is in an `.R`, `.Rmd` or `.qmd` file, not in a
+comment line, not in backticks, and is followed by `(` or is passed by name as
+`fpr::<name>`. Clones were deduplicated by origin. GitHub's code search for `fpr_photo`
+across the organisation (352 hits, 31 repositories) named two repositories with no local
+clone; one holds calls, read through the API.
+
+- 16 of 22 exports have a caller; 6 are named only (`change_ext`, `ext_to_change`,
+  `interval_idx`, `paths_to_copy_phase2`, `qa2`, `rename_ext`).
+- The issue's "12 in use: eight called, four named" came from an inventory that searched for
+  `name(` on checkouts that had not been fetched. Its four "named" are passed to
+  `purrr::map()` in 9 to 14 repositories each. Four it marked unused (`rotate`,
+  `sort_metadat`, `sort_plan`, `time_prep`) are called in the scripts of reports for the 2021
+  to 2023 field seasons: three of them in 5 repositories each, `rotate` in one.
+- Five names matched that are not fpr exports: local copies in report scripts (a rotate under
+  an older name, and a function that shortens long names) and a package's internal objects.
+- Per-function counts are in `research/boundary.md`.
+
+## The neighbours (2026-11-16)
+
+- The registry at its `origin/main` has 60 rows, 31 of them tools (26 public, 5 private).
+  Exports were read from each `NAMESPACE` through the API; none failed to read. Nine have no
+  `NAMESPACE` (not packages).
+- Word matches read and dismissed: a network walk whose name ends `md5`; a camera model for
+  air photos; `files`, `shape`, `share` inside longer names.
+- Real overlap, both in private repositories: a function that reports photo references and
+  files in both directions from a listing (so flick writes no matcher), and a function that
+  removes a photo's metadata through ExifTool (the job comes to flick's `derive`).
+- Camtrap DP media table read from the standard's repository at tag 1.0.2: 11 fields, key
+  `mediaID`, no checksum.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| `ModuleNotFoundError: No module named 'yaml'` reading the registry in Python | Parsed the rows with a regular expression; the survey scripts must not assume PyYAML |

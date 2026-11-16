@@ -11,14 +11,18 @@ places it among NGE's packages is NewGraphEnvironment/soul#605.
 
 - **Scaffold only: no functions and no `flk_` exports.** flick#1 built the package skeleton,
   checks, citation and soul's registry row (soul PR #883). Names, families, the boundary with bag, crate, peek
-  and chef, and the dependency survey are the next issue (soul#605 lists it); functions wait
+  and chef, and the dependency survey are #3; functions wait
   on NewGraphEnvironment/soul#542's storage policy and crate's photo-table schema.
 - **The pkgdown site builds in CI and never deploys** (`deploy: false` in
   `.github/workflows/pkgdown.yaml`, and the job carries no `contents: write`), because Pages
   from a private repo is public. When flick goes public: set `deploy: true`, give the pkgdown
   job `permissions: contents: write`, serve Pages from the `gh-pages` branch, flip the repo's
-  visibility, and follow soul's publication flip (`comms_peers.md`): `/claude-md-init
-  --public-clean`, and a `comms/` purge if the repo has one by then.
+  visibility, and follow soul's publication flip (`comms_peers.md`, "Publication flip
+  procedure"), whose pre-flip step applies the public-repo rule to every issue, PR and comment.
+  Apply it to every tracked file too, this file above the marker and `planning/` included, and
+  decide what to do about git history, whose commit messages and old file versions keep what the
+  files used to say. Then `/claude-md-init --public-clean`, and a `comms/` purge if the repo
+  has one by then.
 - **The tagline is written by hand in eight places, and they change together:** DESCRIPTION's
   Title (title case) and the start of its Description, the literal in
   `tests/testthat/test-flick-package.R` (which holds the installed Description to it), the
@@ -28,6 +32,40 @@ places it among NGE's packages is NewGraphEnvironment/soul#605.
 - Setup steps are recorded in `dev/dev.R`; the hex sticker is `data-raw/make_hexsticker.R`.
 
 ## Working Conventions
+
+### Write for the day flick goes public
+
+flick is private only until it is proven reliable, abstract and robust. Then everything in it
+becomes public: issues, PRs and comments with every earlier revision of their bodies, commit
+messages, NEWS, roxygen, `planning/`, and the history of every tracked file. So write new text
+to the public-repo standard now (soul `feature-workflow.md`, "Public-repo text describes the
+package, and points nowhere private"): name only public packages and flick's own issues,
+describe private neighbours in words, and leave out hosts, clients and project names (owner,
+2026-11-15). The one private pointer that rule allows is the R&D tracking line `/gh-pr-push`
+writes into PR bodies.
+
+**How to apply:** before filing, read the visibility of every repo the text names
+(`gh api repos/NewGraphEnvironment/<repo> --jq .visibility`); #3 was written this way. This file
+is exempt until the flip rewrites it: it is where a session learns which private neighbours
+exist, so it names them. Other text written before this rule names them too, and the flip deals
+with it (Repository Context, above): the bodies of #1 and PR #2, some commit messages, and the
+tracked files this finds, which matches "camera-trap" too and finds no host or path, so read for
+those as well:
+`git grep -n -iwE "$(gh repo list NewGraphEnvironment --visibility private --limit 500 --json name -q '[.[].name | select(. != "flick")] | join("|")')" -- . ':(exclude)CLAUDE.md'`
+
+### A full refactor, not a port
+
+flick does not copy fpr's photo functions or any other existing photo code (owner, 2026-11-15).
+What that code does is the specification of the jobs flick must cover; how it does them is not
+carried over. Each job is redesigned to be abstract (no fixed project, folder layout, view list
+or camera), robust (it reports what it could not do rather than failing silently or guessing)
+and flexible (arguments with defaults where the old code hard-coded a value).
+
+**How to apply:** in a function issue or PR, say which old function's job it covers (by name
+when its package is public, such as fpr; in words when it is private), what that code assumed
+or got wrong, and the test that shows the new function handles that case.
+Improve as you go: a function issue is not done when it matches the old behaviour, but when it
+is the best version of the job (#3 maps the jobs to families).
 
 ### Boundary: files on disk in, rows out; no store
 
@@ -50,7 +88,7 @@ flick works on photos already on disk and never touches the network (owner, 2026
   are flick's (soul#605, NewGraphEnvironment/peek#7).
 
 **How to apply:** a function that would fetch, upload or decide where a file is stored belongs
-in bag or trap, not here. The boundary survey (the next issue) settles the rest against bag,
+in bag or trap, not here. The boundary survey (#3) settles the rest against bag,
 crate, peek and chef.
 
 <!-- BEGIN SOUL CONVENTIONS — DO NOT EDIT BELOW THIS LINE -->

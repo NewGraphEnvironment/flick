@@ -82,16 +82,16 @@ Mine, not asked (mechanism or a conventional default):
 
 ## Phase 1: Names and families
 
-- [ ] Add `tests/testthat/test-names.R`: every export matches
+- [x] Add `tests/testthat/test-names.R`: every export matches
       `^flk_(<stems>)_[a-z0-9]+(_[a-z0-9]+)*$`, with a second test that the check tells
       known on-scheme names from off-scheme ones (`flk_bogus_x`, `index_read`, `flk_index`,
       `flk_index_`, `flick_index_read`, `flk_index_Read`, `flk_indexes_x`). Show the export
       test red with a temporary bad export, then remove the export.
-- [ ] Hold the stems in one internal vector, `flk_families`, in `R/flick-package.R`, which the
+- [x] Hold the stems in one internal vector, `flk_families`, in `R/flick-package.R`, which the
       test reads.
-- [ ] Add one `reference:` section per stem to `_pkgdown.yml`, selected by
+- [x] Add one `reference:` section per stem to `_pkgdown.yml`, selected by
       `starts_with("flk_<stem>_")`. Run `pkgdown::check_pkgdown()`.
-- [ ] Write "Names and families" above `CLAUDE.md`'s marker: the prefix, the rule, the stem
+- [x] Write "Names and families" above `CLAUDE.md`'s marker: the prefix, the rule, the stem
       table (what each family holds, one name of that shape), and that a function fitting no
       family is a question for the owner, since a new stem is a new family.
 

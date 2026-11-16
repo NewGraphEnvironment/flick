@@ -1,3 +1,25 @@
 url: https://newgraphenvironment.github.io/flick/
 template:
   bootstrap: 5
+
+reference:
+- title: Index
+  desc: Read photos on disk and their metadata into rows.
+  contents:
+  - starts_with("flk_index_")
+- title: Check
+  desc: Report what is wrong with a set of photos.
+  contents:
+  - starts_with("flk_check_")
+- title: Organise
+  desc: Rename photos and sort them into folders.
+  contents:
+  - starts_with("flk_organise_")
+- title: Derive
+  desc: Write a changed copy of a photo.
+  contents:
+  - starts_with("flk_derive_")
+- title: Sheet
+  desc: Make one image from many photos.
+  contents:
+  - starts_with("flk_sheet_")

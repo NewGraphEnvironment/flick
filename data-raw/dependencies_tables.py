@@ -33,9 +33,9 @@ by = {r["package"]: r for r in rows}
 
 VERDICT = {
     "exifr": "not taken",
-    "exiftoolr": "wrap (provisional)",
-    "exif": "use for JPEG (provisional)",
-    "own:metadata": "build, if exif fails on the fixture files",
+    "exiftoolr": "wrap, for what flick does not read",
+    "exif": "not taken: misreads the fixture files",
+    "own:metadata": "build, for JPEG",
     "magick": "use (provisional)",
     "jpeg": "not taken",
     "png": "not taken",
@@ -67,7 +67,7 @@ VERDICT = {
     "rlang": "not imported by name",
     "cli": "use",
     "own:checks and messages": "not taken",
-    "crate": "use, once the photo-table schema is registered",
+    "crate": "use (>= 0.17.0)",
     "bag": "not a dependency",
 }
 missing = [r["package"] for r in rows if r["package"] not in VERDICT]

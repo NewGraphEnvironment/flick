@@ -12,3 +12,5 @@
 - Phase 2: 24 tests for `flk_index_read()`, failing on the missing function
 - Phase 3: `flk_index_read()` with its own JPEG reader, media sniffing, time helpers and the ExifTool backend; 114 tests pass, lintr clean
 - Phase 4: `flk_index_link()`, 38 tests; 152 pass in all; mutation checks on both functions go red
+- Phase 5: the ExifTool backend landed with Phase 3 (`41a2741`); its tests pass with ExifTool 13.55
+- Phase 6: exif run on the fixtures (log `data-raw/logs/exif_compare/20261116_*`); research/dependencies.md and boundary.md revised

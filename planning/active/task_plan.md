@@ -118,16 +118,16 @@ DateTime, which record other events.
   - one checksum at two paths with the same site and view gives one row
 
 ## Phase 5: exiftoolr backend
-- [ ] `R/exiftool_read.R` (internal): one exiftool call per batch of non-JPEG files, with
+- [x] `R/exiftool_read.R` (internal): one exiftool call per batch of non-JPEG files, with
   numeric GPS. Without exiftoolr or ExifTool, `problem` names what to install. Tests are
   `skip_if_not` ExifTool, so they skip in CI
 
 ## Phase 6: Evidence and research
-- [ ] `data-raw/exif_compare-fixtures.R` runs `exif::read_exif()` on the JPEG fixtures and
+- [x] `data-raw/exif_compare-fixtures.R` runs `exif::read_exif()` on the JPEG fixtures and
   logs what it gets wrong, against ExifTool's read-back
-- [ ] Revise `research/dependencies.md`: exif is not taken (measured); exiftoolr is wrap,
+- [x] Revise `research/dependencies.md`: exif is not taken (measured); exiftoolr is wrap,
   confirmed; build is chosen for JPEG; crate is taken
-- [ ] Revise `research/boundary.md`: the photo table is now crate's two tables, with flick's
+- [x] Revise `research/boundary.md`: the photo table is now crate's two tables, with flick's
   extra columns; update `research/README.md`
 
 ## Phase 7: Docs

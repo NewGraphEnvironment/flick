@@ -16,9 +16,9 @@ metadata in its own shape. flick has no functions yet.
 pak::pak("NewGraphEnvironment/flick")
 ```
 
-The repository is private until a well-tested release, so installing needs a GitHub token with
-access to it (`GITHUB_PAT`). flick is under active development and its functions change
-between releases (see [NEWS](https://github.com/NewGraphEnvironment/flick/blob/main/NEWS.md)). Pin a release for reproducible work:
+The repository is private until flick is proven reliable, abstract and robust, so installing
+needs a GitHub token with access to it (`GITHUB_PAT`). flick is under active development, and
+once it has functions they will change between releases (see [NEWS](https://github.com/NewGraphEnvironment/flick/blob/main/NEWS.md)). Pin a release for reproducible work:
 `pak::pak("NewGraphEnvironment/flick@vX.Y.Z")`.
 
 ## Citation

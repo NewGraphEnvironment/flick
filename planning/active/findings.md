@@ -68,6 +68,7 @@ Relates to a private issue
 
 | Error | Resolution |
 |-------|------------|
+| Claims copied from a private issue and [private repo]'s scaffold, not read from their sources (a private issue's [private repo] home and checksum matching; [private repo]'s privacy condition in the README; "create_package() prompts in a non-empty directory", false for usethis 3.2.1, probed) | Code-check rounds 1 and 3: each claim checked against its primary source (44 in round 3's table) and corrected. The gate decision above repeats the `create_package()` reason; it stays as the record of what was decided, and this row corrects it |
 
 ## Measured on the branch head (2026-11-15, resume)
 

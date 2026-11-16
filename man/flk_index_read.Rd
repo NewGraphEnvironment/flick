@@ -57,9 +57,9 @@ frame rather than from metadata a resize leaves unchanged.
 
 Nothing is guessed, and no file stops the rest. A file that cannot be opened, is not an
 image, has no metadata or has metadata flick cannot read is still a row, and its
-\code{problem} says what was not read and why. A directory that cannot be opened is reported
-in a warning of class \code{flick_unlisted}, which carries the directories in its \code{paths} field,
-since the files in it cannot be listed.
+\code{problem} says what was not read and why. A directory that cannot be opened, and a
+symbolic link to a directory, which is not followed, are reported in a warning of class
+\code{flick_unlisted} that carries the directories in its \code{paths} field.
 }
 \section{Time}{
 
@@ -67,6 +67,10 @@ A camera writes the time a photo was taken in its own local time, often with no 
 from UTC. \code{time_local} is that wall clock and \code{time_offset} the offset when the file gives
 one. \code{time}, the instant in UTC, is filled only when the offset is known: a time with no
 offset names no instant, and is never presented as UTC.
+
+The time is EXIF's DateTimeOriginal with its OffsetTimeOriginal, else XMP's
+DateTimeOriginal or a video's CreationDate with any offset written in it. A video's
+QuickTime CreateDate is not read: the standard says UTC, and many cameras write local time.
 }
 
 \section{Readers}{

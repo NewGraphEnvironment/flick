@@ -255,8 +255,10 @@ test_that("without ExifTool, a HEIC is a row that names what to install", {
   expect_true(is.na(row_of(x, "photos/site_a/IMG_0001.JPG")$problem))
 })
 
-test_that("ExifTool's rows are matched back to the paths given, `~` included", {
+test_that("ExifTool's rows are matched back to the paths given, in any order", {
   # flick hands ExifTool absolute paths; ExifTool may return its rows in another order.
+  dir <- file.path(photos_copy(), "site_c")
+  withr::local_dir(dir)
   local_mocked_bindings(exiftool_run = function(paths, tags) {
     expect_true(all(startsWith(paths, "/") | grepl("^[A-Za-z]:", paths)))
     data.frame(
@@ -265,7 +267,7 @@ test_that("ExifTool's rows are matched back to the paths given, `~` included", {
       stringsAsFactors = FALSE, check.names = FALSE
     )
   })
-  out <- exiftool_meta(c("~/a.png", "~/b.heic"))
+  out <- exiftool_meta(c("photo.heic", "photo.png"))
   expect_identical(out$datetime, c("2020:01:01 00:00:00", "2021:01:01 00:00:00"))
   expect_true(all(is.na(out$problem)))
 })
@@ -395,14 +397,102 @@ test_that("a time string's own offset, subseconds and Z are parsed; other text i
   expect_true(all(grepl("not a date", t$problem[5:6])))
 })
 
-test_that("two offsets that differ give no instant", {
+test_that("EXIF's offset is not paired with a time from another group", {
   skip_if_not(exiftool_here(), "ExifTool and exiftoolr are not installed")
   png <- file.path(photos_copy(), "site_c", "photo.png")
+  # OffsetTimeOriginal (+05:30) stays; the EXIF time it belongs to goes; XMP's time has its own.
   exiftool_edit(png, c("-XMP-exif:DateTimeOriginal=2021:06:07 08:09:10-07:00", "-ExifIFD:DateTimeOriginal="))
+  x <- flk_index_read(png)
+  expect_identical(x$time_offset, "-07:00")
+  expect_identical(x$time, as.POSIXct("2021-06-07 15:09:10", tz = "UTC"))
+})
+
+test_that("a time whose own offset differs from OffsetTimeOriginal gives no instant", {
+  png <- file.path(photos_copy(), "site_c", "photo.png")
+  local_mocked_bindings(
+    exiftool_available = function() TRUE,
+    exiftool_run = function(paths, tags) {
+      data.frame(
+        SourceFile = paths,
+        `ExifIFD:DateTimeOriginal` = "2021:06:07 08:09:10-07:00",
+        `ExifIFD:OffsetTimeOriginal` = "+05:30",
+        stringsAsFactors = FALSE, check.names = FALSE
+      )
+    }
+  )
   x <- flk_index_read(png)
   expect_true(is.na(x$time_offset))
   expect_true(is.na(x$time))
   expect_match(x$problem, "differ")
+})
+
+test_that("an unreadable offset inside a time is a problem, not dropped", {
+  png <- file.path(photos_copy(), "site_c", "photo.png")
+  local_mocked_bindings(
+    exiftool_available = function() TRUE,
+    exiftool_run = function(paths, tags) {
+      data.frame(SourceFile = paths, `XMP-exif:DateTimeOriginal` = "2021:06:07 08:09:10+25:00",
+                 stringsAsFactors = FALSE, check.names = FALSE)
+    }
+  )
+  x <- flk_index_read(png)
+  expect_identical(x$time_local, "2021-06-07T08:09:10")
+  expect_true(is.na(x$time_offset))
+  expect_match(x$problem, "offset is not readable")
+})
+
+test_that("a number-like make and model stay as written", {
+  skip_if_not(exiftool_here(), "ExifTool and exiftoolr are not installed")
+  png <- file.path(photos_copy(), "site_c", "photo.png")
+  exiftool_edit(png, c("-IFD0:Make=007", "-IFD0:Model=1.10"))
+  expect_identical(flk_index_read(png)$camera, "007 1.10")
+})
+
+test_that("a video's position and creation time are read through ExifTool", {
+  skip_if_not(exiftool_here(), "ExifTool and exiftoolr are not installed")
+  ffmpeg <- Sys.which("ffmpeg")
+  skip_if_not(nzchar(ffmpeg), "ffmpeg is not installed")
+  mov <- file.path(withr::local_tempdir(), "clip.mov")
+  res <- suppressWarnings(system2(ffmpeg, shQuote(c(
+    "-loglevel", "error", "-f", "lavfi", "-i", "color=c=gray:s=16x16:d=0.1", "-pix_fmt", "yuv420p", mov
+  )), stdout = TRUE, stderr = TRUE))
+  skip_if_not(file.exists(mov), "ffmpeg could not write a test video")
+  exiftool_edit(mov, c("-Keys:GPSCoordinates=49.1, -123.2", "-Keys:CreationDate=2024:07:14 10:32:05-07:00"))
+  x <- flk_index_read(mov)
+  expect_identical(x$media_type, "video/quicktime")
+  expect_equal(x$gps_lat, 49.1, tolerance = 1e-6)
+  expect_equal(x$gps_lon, -123.2, tolerance = 1e-6)
+  expect_identical(x$time_local, "2024-07-14T10:32:05")
+  expect_identical(x$time_offset, "-07:00")
+})
+
+test_that("a path whose ExifTool argument would hold a line break is refused", {
+  skip_on_os("windows")
+  dir <- withr::local_tempdir()
+  odd <- file.path(dir, "a\nb")
+  dir.create(odd)
+  file.copy(system.file("testdata", "photos", "site_c", "photo.png", package = "flick"), odd)
+  withr::local_dir(odd)
+  local_mocked_bindings(exiftool_run = function(paths, tags) stop("should not be called"))
+  out <- exiftool_meta("photo.png")
+  expect_match(out$problem, "line break")
+})
+
+test_that("a symbolic link to a directory is not followed, and is reported", {
+  skip_on_os("windows")
+  photos <- photos_copy()
+  file.symlink("..", file.path(photos, "site_c", "up"))
+  cnd <- expect_warning(x <- flk_index_read(file.path(photos, "site_c")), class = "flick_unlisted")
+  expect_identical(cnd$paths, file.path(photos, "site_c", "up"))
+  expect_identical(nrow(x), 2L)
+})
+
+test_that("a file gone before ExifTool reads it does not cost the others", {
+  skip_if_not(exiftool_here(), "ExifTool and exiftoolr are not installed")
+  dir <- file.path(photos_copy(), "site_c")
+  out <- exiftool_meta(file.path(dir, c("photo.png", "gone.png")))
+  expect_identical(out$datetime[1], "2021:06:07 08:09:10")
+  expect_identical(out$problem[2], "the file is gone")
 })
 
 test_that("the GPS checks are one helper", {

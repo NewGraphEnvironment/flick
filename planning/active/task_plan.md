@@ -132,7 +132,7 @@ Mine, not asked (mechanism or a conventional default):
 - [x] Amend the rule for what the plan review found, still before any measuring run: `Perl`
       as an install word, a repository that is not public as no public source, and an unread
       deadline as untested (review B2, G1, G6).
-- [ ] Run the rule's known-answer check and its mutation table after the first measuring run:
+- [x] Run the rule's known-answer check and its mutation table after the first measuring run:
       they read the measured CSV (review B1).
 - [x] Write `data-raw/dependencies_candidates.csv`: roles metadata, images, checksums,
       camera-trap media, files, argument checks and our own. Start from the issue's list

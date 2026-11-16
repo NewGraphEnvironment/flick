@@ -127,9 +127,24 @@ pick_row <- function(keep) {
 }
 bases <- list(
   cran = pick_row(judged$package %in% clean$package & judged$on_cran & judged$gh_found),
-  bare = pick_row(judged$on_cran & !judged$gh_found & is.na(judged$repo_named)),
   ours = pick_row(judged$package %in% clean$package & !judged$on_cran & judged$role == "our own")
 )
+# A package on CRAN that names no repository. Where no candidate is one, the row is made from
+# the first base the way the measuring script writes such a row: no repo found, and every column
+# a repo would have filled left empty.
+no_repo <- judged$on_cran & !judged$gh_found & is.na(judged$repo_named)
+bases$bare <- if (any(no_repo)) {
+  pick_row(no_repo)
+} else {
+  row <- set_na(bases$cran, c(
+    "repo_named", "visibility", "cran_names_repo", "repo_behind_cran", "fork", "archived", "mirror",
+    "description_read", "repo_licence", "repo_system_requirements", "commits_read", "commits_people",
+    "owner_commits_read"
+  ))
+  row$gh_found <- FALSE
+  row$package <- paste(row$package, "with its repo columns emptied")
+  row
+}
 bases$cran$cran_published <- recent
 bases$bare$cran_published <- recent
 entry_sep <- dep_sep

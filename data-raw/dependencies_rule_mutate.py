@@ -38,8 +38,10 @@ MUTATIONS = {
     "word JAGS dropped": ('JAGS = "\\\\bjags\\\\b", ', ""),
     "word ExifTool dropped": ('ExifTool = "\\\\bexiftool\\\\b", ', ""),
     "word Python dropped": (', Python = "\\\\bpython[0-9.]*\\\\b"', ""),
-    "word Perl dropped": (', Perl = "\\\\bperl\\\\b")', ")"),
-    "Perl matched inside a word": ('Perl = "\\\\bperl\\\\b"', 'Perl = "perl"'),
+    "word Perl dropped": (', Perl = "\\\\bperl[0-9.]*\\\\b"', ""),
+    "Perl matched inside a word": ('Perl = "\\\\bperl[0-9.]*\\\\b"', 'Perl = "perl"'),
+    "Perl must stand alone (perl5 missed)": ('"\\\\bperl[0-9.]*\\\\b"', '"\\\\bperl\\\\b"'),
+    "Perl matched as a prefix (Perlin caught)": ('"\\\\bperl[0-9.]*\\\\b"', '"\\\\bperl"'),
     "a private repo counts as a public source": (
         '} else if (!identical(as.character(row$visibility), "public")) {', "} else if (FALSE) {"),
     "an unread visibility passes": ('      untested <- c(untested, "whether the repo is public")', "      " + N),

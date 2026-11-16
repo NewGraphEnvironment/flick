@@ -44,11 +44,27 @@ unused <- names(reads)[!vapply(reads, function(pat) any(grepl(pat, paste0(sites,
 if (length(unused)) {
   stop("this check forces a read the measuring script does not make: ", paste(unused, collapse = ", "))
 }
-# What the tables must print for a read that failed. Releases and tags have no cell.
-shows <- c(
-  repo = "no repo read", DESCRIPTION = "not read", commits = "not read", tree = "not read",
-  issues = "not read", coverage = "not read", "r-universe" = "not read", downloads = "not read"
+# What the tables must print for a read that failed, cell by cell: the column (1 is the package),
+# the text, and the rows the read fills that cell in. Six reads print the same words, so asking
+# only whether the words appear somewhere would let one read's cell vouch for another's.
+# Releases and tags have no cell.
+shown <- function(col, text, where = "all") list(col = col, text = text, where = where)
+shows <- list(
+  repo = list(shown(5, "no repo read"), shown(6, "no repo read"), shown(7, "no repo read")),
+  DESCRIPTION = list(shown(4, "not read", "off CRAN"), shown(8, "not read", "off CRAN")),
+  commits = list(shown(5, "not read")),
+  tree = list(shown(6, "not read;"), shown(8, "compiled: not read", "off CRAN")),
+  issues = list(shown(7, "not read")),
+  coverage = list(shown(6, "; not read")),
+  "r-universe" = list(shown(3, "not read", "off CRAN")),
+  downloads = list(shown(3, "not read", "on CRAN"))
 )
+cell_of <- function(lines, pkg, col) {
+  parts <- lapply(strsplit(lines, "|", fixed = TRUE), trimws)
+  hit <- which(vapply(parts, function(x) identical(x[2], pkg), logical(1)))
+  if (length(hit) != 1) stop("the tables script printed ", length(hit), " rows for ", pkg)
+  parts[[hit]][col + 1]
+}
 
 measure <- function(fail, pkgs) {
   dir <- tempfile("dependencies_fail_")
@@ -107,8 +123,17 @@ for (name in names(reads)) {
   got_cells <- cells(got$dir)
   cat(paste0("  ", got_cells), sep = "\n")
   if (name %in% names(shows)) {
-    if (!any(grepl(shows[[name]], got_cells, fixed = TRUE))) {
-      wrong <- c(wrong, paste0(name, ": the tables do not print '", shows[[name]], "'"))
+    on_cran <- as.logical(base$tab$on_cran)
+    for (want in shows[[name]]) {
+      touched <- pkgs[switch(want$where, all = rep(TRUE, length(pkgs)), "on CRAN" = on_cran, "off CRAN" = !on_cran)]
+      if (length(touched) == 0) wrong <- c(wrong, paste0(name, ": no candidate is ", want$where, " to show it"))
+      for (pkg in touched) {
+        now <- cell_of(got_cells, pkg, want$col)
+        was <- cell_of(base_cells, pkg, want$col)
+        if (!grepl(want$text, now, fixed = TRUE) || grepl(want$text, was, fixed = TRUE)) {
+          wrong <- c(wrong, sprintf("%s, %s: column %d reads '%s', not '%s'", name, pkg, want$col, now, want$text))
+        }
+      }
     }
   } else if (!setequal(got_cells, base_cells)) {
     wrong <- c(wrong, paste0(name, ": has no cell in the tables, yet the rows changed"))

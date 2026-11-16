@@ -1,1 +1,1 @@
-99 of 99 restored defects noticed by data-raw/dependencies_rule_check.R without its part 1
+101 of 101 restored defects noticed by data-raw/dependencies_rule_check.R without its part 1

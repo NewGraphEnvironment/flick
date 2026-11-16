@@ -114,6 +114,14 @@ stopifnot(all(c("stats", "utils", "MASS") %in% ships_with_r))
 deadline_read <- "Deadline" %in% names(cran_db) && any(!is.na(cran_db$Deadline))
 say("CRAN packages with a fix-by deadline: ",
     if (deadline_read) sum(!is.na(cran_db$Deadline)) else "not read", " of ", nrow(cran_db))
+if (deadline_read) {
+  with_error <- unique(cran_checks$Package[cran_checks$Status %in% c("ERROR", "FAILURE")])
+  with_deadline <- unique(cran_db$Package[!is.na(cran_db$Deadline)])
+  say("  with a deadline and a check ERROR or FAILURE: ", sum(with_deadline %in% with_error),
+      "; with a deadline and neither: ", sum(!with_deadline %in% with_error),
+      "; with an ERROR or FAILURE and no deadline: ", sum(!with_error %in% with_deadline),
+      "; most packages sharing one date: ", max(table(cran_db$Deadline[!is.na(cran_db$Deadline)])))
+}
 
 measure_cran <- function(pkg) {
   row <- cran_db[cran_db$Package == pkg, , drop = FALSE]
@@ -405,10 +413,18 @@ distinct_in <- function(repo, x) length(unique(x[commit_all$repo == repo & commi
 
 # A sweep is found by comparing an owner's repos, so one of them unread leaves the others'
 # counts of people's commits open to doubt.
-owner_of <- function(repo) if (is.null(repo) || is.na(repo)) NA_character_ else sub("/.*$", "", repo)
-row_owner <- vapply(rows, function(row) tolower(owner_of(row[["repo_named"]])), character(1))
+# A row belongs to the owner GitHub answered with, which is the one sweeps are grouped by, and
+# to the owner in the name as given, which is all there is when the repo could not be read. After
+# a rename or transfer the two differ. A repo that could not be read under its old name cannot
+# be tied to its new owner at all: that row is marked, its new owner's other rows are not.
+owner_of <- function(repo) if (is.null(repo) || is.na(repo)) NA_character_ else tolower(sub("/.*$", "", repo))
+row_owners <- lapply(rows, function(row) {
+  unique(stats::na.omit(c(owner_of(row[["repo"]]), owner_of(row[["repo_named"]]))))
+})
 row_read <- vapply(rows, function(row) isTRUE(row[["gh_found"]]) && isTRUE(row[["commits_read"]]), logical(1))
-owner_ok <- function(owner) all(row_read[!is.na(row_owner) & row_owner == owner])
+owner_ok <- function(owners) {
+  all(row_read[vapply(row_owners, function(theirs) any(theirs %in% owners), logical(1))])
+}
 
 cols <- c(
   "package", "role", "origin", "measured_on", "on_cran", "cran_version", "cran_published", "cran_checks",
@@ -428,7 +444,7 @@ out <- do.call(rbind, lapply(seq_along(rows), function(i) {
   row$role <- cand$role[i]
   row$origin <- cand$origin[i]
   row$measured_on <- as.character(as_of)
-  if (!is.na(row_owner[i])) row$owner_commits_read <- owner_ok(row_owner[i])
+  if (length(row_owners[[i]])) row$owner_commits_read <- owner_ok(row_owners[[i]])
   if (!startsWith(row$package, "own:")) {
     row <- c(row, measure_deps(row$package))
     # Is the repo measured the package's home? CRAN naming it says yes; a repo whose version is

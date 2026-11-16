@@ -40,8 +40,15 @@ that reads real photos confirms it or replaces it, with a test on fixture files.
 
 ## The rule
 
-The rule was fixed at #3's plan gate and committed before anything was measured. A candidate
-is ruled out of *use* by any one of:
+The rule's clauses were written at #3's plan gate. Three were then amended, before the first
+measuring run: a review of the plan read what two candidates say they need (`Perl`) and
+found the rule had no word for it, so the clause the gate had stated in advance (a package
+that needs ExifTool can be wrapped, not imported) would not have fired. `Perl` was added, the
+public-source clause was made to read a repository's visibility, and an unread fix-by date
+was made untested. What each candidate states it needs was then read for all 30. The rule
+file last changed for a clause in the commit before the one that first adds
+`dependencies.csv`; one later change (`Perl5` counts as Perl) moved no cell. A candidate is
+ruled out of *use* by any one of:
 
 - no public source, no stated licence, or a licence that bars redistribution or commercial use;
 - archived, or the repository measured is a fork or mirror and not the package's home;
@@ -68,11 +75,12 @@ How the clauses are applied:
 
 - **A check error counts only with a fix-by date.** CRAN's package database carries a
   `Deadline` for a package whose maintainer has been asked to fix check problems by a date.
-  On the day measured, 116 of CRAN's 25,784 packages had one. Five candidates had an ERROR on
-  at least one platform and no date (dplyr, purrr, stringr, rlang, cli), and an ERROR alone
-  would have barred all five. A date is not the same thing as an error that persists: 68 of
-  the 116 had an ERROR or FAILURE, 48 had neither, and 555 packages had an ERROR or FAILURE
-  with no date. The tables show a date wherever there is one. No candidate has one.
+  The measuring log counts them: on the day, 116 of CRAN's 25,784 packages had one. Five
+  candidates had an ERROR on at least one platform and no date (dplyr, purrr, stringr, rlang,
+  cli), and an ERROR alone would have barred all five. A date is not the same thing as an
+  error that persists: 68 of the 116 had an ERROR or FAILURE, 48 had neither, and 555
+  packages had an ERROR or FAILURE with no date. The tables show a date wherever there is
+  one. No candidate has one.
 - **"Something the user installs apart from R packages"** is matched by name: Perl, ExifTool,
   Python, JAGS, or a package that brings Stan or JAGS, as a whole word in a requirement that
   is not marked optional, in the candidate's own requirements or in those of a package it
@@ -179,10 +187,11 @@ string crate's receipts hold.
 - **Base R** has `tools::sha256sum()` from R 4.5.0. flick supports R 4.1 and up, so it is not
   taken now. It gives the same string, so it can replace digest later without changing a
   stored checksum.
-- **openssl** and **secretbase** pass every clause and give the same string; neither is
-  needed beside digest. `cli::hash_file_sha256()` gives it too.
-- Checked on one png and on 50 MB of random bytes with R 4.5.2, digest 0.6.39, openssl 2.4.2
-  and cli 3.6.6: all four agree, and each takes under 0.2 s for the 50 MB.
+- **openssl** and **secretbase** pass every clause; neither is needed beside digest.
+- `data-raw/dependencies_checksums.R` compares base R, digest, openssl and
+  `cli::hash_file_sha256()` on a png and on 50 MB of seeded bytes: all four give the same 64
+  lower-case hex characters (its log is beside the measuring log). secretbase was not
+  installed and was not compared.
 
 ## Camera-trap media
 
@@ -242,8 +251,9 @@ What flick needs: return rows, join a form's columns to them, group and count.
   function joins or groups.
 - **tidyr, purrr, stringr** also come with crate, and each is taken by the first function
   that needs it, not before: an unused import is a check NOTE.
-- **janitor** installs 24 packages for the one function the old code calls, and had no commit
-  by a person in 12 months. **lubridate** is not needed to read a camera's time stamp with a
+- **janitor** installs 24 packages for the two functions the old code calls, both of which
+  tidy names (`clean_names()`, `make_clean_names()`), and had no commit by a person in 12
+  months. **lubridate** is not needed to read a camera's time stamp with a
   stated zone, which base R does.
 
 ## Checks and messages
@@ -283,16 +293,21 @@ warnings a caller can catch, where the old code printed an alert.
 ## Breaking changes, read by hand
 
 For the packages marked use or wrap, each one's NEWS or ChangeLog was read on 2026-11-16 from
-its repository's default branch:
+its repository's default branch, the whole file, for every line that says "breaking". The
+versions below are the ones whose entry has such a line; a change a maintainer did not call
+breaking is not in this list.
 
 - **exif:** has no NEWS file.
-- **exiftoolr, digest, cli, tibble:** none marked.
-- **magick:** two, in versions 1.3 and 1.6 (what `image_compare()` returns; the scale of a
-  `fuzz` argument). Neither touches resizing, converting, rotating or appending.
-- **fs:** one, in 1.3.0: `recursive` became `recurse`.
-- **dplyr:** 1.2.0 stops `if_else()` taking an array as its condition and begins retiring
-  `case_match()`.
-- **chk:** 0.11.0 requires R 4.1 and tightens `check_data()` and `check_values()`.
+- **exiftoolr** (124 lines) and **digest** (a ChangeLog of 1,653 lines): no line says it.
+- **magick:** 1.3 and 1.6 (what `image_compare()` returns; the scale of a `fuzz` argument).
+  Neither touches resizing, converting, rotating or appending.
+- **fs:** 1.1.0, 1.2.0 and 1.3.0, the last renaming `recursive` to `recurse`. None since.
+- **tibble:** 1.1, 2.0.0, 3.0.0, 3.1.7 and 3.2.0. 3.0.0 made subsetting and assigning into a
+  tibble stricter, which is the kind of change flick's callers would meet in its rows.
+- **dplyr:** eight releases from 0.5.0 to 1.2.0, the latest stopping `if_else()` taking an
+  array as its condition.
+- **cli:** 2.1.0, 3.1.0 and 3.2.0.
+- **chk:** 0.11.0, which requires R 4.1 and tightens `check_data()` and `check_values()`.
 - **crate:** 0.16.0, above.
 
 ## What differs from the scripts this survey was adapted from
@@ -307,8 +322,14 @@ this kind. Besides the candidate list, the verdicts and the roles:
   lists the requirements the rule has no word for;
 - the table script stops when the CSV's roles and its tables differ, or when a repository
   that is not public was read;
-- the forced-failure check names three of this survey's candidates, and a group of three that
-  share an owner.
+- the forced-failure check names three of this survey's candidates and a group of three that
+  share an owner, and holds each failed read to its own cell of the tables;
+- the table script refuses another CSV unless it is only printing rows;
+- a row's owner, for telling whether all of an owner's repositories were read, is taken from
+  both the name GitHub answers with and the name as given;
+- `data-raw/dependencies_checksums.R` is new.
+
+Three of these are defects in the scripts as copied, so the copy they came from has them too.
 
 ## How to measure again
 
@@ -321,6 +342,7 @@ Rscript data-raw/dependencies_rule_check.R          # offline, seconds
 python3 data-raw/dependencies_rule_mutate.py        # offline, under a minute
 TZ=UTC Rscript data-raw/dependencies_fail_check.R   # needs the network
 python3 data-raw/dependencies_tables.py             # rewrites the tables in this file
+Rscript data-raw/dependencies_checksums.R           # offline; needs digest, openssl and cli installed
 ```
 
 A candidate is a row in `data-raw/dependencies_candidates.csv`; a verdict is a line in

@@ -150,7 +150,15 @@ for repo in sorted(p for p in clones.iterdir() if (p / ".git").exists()):
         path, number, text = row[len(head) + 1:].split(":", 2)
         if path.endswith(CHUNKED):
             if path not in chunks:
-                chunks[path] = chunk_lines(repo, head, path)
+                try:
+                    chunks[path] = chunk_lines(repo, head, path)
+                except RuntimeError:
+                    # A file that cannot be read back is a failed search: counted, and the run
+                    # ends in an error after the log is written. Its hits are left out.
+                    chunks[path] = None
+                    failed += 1
+            if chunks[path] is None:
+                continue
             if int(number) not in chunks[path]:
                 path += " (outside a chunk)"  # no longer ends in a code extension: a mention
         hits += [(path, text, m) for m in re.finditer(r"fpr_photo_[A-Za-z0-9_.]+", text)]
@@ -198,23 +206,29 @@ print("\n".join(lines))
 if failed:
     sys.exit(f"{failed} search(es) failed: the counts above are short")
 
-# research/boundary.md quotes these counts in the second cell of its table of functions. Held
-# here, so the document cannot drift from the log: `repos, call sites`, or `0`.
+# research/boundary.md quotes these counts in the second cell of its table of functions, as
+# `repos, call sites` or `0`. Held here, so the document cannot drift from the log: every export
+# must be named in exactly one row, and that row must give this count.
 doc = pathlib.Path("research/boundary.md")
-if doc.exists():
-    wrong = []
-    for row in doc.read_text().splitlines():
-        cells = [c.strip() for c in row.split("|")]
-        if len(cells) < 4 or not cells[1].startswith("`") or cells[1] == "`path`":
-            continue
-        for short in re.findall(r"`([a-z0-9_]+)`", cells[1]):
-            fn = "fpr_photo_" + short
-            if fn not in exports:
-                continue
-            want = f"{len(calling[fn])}, {direct[fn] + by_name[fn]}" if calling[fn] else "0"
-            said = "0" if cells[2] == "0" or f"`{short}` 0" in cells[2] else cells[2].split(" each")[0]
-            if said != want:
-                wrong.append(f"{short}: the document says '{cells[2]}', the count is '{want}'")
-    if wrong:
-        sys.exit("research/boundary.md is out of step with this count:\n  " + "\n  ".join(wrong))
-    print("research/boundary.md agrees with this count")
+if not doc.exists():
+    sys.exit("research/boundary.md is not here, so its callers column was not checked: "
+             "run from the repository root")
+said = collections.defaultdict(list)
+for row in doc.read_text().splitlines():
+    cells = [c.strip() for c in row.split("|")]
+    if len(cells) < 4:
+        continue
+    for short in re.findall(r"`([a-z0-9_]+)`", cells[1]):
+        if "fpr_photo_" + short in exports:
+            alone = cells[2] == "0" or f"`{short}` 0" in cells[2]
+            said["fpr_photo_" + short].append("0" if alone else cells[2].split(" each")[0])
+wrong = []
+for fn in exports:
+    want = f"{len(calling[fn])}, {direct[fn] + by_name[fn]}" if calling[fn] else "0"
+    if len(said[fn]) != 1:
+        wrong.append(f"{fn}: named in {len(said[fn])} rows of the table, not one")
+    elif said[fn][0] != want:
+        wrong.append(f"{fn}: the document says '{said[fn][0]}', the count is '{want}'")
+if wrong:
+    sys.exit("research/boundary.md is out of step with this count:\n  " + "\n  ".join(wrong))
+print(f"research/boundary.md agrees with this count: {len(exports)} functions compared")

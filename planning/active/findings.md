@@ -233,10 +233,9 @@ a verdict.
   file. The reviewer's independent recount and the corrected script agree.
 - **The script now checks the document:** it stops when a callers cell in
   `research/boundary.md` differs from its count. It did, on nine functions, before the cells
-  were filled in again from the log.
-- **Four sentences round 3's fixes wrote were wrong again.** Each is now shorter and says less:
-  the paragraph above the callers table no longer repeats numbers the log holds, and the list
-  of what differs from the copied scripts says it is a summary.
+  were filled in again from the log. (Round 5: it did not yet ask whether every function had
+  a row. It does now.)
+- **Four sentences round 3's fixes wrote were wrong again**, and were reworded.
 - **One cell test passed only because of the candidate it ran on.** It now asks that the cell
   begin with the words, so a candidate that needs something more passes too.
 

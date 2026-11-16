@@ -1,4 +1,4 @@
-# Check the rule against research/dependencies.csv, offline, in a second or two (#3).
+# Check the rule against research/dependencies.csv, offline (#3).
 # Adapted on 2026-11-16 from the survey scripts of a sibling package of ours, which ran the
 # first survey of this kind. The main differences from that copy are in research/dependencies.md.
 #

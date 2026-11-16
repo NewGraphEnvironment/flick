@@ -85,6 +85,34 @@ clone; one holds calls, read through the API.
 - Camtrap DP media table read from the standard's repository at tag 1.0.2: 11 fields, key
   `mediaID`, no checksum.
 
+## The survey scripts, as adapted (2026-11-16)
+
+Copied from the sibling package's default branch at its commit of 2026-11-16T00:32Z. Lines
+that differ from that copy (`diff`, lines added or removed): measure 9, rule 11, rule check
+26, mutation table 15, forced-failure check 21. The table script is written with the verdicts
+in Phase 4.
+
+- **Every script:** the header names this issue and says where the script was adapted from.
+- **Measure:** two columns, `cran_deadline_read` and `cran_deadline`, from the `Deadline`
+  field of CRAN's package database.
+- **Rule:** the CRAN clause fires on an ERROR or FAILURE only where a deadline is set; with
+  the field unread it is untested (`CRAN deadline`). Both columns join `rule_inputs`.
+- **Rule check:** eleven known answers for the clause in place of three, covering an error
+  with and without a deadline, a deadline with no error, and the field unread or unknown.
+- **Mutation table:** the entry for "check error passes" follows the new text, and five
+  entries are added for the new branches.
+- **Forced-failure check:** its three candidates are `digest`, `exifr` and `crate`, and its
+  same-owner group is `fs`, `rlang` and `cli`. The originals were that package's candidates.
+- **Not changed:** the words the rule matches for a separate install (JAGS, Stan, ExifTool,
+  Python) and the role name `our own`, which the rule reads.
+
+Candidates: 30 packages and 7 "build our own" rows in 8 roles. `rows` and `checks and
+messages` are added to the plan's roles to hold what fpr's photo functions import. From a
+search of CRAN titles and descriptions per role: `exif`, `jpeg`, `png`, `fastpng`,
+`secretbase`, `camtrapR`, `R2camtrapdp`. `xxhashlite` was found and left out: it cannot
+compute SHA-256. `tools::sha256sum()` is in base R from 4.5.0, so base R is a real "build"
+row for checksums.
+
 ## Errors Encountered
 
 | Error | Resolution |

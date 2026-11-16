@@ -122,14 +122,14 @@ Mine, not asked (mechanism or a conventional default):
 
 ## Phase 3: The rule first, then the measurements
 
-- [ ] Copy the six survey scripts and the log directory's README into `data-raw/`, changing
+- [x] Copy the six survey scripts and the log directory's README into `data-raw/`, changing
       only what names the package they came from. Each header says in words where it was
       adapted from and when. Record every changed line in `findings.md`.
 - [ ] Change the CRAN clause in `data-raw/dependencies_rule.R` to the one above, read the
       `Deadline` field in the measuring script, and extend the rule's known-answer check and
       its mutation table to cover the changed clause. Run both checks. **Commit the rule
       before the first measuring run.**
-- [ ] Write `data-raw/dependencies_candidates.csv`: roles metadata, images, checksums,
+- [x] Write `data-raw/dependencies_candidates.csv`: roles metadata, images, checksums,
       camera-trap media, files, argument checks and our own. Start from the issue's list
       (exifr, exiftoolr, magick, digest, openssl, camtrapdp, crate, bag), add what fpr's photo
       functions import, and add what a search per role turns up. Every role gets a "build our

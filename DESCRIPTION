@@ -19,6 +19,17 @@ Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
 Depends:
     R (>= 4.1)
+Imports:
+    chk,
+    cli,
+    crate (>= 0.17.0),
+    digest,
+    fs,
+    tibble
 Suggests:
-    testthat (>= 3.0.0)
+    exiftoolr,
+    testthat (>= 3.2.0),
+    withr
+Remotes:
+    NewGraphEnvironment/crate
 Config/testthat/edition: 3

@@ -86,3 +86,9 @@ mandate; the merge stays with me.
   with no prompt); CLAUDE.md's tagline list missed its own opening line; and round 1's fix
   credited `photo_index()` to rtj#284 when it was written for rtj#282 (rtj `276135d5`). The
   last is inside a fix, so the loop ends only on the enumeration
+- Round 4 (00:03Z to 00:10Z): clean, with the enumeration: all four of round 3's fixes agree
+  with their sources, five of round 3's 44 rows changed verdict to true or removed, twelve new
+  claims checked and true, and no restated claim contradicts its source. The loop ends on
+  that enumeration. Four reviewer rounds in all
+- Final head: `document()` leaves the tree clean, tests pass, no relative README links, no
+  "field photo" outside `planning/`; soul PR #883's checks green (`readme` 10m54s)

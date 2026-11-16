@@ -166,7 +166,7 @@ Mine, not asked (mechanism or a conventional default):
 
 ## Phase 5: Carry the decisions to what depends on them
 
-- [ ] File one function issue per family, to the public standard. Each opens with what
+- [x] File one function issue per family, to the public standard. Each opens with what
       changes if we do it and what happens if we never do, names the old functions whose jobs
       it covers, what that code assumed or got wrong, the test that shows the new function
       handles that case, and what it waits on:
@@ -178,19 +178,24 @@ Mine, not asked (mechanism or a conventional default):
   - "`flk_sheet_*`: one image made from many photos".
 
   The waits are confirmed against Phase 2's job map before filing.
-- [ ] Edit #3's body so it reads as decided: the stems, SHA-256, the measured caller count,
+- [x] Edit #3's body so it reads as decided: the stems, SHA-256, the measured caller count,
       and the paths of the two research files.
-- [ ] Edit the umbrella issue's flick rows (names and boundary settled, function issues by
+- [x] Edit the umbrella issue's flick rows (names and boundary settled, function issues by
       number), and add to the dependency-rule proposal what a second survey found, including
       that two copies of the scripts exist and what differed between them.
-- [ ] Attach the function issues to an open umbrella track if one fits.
+- [x] Attach the function issues to an open umbrella track if one fits.
 
 ## Owed at the end (reported, done after merge)
 
 - [ ] The merge (`/gh-pr-merge`): a separate instruction.
 - [ ] The crate issue for the photo-table schema: drafted and shown; filed on the owner's word.
 - [ ] One home for the survey scripts: decided in the dependency-rule proposal, not here.
-- [ ] Any job that fits no family: the owner's call, asked in the final report.
+- [ ] Whether flick deletes the duplicates a check finds or only reports them: the owner's
+      call, asked in the final report and recorded as open in `research/boundary.md` and #6.
+      No job was left without a family.
+- [ ] Whether a CRAN fix-by date alone should bar a candidate (48 packages had one with no
+      check error on the day): the owner's call, asked in the final report.
+- [ ] #4's body names the crate schema issue by number once it is filed.
 
 ## Plan review (2026-11-16)
 

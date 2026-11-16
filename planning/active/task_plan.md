@@ -74,8 +74,8 @@ DateTime, which record other events.
 - [x] Log ExifTool's read-back of every fixture to `data-raw/logs/fixtures_make/` (with a README)
 
 ## Phase 2: Tests first, `flk_index_read()`
-- [ ] DESCRIPTION Imports, Suggests (exiftoolr, withr) and Remotes first, so `load_all` resolves
-- [ ] `tests/testthat/test-flk_index_read.R`, fixtures copied to a tempdir outside the working
+- [x] DESCRIPTION Imports, Suggests (exiftoolr, withr) and Remotes first, so `load_all` resolves
+- [x] `tests/testthat/test-flk_index_read.R`, fixtures copied to a tempdir outside the working
   directory. Covers the issue's five cases:
   - fixed text with `.` and `(`
   - a path outside the working directory comes back as given
@@ -92,7 +92,7 @@ DateTime, which record other events.
   - zero files gives a typed 0-row tibble
   - an unreadable file (chmod 000; skipped on Windows and as root) is a row with `problem`
   - column types asserted directly (no fs classes, `time` tz UTC), and the names cover `photo_files`
-- [ ] Confirm they fail
+- [x] Confirm they fail
 
 ## Phase 3: `flk_index_read()`
 - [ ] `R/flk_index_read.R`: `flk_index_read(path, ext = c("jpg","jpeg","png","tif","tiff","heic","heif"), contains = NULL, recurse = TRUE)`

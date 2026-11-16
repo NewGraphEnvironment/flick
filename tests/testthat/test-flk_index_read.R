@@ -1,0 +1,256 @@
+# flk_index_read() covers the listing jobs of fpr_photo_pull_by_str(),
+# fpr_photo_document_all() and fpr_photo_paths_to_copy() (research/boundary.md). The expected
+# tag values are the ones ExifTool wrote into the fixtures and read back
+# (data-raw/logs/fixtures_make/).
+
+cols_photo_files <- c(
+  "path", "checksum", "size", "time", "time_local", "time_offset", "gps_lon", "gps_lat",
+  "width", "height", "media_type", "camera", "derived_from"
+)
+
+test_that("every file is a row with photo_files' columns and flick's two", {
+  photos <- photos_copy()
+  x <- flk_index_read(photos)
+  expect_s3_class(x, "tbl_df")
+  expect_identical(names(x), c(cols_photo_files, "orientation", "problem"))
+  expect_identical(nrow(x), 12L)
+  expect_identical(x$path, sort(x$path, method = "radix"))
+})
+
+test_that("columns carry the schema's types and no other classes", {
+  x <- flk_index_read(photos_copy())
+  expect_identical(class(x$path), "character")
+  expect_identical(class(x$checksum), "character")
+  expect_identical(class(x$size), "numeric")
+  expect_identical(class(x$time), c("POSIXct", "POSIXt"))
+  expect_identical(attr(x$time, "tzone"), "UTC")
+  for (col in c("time_local", "time_offset", "media_type", "camera", "derived_from", "problem")) {
+    expect_identical(class(x[[col]]), "character", info = col)
+  }
+  for (col in c("gps_lon", "gps_lat")) expect_identical(class(x[[col]]), "numeric", info = col)
+  for (col in c("width", "height", "orientation")) expect_identical(class(x[[col]]), "integer", info = col)
+})
+
+test_that("no files is a typed zero-row tibble", {
+  empty <- withr::local_tempdir()
+  x <- flk_index_read(empty)
+  expect_identical(nrow(x), 0L)
+  expect_identical(names(x), c(cols_photo_files, "orientation", "problem"))
+  expect_identical(attr(x$time, "tzone"), "UTC")
+  expect_identical(class(x$width), "integer")
+})
+
+test_that("the checksum is the SHA-256 crate's receipts carry, and size is bytes", {
+  photos <- photos_copy()
+  x <- flk_index_read(photos)
+  orig <- row_of(x, "/site_a/IMG_0001.JPG")
+  expect_identical(orig$checksum, digest::digest(orig$path, algo = "sha256", file = TRUE))
+  expect_match(orig$checksum, "^[0-9a-f]{64}$")
+  expect_identical(orig$size, as.double(file.size(orig$path)))
+})
+
+test_that("an original and its resized copy with one name are two rows, sized by the frame", {
+  x <- flk_index_read(photos_copy())
+  orig <- row_of(x, "photos/site_a/IMG_0001.JPG")
+  copy <- row_of(x, "resized/site_a/IMG_0001.JPG")
+  expect_false(identical(orig$checksum, copy$checksum))
+  expect_identical(c(orig$width, orig$height), c(32L, 24L))
+  # The copy's EXIF still says 32 x 24; its frame is 16 x 12.
+  expect_identical(c(copy$width, copy$height), c(16L, 12L))
+  expect_true(is.na(orig$derived_from))
+})
+
+test_that("an EXIF thumbnail's frame is not read as the photo's", {
+  x <- flk_index_read(photos_copy())
+  thumbed <- row_of(x, "/IMG_0002.JPG")
+  expect_identical(c(thumbed$width, thumbed$height), c(24L, 18L))
+  expect_true(is.na(thumbed$problem))
+})
+
+test_that("every tag is read, in little-endian byte order", {
+  orig <- row_of(flk_index_read(photos_copy()), "photos/site_a/IMG_0001.JPG")
+  expect_identical(orig$time_local, "2024-07-14T10:32:05")
+  expect_identical(orig$time_offset, "-07:00")
+  expect_equal(orig$gps_lat, 54.3921, tolerance = 1e-9)
+  expect_equal(orig$gps_lon, -126.6612, tolerance = 1e-9)
+  expect_identical(orig$camera, "Apple iPhone 13")
+  expect_identical(orig$orientation, 6L)
+  expect_identical(orig$media_type, "image/jpeg")
+  expect_true(is.na(orig$problem))
+})
+
+test_that("an offset gives the instant: local time less the offset", {
+  orig <- row_of(flk_index_read(photos_copy()), "photos/site_a/IMG_0001.JPG")
+  # 10:32:05 at -07:00 is 17:32:05 UTC.
+  expect_identical(orig$time, as.POSIXct("2024-07-14 17:32:05", tz = "UTC"))
+  utc <- row_of(flk_index_read(photos_copy()), "site_1(2).v2.JPG")
+  expect_identical(utc$time_offset, "+00:00")
+  expect_identical(utc$time, as.POSIXct("2022-12-31 23:59:59", tz = "UTC"))
+})
+
+test_that("a time with no offset is not presented as UTC", {
+  x <- row_of(flk_index_read(photos_copy()), "/no_offset.jpg")
+  expect_identical(x$time_local, "2023-01-02T03:04:05")
+  expect_true(is.na(x$time_offset))
+  expect_true(is.na(x$time))
+})
+
+test_that("big-endian EXIF is read, and GPS is signed by hemisphere", {
+  x <- row_of(flk_index_read(photos_copy()), "/no_offset.jpg")
+  expect_equal(x$gps_lat, -33.8568, tolerance = 1e-9)
+  expect_equal(x$gps_lon, 151.2153, tolerance = 1e-9)
+  expect_identical(x$camera, "RECONYX HF2 PRO COVERT")
+  expect_identical(c(x$width, x$height), c(24L, 32L))
+})
+
+test_that("a JPEG with no EXIF is a row with its size and no metadata", {
+  x <- row_of(flk_index_read(photos_copy()), "/no_exif.jpg")
+  expect_identical(c(x$width, x$height), c(20L, 10L))
+  expect_true(is.na(x$time_local))
+  expect_true(is.na(x$gps_lat))
+  expect_true(is.na(x$camera))
+  expect_match(x$checksum, "^[0-9a-f]{64}$")
+  expect_match(x$problem, "no EXIF")
+})
+
+test_that("a file that is not an image is a row that says so", {
+  x <- flk_index_read(photos_copy())
+  text <- row_of(x, "/not_an_image.jpg")
+  expect_true(is.na(text$media_type))
+  expect_match(text$problem, "not a recognised image")
+  expect_match(text$checksum, "^[0-9a-f]{64}$")
+  empty <- row_of(x, "/empty.jpg")
+  expect_identical(empty$size, 0)
+  expect_match(empty$problem, "empty")
+})
+
+test_that("a JPEG cut short is a row that says so, not an error", {
+  x <- row_of(flk_index_read(photos_copy()), "/truncated.jpg")
+  expect_identical(x$media_type, "image/jpeg")
+  expect_match(x$problem, "ends")
+  expect_true(is.na(x$width))
+})
+
+test_that("the media type comes from the bytes, not the extension", {
+  x <- row_of(flk_index_read(photos_copy()), "/png_named.jpg")
+  expect_identical(x$media_type, "image/png")
+  expect_identical(c(x$width, x$height), c(12L, 8L))
+})
+
+test_that("a name holding `.` and `(` is found by fixed text", {
+  photos <- photos_copy()
+  x <- flk_index_read(photos, contains = "(2).v")
+  expect_identical(basename(x$path), "site_1(2).v2.JPG")
+  # Read as a regular expression, "." would also match "_" in other names.
+  expect_identical(nrow(flk_index_read(photos, contains = ".")), 12L)
+  expect_identical(nrow(flk_index_read(photos, contains = "IMG.0001")), 0L)
+})
+
+test_that("a name with a space is found", {
+  photos <- photos_copy()
+  spaced <- file.path(photos, "site_b", "site 1 (copy).jpg")
+  file.copy(file.path(photos, "site_b", "no_exif.jpg"), spaced)
+  x <- flk_index_read(photos, contains = " (copy)")
+  expect_identical(x$path, spaced)
+})
+
+test_that("paths come back as given: absolute, relative, ./ and ../", {
+  photos <- photos_copy()
+  abs <- flk_index_read(file.path(photos, "site_a"), recurse = FALSE)
+  expect_true(all(startsWith(abs$path, file.path(photos, "site_a"))))
+
+  withr::local_dir(dirname(photos))
+  expect_identical(
+    flk_index_read("photos/site_a", recurse = FALSE)$path,
+    c("photos/site_a/IMG_0001.JPG", "photos/site_a/IMG_0002.JPG")
+  )
+  expect_identical(
+    flk_index_read("./photos/site_a", recurse = FALSE)$path,
+    c("./photos/site_a/IMG_0001.JPG", "./photos/site_a/IMG_0002.JPG")
+  )
+  withr::local_dir("photos/site_b")
+  expect_identical(
+    flk_index_read("../site_a", recurse = FALSE)$path,
+    c("../site_a/IMG_0001.JPG", "../site_a/IMG_0002.JPG")
+  )
+})
+
+test_that("extensions are an argument, matched in any case", {
+  photos <- photos_copy()
+  x <- flk_index_read(photos, ext = "jpg")
+  expect_true(all(tolower(tools::file_ext(x$path)) == "jpg"))
+  expect_true("site_1(2).v2.JPG" %in% basename(x$path))
+  expect_identical(nrow(flk_index_read(photos, ext = "png")), 1L)
+  expect_identical(nrow(flk_index_read(photos, ext = NULL)), 12L)
+})
+
+test_that("recurse = FALSE lists one level", {
+  photos <- photos_copy()
+  expect_identical(nrow(flk_index_read(photos, recurse = FALSE)), 0L)
+  expect_identical(nrow(flk_index_read(file.path(photos, "site_a"), recurse = FALSE)), 2L)
+})
+
+test_that("a file given by path is read whatever its extension", {
+  photos <- photos_copy()
+  f <- file.path(photos, "site_b", "no_exif.jpg")
+  renamed <- file.path(photos, "site_b", "no_exif.dat")
+  file.copy(f, renamed)
+  x <- flk_index_read(c(f, renamed))
+  expect_identical(x$path, c(renamed, f))
+  expect_identical(x$checksum[1], x$checksum[2])
+})
+
+test_that("a path that does not exist is refused", {
+  expect_error(flk_index_read(file.path(tempdir(), "no-such-dir")), class = "flick_error_path")
+  expect_error(flk_index_read(character(0)))
+  expect_error(flk_index_read(NA_character_))
+})
+
+test_that("a file that cannot be read is a row with the reason, and the rest are read", {
+  skip_on_os("windows")
+  skip_if(identical(Sys.info()[["user"]], "root"), "root reads any file")
+  photos <- photos_copy()
+  locked <- file.path(photos, "site_a", "IMG_0001.JPG")
+  Sys.chmod(locked, "000")
+  withr::defer(Sys.chmod(locked, "644"))
+  x <- flk_index_read(file.path(photos, "site_a"))
+  row <- row_of(x, "/IMG_0001.JPG")
+  expect_true(is.na(row$checksum))
+  expect_match(row$problem, "cannot read")
+  expect_match(row_of(x, "/IMG_0002.JPG")$checksum, "^[0-9a-f]{64}$")
+})
+
+test_that("PNG and HEIC metadata comes through ExifTool when it is there", {
+  skip_if_not(exiftool_here(), "ExifTool and exiftoolr are not installed")
+  x <- flk_index_read(photos_copy())
+  png <- row_of(x, "/photo.png")
+  expect_identical(png$media_type, "image/png")
+  expect_identical(c(png$width, png$height), c(30L, 20L))
+  expect_identical(png$time_local, "2021-06-07T08:09:10")
+  expect_identical(png$time_offset, "+05:30")
+  expect_identical(png$time, as.POSIXct("2021-06-07 02:39:10", tz = "UTC"))
+  expect_identical(png$camera, "Example PNG Writer")
+  expect_true(is.na(png$problem))
+  heic <- row_of(x, "/photo.heic")
+  expect_identical(heic$media_type, "image/heic")
+  expect_identical(c(heic$width, heic$height), c(64L, 48L))
+  expect_equal(heic$gps_lat, 49.2827, tolerance = 1e-9)
+  expect_equal(heic$gps_lon, -123.1207, tolerance = 1e-9)
+  expect_identical(heic$camera, "Apple iPhone 15")
+  expect_true(is.na(heic$problem))
+})
+
+test_that("without ExifTool, a HEIC is a row that names what to install", {
+  local_mocked_bindings(exiftool_available = function() FALSE)
+  x <- flk_index_read(photos_copy())
+  heic <- row_of(x, "/photo.heic")
+  expect_identical(heic$media_type, "image/heic")
+  expect_match(heic$checksum, "^[0-9a-f]{64}$")
+  expect_true(is.na(heic$time_local))
+  expect_match(heic$problem, "exiftoolr")
+  # A PNG keeps the size flick reads itself.
+  png <- row_of(x, "/photo.png")
+  expect_identical(c(png$width, png$height), c(30L, 20L))
+  # JPEG needs no ExifTool.
+  expect_true(is.na(row_of(x, "photos/site_a/IMG_0001.JPG")$problem))
+})

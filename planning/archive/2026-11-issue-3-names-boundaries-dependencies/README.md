@@ -11,7 +11,7 @@ family with what each got wrong, and lists the columns the photo table needs.
 [`research/dependencies.md`](../../../research/dependencies.md) holds the survey: flick takes
 digest, fs, tibble, dplyr, chk, cli and crate; magick for images and exif, with exiftoolr
 wrapped, for metadata are provisional until tested on real photos. One issue per family is
-filed (#4 to #8), and `draft_crate_issue.md` here is the schema issue for crate, not filed.
+filed (#4 to #8), and `draft_crate_issue.md` here is the draft of the schema issue for crate.
 
 Decided by the owner at the plan gate (2026-11-15): the stems, with `sheet` in place of the
 issue's `document`; the survey's scripts copied into flick's `data-raw/`; SHA-256 as the
@@ -72,13 +72,11 @@ calls each fpr photo function. The measurements are `research/dependencies.csv`.
 ## Owed
 
 - The merge (`/gh-pr-merge`): a separate instruction.
-- The crate issue for the photo-table schema: drafted and shown; filed on the owner's word.
 - One home for the survey scripts: decided in the dependency-rule proposal, not here.
-- Whether flick deletes the duplicates a check finds or only reports them: the owner's
-      call, asked in the final report and recorded as open in `research/boundary.md` and #6.
-      No job was left without a family.
 - Whether a CRAN fix-by date alone should bar a candidate (48 packages had one with no
       check error on the day): the owner's call, asked in the final report.
-- #4's body names the crate schema issue by number once it is filed.
+
+Settled after the review, by the owner on 2026-11-16: flick reports duplicates and does not
+delete them, and the schema issue is filed as NewGraphEnvironment/crate#67.
 
 Closes #3, from branch `3-function-names-families-and-boundaries-a`.

@@ -57,13 +57,12 @@ numbers, and `research/boundary.md` quotes it. The method is in the script's hea
 
 - 16 of 22 exports have a caller; the log names the six that have none.
 - The issue's "12 in use: eight called, four named" was taken by searching for `name(`. Its
-  four "named" are passed to `purrr::map()`. Four it left out as unused are called in
-  repositories named for 2021 to 2023: `sort_metadat`, `sort_plan` and `time_prep` in five
-  each, `rotate` in one.
-- The first count here was taken by an unsaved one-off search and differs from the log in a few
-  cells: it counted a call of a repository's own copy of a function as a call of fpr's, and
-  missed a function passed by name on a line of its own. The script does neither. A reviewer
-  asked for a committed producer; that is how both were found.
+  four "named" are passed to `purrr::map()`. Four it left out as unused (`rotate`,
+  `sort_metadat`, `sort_plan`, `time_prep`) are called in repositories named for 2021 to
+  2023; the log has the counts.
+- The first count here was taken by an unsaved one-off search. A reviewer asked for a committed
+  producer, and the script's counts replace it; the two differ in most rows, and the first
+  should not be used.
 - GitHub's code search named two repositories that mention these functions and are not cloned
   where the script ran. They are not in the count.
 
@@ -161,11 +160,9 @@ they are classed by hand in `research/dependencies.md`.
 - **SHA-256:** base R (`tools::sha256sum()`, added in R 4.5.0 by R's NEWS), digest, openssl,
   secretbase and cli give the same 64 lower-case hex characters for a png and for 50 MB of seeded bytes
   (`data-raw/dependencies_checksums.R` and its log).
-- **Changes to the rule after the first measurement** are the commits `git log bfc8e0e..
-  -- data-raw/dependencies_rule.R` lists. The one that changes a clause makes `Perl5` count as
-  Perl (code-check round 1). The rule check recomputes the stored columns from the CSV on
-  every run and they match, so no `rule_out` cell moved. The same command on
-  `data-raw/dependencies_rule_check.R` lists the changes to the check.
+- **The rule changed once after the first measurement in a way that touches a clause:**
+  `Perl5` counts as Perl (code-check round 1). The rule check recomputes the stored columns
+  from the CSV on every run and they match, so no `rule_out` cell moved.
 
 ## Code check, round 1 (2026-11-16)
 
@@ -212,11 +209,10 @@ Asked for the mechanism and an enumeration, in `planning/active/review-round3.md
   `CLAUDE.md` and these planning files: 211, of which 190 held, 7 were contradicted and 14
   had no committed producer. **Enumeration B**, eight hand-written lists in the checks against
   what each must equal: all agree.
-- **What was done with the 21:** each contradicted statement is corrected or replaced by a
-  pointer to the thing that knows (`git log`, a log's last line). Each unproduced number
-  either has a producer now (`data-raw/callers_count.py` and its log, for the callers of each
-  fpr function) or is gone (line counts against the copied scripts, how long a run takes, how
-  many clones and search hits there were).
+- **What was done with the 21:** the callers of each fpr function have a producer now
+  (`data-raw/callers_count.py` and its log). Line counts against the copied scripts, how long
+  a run takes, and how many clones and search hits there were are gone from the write-up. The
+  rest were reworded. Round 4 found four of the rewordings wrong again; see below.
 - **In the checks:** a cell holding two reads' results is held part by part, and against a
   copy whose table script prints coverage as "not read" whenever the tree was unread the
   check fails: `tree, digest: column 6 reads 'not read; not read', where part 1 should be
@@ -224,6 +220,25 @@ Asked for the mechanism and an enumeration, in `planning/active/review-round3.md
   on and its last line says so. Two rule conditions that had no mutation entry have one.
 - **Order of work, changed for this round:** scripts first and committed, runs second, prose
   last, with each number copied from a log or filled in by a script.
+
+## Code check, round 4 (2026-11-16)
+
+Seven findings, in `planning/active/review-round4.md`, all inside round 3's fixes. None moves
+a verdict.
+
+- **The new callers script read a failed search as "no hit".** Clones whose `origin/HEAD` named
+  a branch that no longer exists were counted as read and never searched. It now asks the
+  remote for its default branch, reports a clone it cannot read, and stops on a failed search.
+  It also no longer counts a name inside a quoted string, or outside an R chunk of an `.Rmd`
+  file. The reviewer's independent recount and the corrected script agree.
+- **The script now checks the document:** it stops when a callers cell in
+  `research/boundary.md` differs from its count. It did, on nine functions, before the cells
+  were filled in again from the log.
+- **Four sentences round 3's fixes wrote were wrong again.** Each is now shorter and says less:
+  the paragraph above the callers table no longer repeats numbers the log holds, and the list
+  of what differs from the copied scripts says it is a summary.
+- **One cell test passed only because of the candidate it ran on.** It now asks that the cell
+  begin with the words, so a candidate that needs something more passes too.
 
 ## Errors Encountered
 

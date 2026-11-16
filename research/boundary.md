@@ -79,42 +79,40 @@ something flick's rows must agree with:
 
 ## Where fpr's photo functions go
 
-fpr exports 22 `fpr_photo_*` functions. `data-raw/callers_count.py` counts who calls each,
-on the default branch of every repository cloned on the machine that ran it, and its log is
-where the numbers below come from. Sixteen have a caller: the 12 the issue names, and four
-more. Three of the four (`sort_metadat`, `sort_plan`, `time_prep`) are called in five
-repositories each, all named for 2021 or 2022; `rotate` is called once, in one named for 2023.
-The issue's count of 12 was taken by searching for `name(`, which does not see a function
-passed by name (`purrr::map(fpr::fpr_photo_sort_plan)`). Five of the sixteen are only ever
-passed that way (`document_all`, `folders`, `paths_to_copy`, `sort_metadat`, `sort_plan`),
-and `amalg_cv` is at 16 of its 18 call sites.
+fpr exports 22 `fpr_photo_*` functions. `data-raw/callers_count.py` counts who calls each, on
+the default branch of every repository cloned on the machine that ran it. Its log holds the
+numbers, and the script stops if the table below disagrees with them. Sixteen have a caller:
+the 12 the issue names, and four more (`rotate`, `sort_metadat`, `sort_plan`, `time_prep`),
+which the log shows only in repositories named for 2021 to 2023. The issue's count of 12 was
+taken by searching for `name(`, which does not see a function passed by name
+(`purrr::map(fpr::fpr_photo_sort_plan)`). The log lists the functions that are only ever
+passed that way.
 
 Some older repositories define their own copy of a function under the same name. A call there
 that is not written `fpr::name` is a call of the copy, and the log counts those apart: they
-are the same job, and not a caller of fpr's export. `change_ext` has no caller and three such
-calls.
+are the same job, and not a caller of fpr's export.
 
 "Callers" is the repositories calling fpr's export and the sites where they do, called
 directly or passed by name. A count is of the clones on one machine, as last fetched.
 
 | fpr function | callers | the job | goes to | what the old code assumed or got wrong | the case a test must cover |
 |---|---|---|---|---|---|
-| `pull_by_str` | 14, 444 | list one site's photos whose names contain some text | `index` | photos live in `data/photos/<site>`; the default site is a global object; the text is read as a regular expression; the working directory is cut out of the path | a name holding `.` or `(`; photos outside the working directory |
+| `pull_by_str` | 15, 475 | list one site's photos whose names contain some text | `index` | photos live in `data/photos/<site>`; the default site is a global object; the text is read as a regular expression; the working directory is cut out of the path | a name holding `.` or `(`; photos outside the working directory |
 | `document_all` | 14, 43 | list every photo under a directory | `index` | only jpg, jpeg and png count as photos | another extension given as an argument; an unreadable file is a row, not an omission |
 | `paths_to_copy` | 14, 47 | pick a site's photos by view, in a fixed order, and keep the first ten | `index` gives the view; the order and the cap are the caller's | the order is a table inside fpr, and ten is a submission's limit, not a photo's | rows carry the view, so a caller can order and cap them |
-| `qa` | 13, 36 | which views each site has | `check` | six views, written out twice; names must end `_<view>.`; a site with no folder returns nothing | views given as an argument; a site with no photos is reported |
-| `qa_df` | 9, 35 | sites with a missing or repeated view, as one table | `check` | by default it reads one project's survey workbooks; a repeat is detected by a column having become a list | a repeated view is a row that says so |
+| `qa` | 14, 40 | which views each site has | `check` | six views, written out twice; names must end `_<view>.`; a site with no folder returns nothing | views given as an argument; a site with no photos is reported |
+| `qa_df` | 9, 34 | sites with a missing or repeated view, as one table | `check` | by default it reads one project's survey workbooks; a repeat is detected by a column having become a list | a repeated view is a row that says so |
 | `qa_missing_all` | 8, 8 | sites with no photos at all | `check` | site ids are turned into numbers, so a site named with letters becomes `NA` | a site id that is not a number |
 | `qa2` | 0 | `qa` with a looser name match | not carried | the same job with a different pattern | covered by the pattern being an argument |
 | `remove_dupes` | 10, 76 | find repeated photos in a folder and delete them | `check` finds them; deleting is the open question below | two photos count as the same when taken in the same second by the same camera at the same ISO, so a burst loses frames; one file is deleted per group, so three copies leave two; nothing records what was deleted; EXIF is read through a Perl program | two different photos from one second are kept; two identical files with different names are found |
-| `rename` | 11, 38 | copy the photos a form names into a folder per site, with the view added to the name | `organise` | photo columns start `photo_`; five extra slots are written out by hand; every copy is named `.JPG` whatever it is, so a png is mislabelled; copies overwrite; a failed copy prints an alert and nothing is returned; two references with one file name collide | any number of slots; the extension is kept; nothing is overwritten unless asked; each failure is a row |
-| `folders` | 14, 78 | make a folder per site | `organise`, inside the function that fills them | none worth carrying | folders are made only for sites that get a photo |
-| `sort_metadat`, `time_prep`, `interval_idx`, `sort_plan` | 5, 5 each (`interval_idx` 0) | assign photos to sites by when they were taken, from a table of visits | `index` reads the time; `organise` sorts | it reads one project's workbooks itself; the last visit is given an end of 23:00; a photo in two visits breaks it; videos are dropped silently; it needs a global object | a photo in no visit is reported unassigned; a photo in two is reported ambiguous; the time zone is stated |
+| `rename` | 10, 36 | copy the photos a form names into a folder per site, with the view added to the name | `organise` | photo columns start `photo_`; five extra slots are written out by hand; every copy is named `.JPG` whatever it is, so a png is mislabelled; copies overwrite; a failed copy prints an alert and nothing is returned; two references with one file name collide | any number of slots; the extension is kept; nothing is overwritten unless asked; each failure is a row |
+| `folders` | 15, 82 | make a folder per site | `organise`, inside the function that fills them | none worth carrying | folders are made only for sites that get a photo |
+| `sort_metadat`, `time_prep`, `interval_idx`, `sort_plan` | 6, 6 each (`interval_idx` 0) | assign photos to sites by when they were taken, from a table of visits | `index` reads the time; `organise` sorts | it reads one project's workbooks itself; the last visit is given an end of 23:00; a photo in two visits breaks it; videos are dropped silently; it needs a global object | a photo in no visit is reported unassigned; a photo in two is reported ambiguous; the time zone is stated |
 | `ext_to_change`, `change_ext`, `rename_ext` | 0 | make every extension `.JPG` | not carried as functions: `organise` keeps the extension, and a caller who wants one case asks for it | renames without converting | covered by `rename` |
 | `resize_convert` | 7, 13 | write a resized jpg copy of a photo | `derive` | a fixed size that forces the shape, so a portrait photo is squashed; with no folder given it writes to the root of the disk | a portrait photo keeps its shape; a folder is required |
 | `resize_batch` | 10, 42 | resize every photo in a directory | `derive` | it does not look in subfolders; the first file that fails stops the batch, with earlier copies written and later files never tried, and there is no result per file; a copy has the original's name, which is what defeats matching by name | one unreadable file among good ones: the good ones are copied and the bad one is a row; the row for a copy carries the checksum of the photo it was made from |
 | `rotate` | 1, 1 | write a rotated copy | `derive` | finds the photo by a piece of its name | the photo is given by path |
-| `amalg_cv` | 13, 18 | tile six views of a site into one image | `sheet` | the six views, their order and the output name are fixed; a missing view silently leaves a gap, a repeated one adds a panel | views and layout as arguments; a missing view is reported |
+| `amalg_cv` | 14, 19 | tile six views of a site into one image | `sheet` | the six views, their order and the output name are fixed; a missing view silently leaves a gap, a repeated one adds a panel | views and layout as arguments; a missing view is reported |
 | `paths_to_copy_phase2` | 0 | pick photos by a naming habit of one season | not carried | a rule about one project's file names | none |
 
 Two jobs live outside fpr and come to flick too:

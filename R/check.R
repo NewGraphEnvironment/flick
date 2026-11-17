@@ -17,7 +17,7 @@ flk_proto_checks <- function(n = 0L) {
 
 # Problem rows from parallel vectors, recycled to the length of `problem`. `paths` is a list
 # with one character vector per row; each is made unique and sorted (radix, so the order does
-# not depend on the locale).
+# not depend on the locale), a missing path kept last rather than dropped.
 check_rows <- function(check, problem, paths, detail,
                        project = NA_character_, site = NA_character_,
                        view = NA_character_, key = NA_character_) {
@@ -31,7 +31,7 @@ check_rows <- function(check, problem, paths, detail,
   out$site <- rep_len(as.character(site), n)
   out$view <- rep_len(as.character(view), n)
   out$key <- rep_len(as.character(key), n)
-  out$paths <- lapply(paths, function(p) sort(unique(as.character(p)), method = "radix"))
+  out$paths <- lapply(paths, function(p) sort(unique(as.character(p)), method = "radix", na.last = TRUE))
   out$detail <- rep_len(as.character(detail), n)
   out
 }

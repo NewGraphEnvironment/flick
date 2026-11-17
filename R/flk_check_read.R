@@ -20,10 +20,9 @@
 #'   - `detail`: the `problem` text from [flk_index_read()], or a sentence where `x` has
 #'     none.
 #'
-#'   A row of `x` is reported once, under the first of those codes that applies. One file
-#'   listed under two paths (a link, or a folder listed twice) is two rows here;
-#'   [flk_check_duplicates()] reports the paths as one file. Rows are ordered by `problem`,
-#'   then path. Nothing is printed, moved or deleted.
+#'   A row of `x` is reported once, under the first of those codes that applies, so one
+#'   file listed under two paths (a link, or a folder listed twice) is two rows. Rows are
+#'   ordered by `problem`, then path. Nothing is printed, moved or deleted.
 #' @export
 #'
 #' @examples

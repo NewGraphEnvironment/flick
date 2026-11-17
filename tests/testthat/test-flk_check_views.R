@@ -4,19 +4,6 @@
 # with letters became NA and "007" became 7 (research/boundary.md). Here the views are an
 # argument with no default, and a site id is text.
 
-# Index rows for the fixtures' readable photos, and links placing them by a table.
-views_setup <- function(placed, photos = NULL, env = parent.frame()) {
-  if (is.null(photos)) photos <- photos_copy(env) # removed when the calling test ends
-  x <- flk_index_read(photos)
-  rule <- data.frame(
-    path = vapply(placed$file, function(f) row_of(x, f)$path, character(1)),
-    site = placed$site,
-    view = placed$view
-  )
-  links <- suppressWarnings(flk_index_link(x, "example", rule))
-  list(x = x, links = links, photos = photos)
-}
-
 views_of <- function(y, problem) y[y$problem == problem, ]
 
 test_that("a site with every view gives no row", {

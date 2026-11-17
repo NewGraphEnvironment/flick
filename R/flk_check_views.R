@@ -80,7 +80,10 @@ flk_check_views <- function(x, links, views, sites = NULL) {
   if (length(stray)) {
     cli::cli_abort(
       c(
-        "{length(stray)} checksum{?s} in {.arg links} {?is/are} not in {.arg x}, so {?its/their} files cannot be named.",
+        paste(
+          "{length(stray)} checksum{?s} in {.arg links} {?is/are} not in {.arg x},",
+          "so {?its/their} files cannot be named."
+        ),
         i = "Check {.arg links} against the rows it was made from."
       ),
       class = c("flick_error_links", "flick_error")
@@ -103,17 +106,18 @@ flk_check_views <- function(x, links, views, sites = NULL) {
   }
 
   # Links missing a site or a view, grouped by project and what they do have.
+  photos_are <- function(s) sprintf("%d photo%s", length(s), if (length(s) == 1L) " is" else "s are")
   for (p in projects) {
     in_p <- project %in% p
     for (v in unique(view[in_p & is.na(site) & !is.na(view)])) {
       s <- unique(sum_[in_p & is.na(site) & view %in% v])
-      add("no_site", paths_of(s), sprintf("%d photo%s linked to view %s and no site",
-        length(s), if (length(s) == 1L) " is" else "s are", v), p, view = v)
+      detail <- sprintf("%s linked to view %s and no site", photos_are(s), v)
+      add("no_site", paths_of(s), detail, p, view = v)
     }
     for (st in unique(site[in_p & !is.na(site) & is.na(view)])) {
       s <- unique(sum_[in_p & site %in% st & is.na(view)])
-      add("no_view", paths_of(s), sprintf("%d photo%s linked to site %s and no view",
-        length(s), if (length(s) == 1L) " is" else "s are", st), p, site = st)
+      detail <- sprintf("%s linked to site %s and no view", photos_are(s), st)
+      add("no_view", paths_of(s), detail, p, site = st)
     }
   }
 

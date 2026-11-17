@@ -57,11 +57,14 @@ are crate's `photo_files` table, and `flk_index_link()` turns them into `photo_l
 from a rule that names each photo's site and view.
 
 The `check` functions read those rows and say what is wrong, one row per problem, with the
-files it concerns:
+files it concerns. Duplicates are checked from the paths as read, since whether two paths
+reach one file is asked of the file system:
 
 ```r
+x <- flk_index_read(photos)
 problems <- rbind(flk_check_read(x), flk_check_duplicates(x))
-problems$files <- vapply(problems$paths, paste, character(1), collapse = ", ")
+short <- function(p) paste(sub(paste0(photos, "/"), "", p, fixed = TRUE), collapse = ", ")
+problems$files <- vapply(problems$paths, short, character(1))
 problems[c("problem", "files", "detail")]
 #> # A tibble: 6 × 3
 #>   problem     files                                            detail

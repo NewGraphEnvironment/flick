@@ -100,6 +100,7 @@ one gives no row; with the guard removed it is a `same_name` row.
 |-------|----------|-------|----------|----------------------|
 | 1 | 2 | 2 | 0 | — |
 | 2 | 2 | 2 | 0 | y (both) |
+| 3 | 2 | 2 | 0 | y (both, inside round 1's file-system read and round 2's drop rule) |
 
 Round 1 (`review-round1.md`):
 1. A link to a file, or a folder listed twice, read as copies ("2 files have the same
@@ -139,6 +140,41 @@ row-count claims in roxygen, README and NEWS):
 | README, NEWS: "one row per problem, with the files it concerns" | rows per problem | correct |
 
 Nothing else counts files.
+
+Round 3 (`review-round3.md`). Mechanism named by the reviewer: rounds 1 and 2 broke one
+assumption, "a path string in `x` is a file", in both directions; the fixes read the file
+system now through strings read at index time, from a possibly different working directory.
+1. Relative paths checked from another working directory read as gone, so round 2's rule
+   dropped a real copy, or omitted the duplicate altogether (reproduced with the reviewer's
+   probe). **Round 2's decision is reversed** (agent): the check cannot tell gone from not
+   found from here, so a path not found is counted as a file of its own, kept in `paths`, and
+   the detail says how many were counted that way. A silent omission is worse than an
+   over-count that says what it could not see. Tests: a moved file beside its stale row; one
+   row set checked from two working directories gives the same paths.
+2. fs returns `inode` as a double; ids at or above 2^53 lose low bits, so two files could share
+   an id (reasoned for NTFS, precision loss measured by the reviewer). Ids are used only
+   where a double holds them exactly; above that the resolved real path is the id. A
+   `same_file` group must hold one checksum. Both tests mock `fs::file_info()`; each goes red
+   with its guard removed (2 and 1), which also shows the mocks take effect.
+
+While checking README output again: its check example ran on `x$path` already shortened to
+paths relative to the fixtures, from another working directory, so the `same_name` detail
+gained "counting 2 paths not found from here", hidden by the table's truncation. The README
+now re-reads `x` and shortens only for display. Same mechanism, found in my own example.
+
+### Enumeration 2 (mechanism: a path from `x` read against the file system now)
+
+`grep -n -E "fs::|file\.(exists|info|access)|normalizePath|dir\.exists|getwd|setwd"` over
+`R/check.R R/flk_check_*.R`, and every path rewrite before a check in examples, README and
+tests:
+
+| place | verdict |
+|---|---|
+| `flk_check_duplicates.R:85` `fs::file_info()` | the one read; every path passes through it; a path not found is counted and named in `detail` |
+| `flk_check_duplicates.R:90` `normalizePath()` | only for found paths whose ids a double cannot hold |
+| `flk_check_read()`, `flk_check_views()` | read no file system; depend on `x` alone |
+| roxygen example `flk_check_duplicates.R:55` | shortens after the check, for display |
+| README index example (`x$path <- sub(...)`) and check example | check example re-reads `x` first (fixed) |
 
 ## Errors Encountered
 

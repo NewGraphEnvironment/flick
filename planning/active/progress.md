@@ -7,3 +7,4 @@
 - Scaffolded PWF baseline from issue #5 with approved phases
 - Next: start Phase 1
 - Phase 1: `R/check.R` (the shared shape: `flk_proto_checks()`, `check_rows()`, `check_order()`, `check_need()`) and `flk_check_read()`; 27 expectations green
+- Phase 2: `flk_check_duplicates()`; plan review folded in (findings.md, "Plan review"); fpr's dedupe measured on the test cases

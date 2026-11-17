@@ -79,7 +79,7 @@ Problem codes:
 
 ## Phase 2: `flk_check_duplicates(x, ignore_case = TRUE)`
 
-- [ ] Tests first, `tests/testthat/test-flk_check_duplicates.R`:
+- [x] Tests first, `tests/testthat/test-flk_check_duplicates.R`:
   - two identical files with different names (a `file.copy()` in a temp copy) are one
     `same_bytes` row, `key` their checksum, both paths;
   - three copies are one row with three paths (fpr deleted one per group, leaving two);
@@ -93,9 +93,9 @@ Problem codes:
   - empty files (which all share one SHA-256) and rows with no checksum are not duplicates
     (`flk_check_read()` reports them);
   - zero-row input gives zero rows.
-- [ ] `R/flk_check_duplicates.R` with example (the fixtures' `IMG_0001.JPG` pair, and a copy
+- [x] `R/flk_check_duplicates.R` with example (the fixtures' `IMG_0001.JPG` pair, and a copy
   made in `tempdir()` for `same_bytes`).
-- [ ] Document, tests green.
+- [x] Document, tests green.
 
 ## Phase 3: `flk_check_views(x, links, views, sites = NULL)`
 
@@ -104,12 +104,19 @@ required, no default. `sites` the sites expected; the sites checked are those pl
 linked site. `sites` with links from more than one project is a classed error.
 
 - [ ] Tests first, `tests/testthat/test-flk_check_views.R`, links made with a table rule:
-  - a site id that is not a number (`site_a`, `"07a"`) is reported under its own name;
+  - a site id that is not a number (`site_a`, `"07a"`, `"007"`) is reported under its own name;
   - a site named in `sites` with no photos is a `site_empty` row;
   - a missing view is a `view_missing` row with no paths;
   - a repeated view is a `view_repeated` row with the paths of every file that repeats it;
     one photo's bytes at two paths at one view is not a repeat;
-  - a linked view not in `views` is `view_unnamed`; links with no site are `no_site`;
+  - a linked view not in `views` is `view_unnamed`; links with no site are `no_site`, links
+    with a site and no view are `no_view` (plan review 8);
+  - paths for a view are every path in `x` holding the linked bytes, a copy at another site
+    included (plan review 3); a link whose checksum is not in `x` is a classed error (9);
+  - `views` and `sites` are character, no NA, no repeats, matched case-sensitively (11);
+    `project` comes from the links (10);
+  - the site-id test asserts `site_empty` rows for `"07a"` and `"007"` (12);
+  - the three functions' results `rbind()` together (17);
   - `views` missing, empty or NA is an error; no default list anywhere in the code;
   - a site with every view gives no row; zero links and no `sites` gives zero rows.
 - [ ] `R/flk_check_views.R` with example (a table rule over the fixtures).

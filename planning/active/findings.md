@@ -33,6 +33,45 @@ Tests, each on fixture files, that the old code fails:
 Relates to #3
 
 
+## What fpr's duplicate finder does on the test cases (measured 2026-11-17)
+
+`fpr::fpr_photo_remove_dupes(dry_run = TRUE)` on temp copies of the fixtures:
+
+- With no ISO tag on any file (the fixtures carry none) it errors: "Must group by variables
+  found in `.data`. Column `iso` is not found." So it cannot run on a folder of photos that
+  lack the tag at all.
+- With `-ISO=100` written to the copies: the original `IMG_0001.JPG` and its resized copy, put
+  in one folder, are returned as duplicates (2 rows), though their bytes differ. Two identical
+  files in two folders are not found (0 rows): it groups by folder first.
+- So the tests put the "one second, one camera" pair in one folder and the identical pair in
+  two. The issue's "two identical files with different times" cannot be built: identical bytes
+  carry one EXIF time. The folder is what the old code missed them by.
+
+## Plan review
+
+`review-plan.md` (Plan agent). Disposition:
+
+| # | verdict | what was done |
+|---|---|---|
+| 1 | confirmed by the fpr probe above | the pair is put in one folder in the test |
+| 2 | confirmed | the identical pair stays in two folders; comment says why |
+| 3 | real | `flk_check_views()` paths: every path in `x` holding the bytes; documented and tested (Phase 3) |
+| 4 | already handled | precedence unreadable > empty > not_a_photo > metadata, documented in `@return` |
+| 5 | partly | required columns are `path` and `checksum` everywhere; the rest are used where present, documented |
+| 6 | real | `key` lower case under `ignore_case`, documented; `view_unnamed` puts the view in `view` |
+| 7 | real | identical non-photos are compared (documented); a name group lists every path (test added) |
+| 8 | real | `no_view` code added (Phase 3) |
+| 9 | real | a link whose checksum is not in `x` is a classed error (Phase 3) |
+| 10 | real | `project` taken from the links; NA where there are none |
+| 11 | real | `views`, `sites` character, no NA; duplicates refused; matched case-sensitively |
+| 12 | real | site-id test asserts `site_empty` rows for `"07a"` and `"007"` |
+| 13 | real | mutation recorded as "count paths, not checksums" |
+| 14 | checked | the clean case is the `IMG_` files only, all JPEG read by flick; `metadata` detail compared to the index's text, not a literal |
+| 15 | not hit | the lower-case copy goes to `site_b`, which has no `IMG_0001.JPG` |
+| 16 | already | empty files are excluded by `size`, not the checksum |
+| 17 | partly | the `rbind()` test lives in the duplicates file now (read + duplicates) and is extended in Phase 3; base `rbind` keeps the list column (test passes) |
+| 18 | real | README strips the prefix (Phase 4) |
+
 ## Errors Encountered
 
 | Error | Resolution |

@@ -1,0 +1,8 @@
+# Progress — `flk_check_*`: report missing views, duplicates and unreadable files (#5)
+
+## Session 2026-11-17
+
+- Plan-mode exploration — phases approved by user (row shape and crate question answered at the gate)
+- Created branch `5-flk-check-report-missing-views-duplicate` off origin/main (7755210)
+- Scaffolded PWF baseline from issue #5 with approved phases
+- Next: start Phase 1

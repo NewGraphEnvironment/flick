@@ -72,7 +72,30 @@ Relates to #3
 | 17 | partly | the `rbind()` test lives in the duplicates file now (read + duplicates) and is extended in Phase 3; base `rbind` keeps the list column (test passes) |
 | 18 | real | README strips the prefix (Phase 4) |
 
+## Mutation checks (2026-11-17)
+
+Each guard restored to its defect in a scratch worktree, its test file run
+(`scratchpad/mut.R`, not committed); the count is failures plus errors.
+
+| mutation | file | red |
+|---|---|---|
+| `views` given a default list | flk_check_views.R | 1 |
+| site ids made numeric (fpr's `as.numeric`) | flk_check_views.R | 1 |
+| a repeat counted by paths, not checksums | flk_check_views.R | 1 |
+| missing-view rows given a path (`NA`) | check.R | 2 |
+| empty files compared | flk_check_duplicates.R | 1 |
+| rows with no checksum compared | flk_check_duplicates.R | 0, then 1 after the test below |
+| `same_name` without differing bytes | flk_check_duplicates.R | 1 |
+| fpr's rule: folder, time and camera, not bytes | flk_check_duplicates.R | 10 |
+| `not_a_photo` takes precedence over `empty` | flk_check_read.R | 2 |
+| rows with only a problem text dropped | flk_check_read.R | 1 |
+
+The survivor: the only no-checksum test had both rows unreadable, so their name group held
+one unique checksum (NA) either way. Added: an unreadable file sharing a name with a readable
+one gives no row; with the guard removed it is a `same_name` row.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| `test-flk_check_views.R`: paths did not exist | `photos_copy()` called as a helper's default argument tied the temp dir to the helper's frame; pass the test's frame (`env = parent.frame()`) |

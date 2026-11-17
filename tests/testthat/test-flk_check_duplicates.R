@@ -122,6 +122,10 @@ test_that("empty and unreadable files are not duplicates of each other", {
 
   rows <- data.frame(path = c("a/x.jpg", "b/x.jpg"), checksum = c(NA, NA))
   expect_identical(nrow(flk_check_duplicates(rows)), 0L)
+  # An unreadable file sharing a name with a readable one: its bytes are unknown, so it is
+  # not a name clash either.
+  rows <- data.frame(path = c("a/x.jpg", "b/x.jpg"), checksum = c(NA, strrep("a", 64)))
+  expect_identical(nrow(flk_check_duplicates(rows)), 0L)
 })
 
 test_that("no duplicates, or no rows, give no rows with every column typed", {

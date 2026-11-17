@@ -13,3 +13,4 @@
 - Phase 4 text: NEWS, README check example (output from a run, compared with /usr/bin/diff -b), boundary.md fpr rows, CLAUDE.md context bullet
 - Checks: check_pkgdown clean; lints 0 on main, 0 on the branch after fixes (reinstalled first); devtools::check 0/0/0; 346 expectations, 0 failed, 0 skipped (ExifTool present)
 - Code-check round 1: 2 findings, both fixed (same_file by device and inode; views test reaches the de-duplication)
+- Code-check round 2: 2 findings inside round 1's fix, both fixed; enumeration of every file count in the family (findings.md) found one wording fix in flk_check_read()

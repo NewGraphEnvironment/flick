@@ -13,7 +13,9 @@
 #' and the file it points to, or one folder listed twice, are that file, not two copies of
 #' it: they are reported as `same_file`, so deleting one path as a duplicate does not take
 #' the photo with it. Which file a path reaches is read from the file system when the check
-#' runs; a path that no longer exists counts as a file of its own.
+#' runs. A path that no longer exists, in a group where another path does, is not a copy:
+#' it is left out of the group's `paths` and counted in its `detail`. Where no path in a
+#' group exists on this machine (rows read elsewhere), each path stands for a file.
 #'
 #' Nothing is deleted or moved: what to do with a duplicate is the caller's decision.
 #'
@@ -33,8 +35,9 @@
 #'     name and more than one checksum.
 #'   - `key`: the checksum (`same_bytes`, `same_file`), or the name (`same_name`; lower case
 #'     when `ignore_case`).
-#'   - `paths`: a list column, every path in the group. A `same_bytes` group lists every
-#'     path, so a file reached by two paths appears in both its `same_file` row and here.
+#'   - `paths`: a list column, every path in the group that exists (see above). A
+#'     `same_bytes` group lists every such path, so a file reached by two paths appears in
+#'     both its `same_file` row and here.
 #'   - `project`, `site`, `view`: `NA` for this check.
 #'   - `detail`: one sentence saying what the files share.
 #'
@@ -73,49 +76,66 @@ flk_check_duplicates <- function(x, ignore_case = TRUE) {
   if (ignore_case) name <- tolower(name)
 
   # The file each path reaches, by device and inode with links followed, so a link and its
-  # target, or a folder listed twice, are one file. A path that cannot be read now (moved
-  # since it was indexed) is a file of its own.
-  file <- paste0("path:", path)
+  # target, or a folder listed twice, are one file. NA where the path cannot be read now.
+  file <- rep(NA_character_, length(path))
   if (length(path)) {
     info <- fs::file_info(path, fail = FALSE, follow = TRUE)
     known <- !is.na(info$device_id) & !is.na(info$inode)
     file[known] <- sprintf("%.0f:%.0f", info$device_id[known], info$inode[known])
   }
+  here <- !is.na(file)
 
-  # The groups of rows sharing a value of `by` for which `ok(rows)` is true.
+  # Every count and path list below comes from `members()`. In a group where any path is on
+  # this machine, a path that is gone is no copy, so it is left out and counted in `gone`;
+  # where none is (rows read elsewhere), each path stands for its file.
+  members <- function(i) if (any(here[i])) i[here[i]] else i
+  file_of <- function(i) ifelse(here[i], file[i], paste0("path:", path[i]))
+  n_files <- function(i) length(unique(file_of(members(i))))
+  # The groups sharing a value of `by` for which `ok(members)` holds.
   groups <- function(by, ok) {
-    rows <- split(seq_along(path), by)
-    rows <- unname(rows[vapply(rows, ok, logical(1))])
+    rows <- unname(split(seq_along(path), by))
+    rows <- rows[vapply(rows, function(i) ok(members(i)), logical(1))]
+    kept <- lapply(rows, members)
     list(
-      rows = rows,
-      paths = lapply(rows, function(i) path[i]),
-      n_files = vapply(rows, function(i) length(unique(file[i])), integer(1)),
-      n_paths = vapply(rows, function(i) length(unique(path[i])), integer(1)),
-      n_sums = vapply(rows, function(i) length(unique(checksum[i])), integer(1))
+      kept = kept,
+      paths = lapply(kept, function(i) path[i]),
+      files = vapply(kept, function(i) length(unique(file_of(i))), integer(1)),
+      paths_n = vapply(kept, function(i) length(unique(path[i])), integer(1)),
+      sums = vapply(kept, function(i) length(unique(checksum[i])), integer(1)),
+      gone = vapply(seq_along(rows), function(k) {
+        length(setdiff(unique(path[rows[[k]]]), path[kept[[k]]]))
+      }, integer(1))
     )
   }
-  bytes <- groups(checksum, function(i) length(unique(file[i])) > 1L)
-  same <- groups(file, function(i) length(unique(path[i])) > 1L)
-  names_ <- groups(name, function(i) length(unique(path[i])) > 1L && length(unique(checksum[i])) > 1L)
-  first <- function(g, v) vapply(g$rows, function(i) v[i[[1]]], character(1))
+  bytes <- groups(checksum, function(i) n_files(i) > 1L)
+  # Paths reaching one file: only paths on this machine can be known to.
+  same <- groups(ifelse(here, file, paste0("path:", path)), function(i) all(here[i]) && length(unique(path[i])) > 1L)
+  names_ <- groups(name, function(i) n_files(i) > 1L && length(unique(checksum[i])) > 1L)
+  first <- function(g, v) vapply(g$kept, function(i) v[i[[1]]], character(1))
+  gone <- function(g) {
+    ifelse(g$gone == 0L, "", sprintf(
+      "; %d other path%s listed no longer exist%s", g$gone,
+      ifelse(g$gone == 1L, "", "s"), ifelse(g$gone == 1L, "s", "")
+    ))
+  }
 
   out <- rbind(
     check_rows(
-      "duplicates", rep("same_bytes", length(bytes$rows)), bytes$paths,
-      detail = sprintf("%d files have the same bytes", bytes$n_files),
+      "duplicates", rep("same_bytes", length(bytes$kept)), bytes$paths,
+      detail = paste0(sprintf("%d files have the same bytes", bytes$files), gone(bytes)),
       key = first(bytes, checksum)
     ),
     check_rows(
-      "duplicates", rep("same_file", length(same$rows)), same$paths,
-      detail = sprintf("one file is reached by %d paths (a link, or a folder listed twice)", same$n_paths),
+      "duplicates", rep("same_file", length(same$kept)), same$paths,
+      detail = sprintf("one file is reached by %d paths (a link, or a folder listed twice)", same$paths_n),
       key = first(same, checksum)
     ),
     check_rows(
-      "duplicates", rep("same_name", length(names_$rows)), names_$paths,
-      detail = sprintf(
+      "duplicates", rep("same_name", length(names_$kept)), names_$paths,
+      detail = paste0(sprintf(
         "%d files are named %s, with %d different checksums",
-        names_$n_paths, first(names_, name), names_$n_sums
-      ),
+        names_$files, first(names_, name), names_$sums
+      ), gone(names_)),
       key = first(names_, name)
     )
   )

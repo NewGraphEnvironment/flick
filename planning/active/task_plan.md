@@ -103,7 +103,7 @@ Problem codes:
 required, no default. `sites` the sites expected; the sites checked are those plus every
 linked site. `sites` with links from more than one project is a classed error.
 
-- [ ] Tests first, `tests/testthat/test-flk_check_views.R`, links made with a table rule:
+- [x] Tests first, `tests/testthat/test-flk_check_views.R`, links made with a table rule:
   - a site id that is not a number (`site_a`, `"07a"`, `"007"`) is reported under its own name;
   - a site named in `sites` with no photos is a `site_empty` row;
   - a missing view is a `view_missing` row with no paths;
@@ -119,8 +119,8 @@ linked site. `sites` with links from more than one project is a classed error.
   - the three functions' results `rbind()` together (17);
   - `views` missing, empty or NA is an error; no default list anywhere in the code;
   - a site with every view gives no row; zero links and no `sites` gives zero rows.
-- [ ] `R/flk_check_views.R` with example (a table rule over the fixtures).
-- [ ] Document, tests green.
+- [x] `R/flk_check_views.R` with example (a table rule over the fixtures).
+- [x] Document, tests green.
 
 ## Phase 4: package text
 

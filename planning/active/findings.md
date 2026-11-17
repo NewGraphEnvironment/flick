@@ -101,7 +101,7 @@ one gives no row; with the guard removed it is a `same_name` row.
 | 1 | 2 | 2 | 0 | — |
 | 2 | 2 | 2 | 0 | y (both) |
 | 3 | 2 | 2 | 0 | y (both, inside round 1's file-system read and round 2's drop rule) |
-| 4 | 3 | 1 so far | 0 | y (1 and 2, inside the file-system read) |
+| 4 | 3 | 3 (1 by fix, 2 by removing the disk read) | 0 | y (1 and 2, inside the file-system read) |
 
 Round 1 (`review-round1.md`):
 1. A link to a file, or a folder listed twice, read as copies ("2 files have the same
@@ -194,6 +194,20 @@ is read from `x` (a snapshot, from the index's directory and machine) and again 
 now, from wherever the check runs, and nothing can make the two agree in every case: case 2
 is undetectable. Rounds 2 to 4 each found a defect inside the previous fix to this read. The
 fork went to the owner (below) instead of a fifth guard.
+
+### Owner decision after round 4 (2026-11-17): rows only
+
+Asked whether the duplicate check should keep reading the disk or read the rows only; the
+owner chose **rows only**. `flk_check_duplicates()` no longer calls `fs::file_info()`: it
+counts paths, joins one path written two ways from its text (`fs::path_norm()`, measured
+lexical: it leaves a link and a missing path as written), and reports that as `same_path`
+(was `same_file`), only where the spellings share one checksum. A symbolic link to a file is
+a second path with its target's bytes, documented with a warning to check before deleting;
+recording links is the index's job, filed as #11 and attached to soul#605's
+package-boundaries track. This removes round 4's findings 1 and 2, and rounds 2 and 3's
+context cases, with the read that caused them: a test now runs one row set from two working
+directories and after deleting the files, and gets one answer. Mutations: normalisation
+removed (5 red), one-checksum rule removed (1 red).
 
 ## Errors Encountered
 

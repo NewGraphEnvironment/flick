@@ -101,6 +101,7 @@ one gives no row; with the guard removed it is a `same_name` row.
 | 1 | 2 | 2 | 0 | — |
 | 2 | 2 | 2 | 0 | y (both) |
 | 3 | 2 | 2 | 0 | y (both, inside round 1's file-system read and round 2's drop rule) |
+| 4 | 3 | 1 so far | 0 | y (1 and 2, inside the file-system read) |
 
 Round 1 (`review-round1.md`):
 1. A link to a file, or a folder listed twice, read as copies ("2 files have the same
@@ -175,6 +176,24 @@ tests:
 | `flk_check_read()`, `flk_check_views()` | read no file system; depend on `x` alone |
 | roxygen example `flk_check_duplicates.R:55` | shortens after the check, for display |
 | README index example (`x$path <- sub(...)`) and check example | check example re-reads `x` first (fixed) |
+
+Round 4 (`review-round4.md`), all reproduced with the reviewer's probes (`scratchpad/r4/`):
+1. A path found now at a different file than the one indexed (same layout, `b/IMG.jpg` now a
+   link to `a/IMG.jpg`) takes that file's identity: a real name clash gives 0 rows, and with a
+   third photo the sentence reads "2 files ..., with 3 different checksums".
+2. The reverse: two indexed copies, one path now a link to the other, give `same_file` only,
+   and the duplicate is relabelled. Checksums and sizes agree, so no guard on `x` can see it.
+3. A blank checksum, site or view (a CSV round trip writes NA as "") was read as a value: blank
+   checksums formed one `same_bytes` group and `flk_check_read()` reported none as unreadable.
+   **Fixed:** `check_text()` in `R/check.R` reads a blank as missing, used for `checksum`,
+   `media_type`, `problem`, `site` and `view` across the family; tests red before the fix
+   (read 2, duplicates 1, views 2).
+
+Mechanism of 1 and 2, and of rounds 2 and 3: one fact derived twice. Which file a path is,
+is read from `x` (a snapshot, from the index's directory and machine) and again from the disk
+now, from wherever the check runs, and nothing can make the two agree in every case: case 2
+is undetectable. Rounds 2 to 4 each found a defect inside the previous fix to this read. The
+fork went to the owner (below) instead of a fifth guard.
 
 ## Errors Encountered
 

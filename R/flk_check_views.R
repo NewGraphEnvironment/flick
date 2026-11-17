@@ -70,10 +70,10 @@ flk_check_views <- function(x, links, views, sites = NULL) {
   }
 
   path <- as.character(x$path)
-  held <- as.character(x$checksum)
-  sum_ <- as.character(links$checksum)
-  site <- as.character(links$site)
-  view <- as.character(links$view)
+  held <- check_text(x$checksum)
+  sum_ <- check_text(links$checksum)
+  site <- check_text(links$site)
+  view <- check_text(links$view)
   project <- if ("project" %in% names(links)) as.character(links$project) else rep(NA_character_, length(sum_))
 
   stray <- unique(sum_[is.na(sum_) | !sum_ %in% held[!is.na(held)]])

@@ -249,3 +249,8 @@ test_that("the family's results bind together", {
   expect_setequal(unique(both$check), c("read", "duplicates"))
   expect_type(both$paths, "list")
 })
+
+test_that("blank checksums, as a CSV round trip writes them, are not one group", {
+  x <- data.frame(path = c("a.jpg", "b.jpg"), checksum = c("", ""), size = 10)
+  expect_identical(nrow(flk_check_duplicates(x)), 0L)
+})

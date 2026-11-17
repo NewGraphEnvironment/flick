@@ -38,14 +38,15 @@ flk_check_read <- function(x) {
   n <- length(path)
   col <- function(name, na) if (name %in% names(x)) x[[name]] else rep(na, n)
   size <- as.double(col("size", NA_real_))
-  media_type <- as.character(col("media_type", "known"))
-  said <- as.character(col("problem", NA_character_))
+  media_type <- check_text(col("media_type", "known"))
+  said <- check_text(col("problem", NA_character_))
+  checksum <- check_text(x$checksum)
 
   problem <- rep(NA_character_, n)
   problem[!is.na(said)] <- "metadata"
   problem[is.na(media_type)] <- "not_a_photo"
   problem[!is.na(size) & size == 0] <- "empty"
-  problem[is.na(x$checksum)] <- "unreadable"
+  problem[is.na(checksum)] <- "unreadable"
 
   fallback <- c(
     unreadable = "the file could not be read",

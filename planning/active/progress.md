@@ -15,3 +15,4 @@
 - Code-check round 1: 2 findings, both fixed (same_file by device and inode; views test reaches the de-duplication)
 - Code-check round 2: 2 findings inside round 1's fix, both fixed; enumeration of every file count in the family (findings.md) found one wording fix in flk_check_read()
 - Code-check round 3: 2 findings inside the earlier fixes, both fixed; round 2's drop rule reversed; README example fixed; enumeration 2 (findings.md)
+- Code-check round 4: 3 findings; blank values fixed (check_text); the file-system read in flk_check_duplicates() put to the owner as a design fork

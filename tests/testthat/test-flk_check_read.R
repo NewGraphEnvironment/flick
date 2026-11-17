@@ -74,3 +74,16 @@ test_that("x without a path or checksum column is refused", {
   expect_error(flk_check_read(data.frame(path = "a")), class = "flick_error_x")
   expect_error(flk_check_read("a"))
 })
+
+test_that("a blank, as a CSV round trip writes a missing value, is missing", {
+  x <- data.frame(
+    path = c("a.jpg", "b.jpg", "c.jpg"),
+    checksum = c("", " ", strrep("a", 64)),
+    size = 10,
+    media_type = c("image/jpeg", "image/jpeg", ""),
+    problem = c("", "", "")
+  )
+  y <- flk_check_read(x)
+  expect_identical(y$problem, c("not_a_photo", "unreadable", "unreadable"))
+  expect_identical(unlist(y$paths), c("c.jpg", "a.jpg", "b.jpg"))
+})

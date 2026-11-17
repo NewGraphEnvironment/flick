@@ -63,3 +63,11 @@ check_need <- function(x, cols, arg = "x") {
   }
   invisible(x)
 }
+
+# A text column as character, with a blank (empty or only spaces) read as missing: a CSV
+# round trip (`write.csv(na = "")`, `data.table::fwrite()`) brings a missing value back as "".
+check_text <- function(v) {
+  v <- as.character(v)
+  v[!is.na(v) & !nzchar(trimws(v))] <- NA_character_
+  v
+}

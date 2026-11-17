@@ -163,3 +163,19 @@ test_that("the family's three results bind together", {
   expect_identical(names(all), names(flick:::flk_proto_checks(0L)))
   expect_type(all$paths, "list")
 })
+
+test_that("a blank site or view, as a CSV round trip writes one, is missing", {
+  s <- views_setup(data.frame(
+    file = c("photos/site_a/IMG_0001.JPG", "/IMG_0002.JPG"),
+    site = "site_a", view = c("upstream", "downstream")
+  ))
+  links <- s$links
+  links$site[links$view == "downstream"] <- ""
+  links$view[links$view == "upstream"] <- ""
+  y <- flk_check_views(s$x, links, views = c("upstream", "downstream"))
+  expect_true(all(c("no_site", "no_view") %in% y$problem))
+  expect_false("" %in% c(y$site, y$view))
+  stray <- s$links
+  stray$checksum[1] <- ""
+  expect_error(flk_check_views(s$x, stray, views = "upstream"), class = "flick_error_links")
+})

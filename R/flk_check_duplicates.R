@@ -66,7 +66,7 @@ flk_check_duplicates <- function(x, ignore_case = TRUE) {
   chk::chk_flag(ignore_case)
 
   path <- as.character(x$path)
-  checksum <- as.character(x$checksum)
+  checksum <- check_text(x$checksum)
   keep <- !is.na(checksum)
   if ("size" %in% names(x)) keep <- keep & !(!is.na(x$size) & x$size == 0)
   path <- path[keep]

@@ -2845,9 +2845,9 @@ its own.
 
 *10 lines of evidence for this rule are in `conventions/newgraph.md`.*
 
-### Two Claude logins
+### Claude logins
 
-Each Mac runs Claude under two logins (kdot README, "Two Claude logins"). The `Claude login:` line at session start names yours, and cloud sessions, artifacts, routines and Remote Control belong to it. "Swap `<tmux session>` to `<login>`" or "swap yourself" means `~/Projects/repo/kdot/bin/claude_swap.sh <session> <login>` (or `--self <login>`, then end the turn): report the URL and name it prints, and that the other account's app now lists the session. If it refuses, give the reason and leave the swap to the owner. Never `claude -c` by hand where both logins have sessions in one repo, and name no account in repo text.
+Each Mac runs Claude under three logins (kdot README, "Claude logins"). The `Claude login:` line at session start names yours by a neutral label (`default`, `second`, `third`), and cloud sessions, artifacts, routines and Remote Control belong to it. "Swap `<tmux session>` to `<login>`" or "swap yourself" means `~/Projects/repo/kdot/bin/claude_swap.sh <session> <login>` (or `--self <login>`, then end the turn): report the URL and name it prints, and that the target account's app now lists the session. If it refuses, give the reason and leave the swap to the owner. Never `claude -c` by hand where two logins have sessions in one repo, and name no account in repo text.
 
 ## Naming Conventions
 

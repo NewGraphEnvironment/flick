@@ -124,12 +124,12 @@ linked site. `sites` with links from more than one project is a classed error.
 
 ## Phase 4: package text
 
-- [ ] `NEWS.md` line for the `check` family (#5).
-- [ ] README: a short `check` example with its real output after the index one (run it, paste
+- [x] `NEWS.md` line for the `check` family (#5).
+- [x] README: a short `check` example with its real output after the index one (run it, paste
   output), and a sentence on what the family reports.
-- [ ] `research/boundary.md`: the four fpr rows name the function that now covers each job;
+- [x] `research/boundary.md`: the four fpr rows name the function that now covers each job;
   `**Verified:**` line updated.
-- [ ] CLAUDE.md Repository Context: "the `index` family exists" becomes `index` and `check`
+- [x] CLAUDE.md Repository Context: "the `index` family exists" becomes `index` and `check`
   (above-marker edit, one sentence).
 - [ ] `pkgdown::check_pkgdown()` (the Check section already selects `flk_check_`),
   `lintr::lint_package()` per file against main, `devtools::check()` 0/0/0.

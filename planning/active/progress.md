@@ -6,3 +6,4 @@
 - Created branch `5-flk-check-report-missing-views-duplicate` off origin/main (7755210)
 - Scaffolded PWF baseline from issue #5 with approved phases
 - Next: start Phase 1
+- Phase 1: `R/check.R` (the shared shape: `flk_proto_checks()`, `check_rows()`, `check_order()`, `check_need()`) and `flk_check_read()`; 27 expectations green

@@ -65,7 +65,7 @@ Problem codes:
 
 ## Phase 1: shared shape and `flk_check_read()`
 
-- [ ] Tests first, `tests/testthat/test-flk_check_read.R`, on `flk_index_read()` of the fixtures:
+- [x] Tests first, `tests/testthat/test-flk_check_read.R`, on `flk_index_read()` of the fixtures:
   - every row with a `problem`, no checksum or no media type is a row: `empty.jpg` (`empty`),
     `not_an_image.jpg` (`not_a_photo`), `no_exif.jpg`, `png_named.jpg`, `truncated.jpg`
     (`metadata`), each with its path and the index's text;
@@ -73,9 +73,9 @@ Problem codes:
   - clean fixtures give zero rows with the full set of columns and types (identical to
     `flk_proto_checks(0)`);
   - `x` without `path` is a classed error `flick_error_x`.
-- [ ] `R/check.R`: `flk_proto_checks()` and a row-building helper used by all three functions.
-- [ ] `R/flk_check_read.R`, roxygen with a runnable example on the fixtures.
-- [ ] `devtools::document()`, tests green.
+- [x] `R/check.R`: `flk_proto_checks()` and a row-building helper used by all three functions.
+- [x] `R/flk_check_read.R`, roxygen with a runnable example on the fixtures.
+- [x] `devtools::document()`, tests green.
 
 ## Phase 2: `flk_check_duplicates(x, ignore_case = TRUE)`
 

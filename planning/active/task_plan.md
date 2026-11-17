@@ -131,12 +131,12 @@ linked site. `sites` with links from more than one project is a classed error.
   `**Verified:**` line updated.
 - [x] CLAUDE.md Repository Context: "the `index` family exists" becomes `index` and `check`
   (above-marker edit, one sentence).
-- [ ] `pkgdown::check_pkgdown()` (the Check section already selects `flk_check_`),
+- [x] `pkgdown::check_pkgdown()` (the Check section already selects `flk_check_`),
   `lintr::lint_package()` per file against main, `devtools::check()` 0/0/0.
 
 ## Validation
 
-- [ ] Tests pass
+- [x] Tests pass
 - [ ] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion

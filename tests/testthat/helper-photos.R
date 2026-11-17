@@ -29,3 +29,17 @@ exiftool_edit <- function(file, args) {
   if (!is.null(attr(res, "status")) && attr(res, "status") != 0) stop(paste(res, collapse = "\n"))
   invisible(file)
 }
+
+# Index rows for a copy of the fixtures, and links from a table rule placing the files whose
+# paths end with `placed$file` at `placed$site` and `placed$view`.
+views_setup <- function(placed, photos = NULL, env = parent.frame()) {
+  if (is.null(photos)) photos <- photos_copy(env) # removed when the calling test ends
+  x <- flk_index_read(photos)
+  rule <- data.frame(
+    path = vapply(placed$file, function(f) row_of(x, f)$path, character(1)),
+    site = placed$site,
+    view = placed$view
+  )
+  links <- suppressWarnings(flk_index_link(x, "example", rule))
+  list(x = x, links = links, photos = photos)
+}

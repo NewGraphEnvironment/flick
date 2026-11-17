@@ -172,3 +172,16 @@ a media table but a media table cannot stand in for flick's rows.
 `check` finds duplicates and returns them as rows. flick does not delete them (owner,
 2026-11-16): deleting is the one job here that destroys a file, and the old function did it
 without a record. What to do with a duplicate is the caller's decision.
+
+## Checks read rows, never the disk
+
+The `check` family reads the rows the `index` family returns and nothing else (owner,
+2026-11-17, #5). The disk is read once, by the index; a check that read it again would read
+it from another working directory, machine or moment than the rows were, and in #5's review
+each of three rounds found a case where the two disagreed: a relative path checked from
+elsewhere, a moved file, a path that had come to lead to another file. One case cannot be
+detected at all: two indexed copies, one of which has since been replaced by a link to the
+other. So `flk_check_duplicates()` counts paths, joins only what a path's text shows (a `.`
+segment, a repeated `/`; never `..`, which leads elsewhere through a link), and documents
+that a symbolic link to a file reads as a second path with its target's bytes. Telling a
+link from a copy is the index's to record (#11).

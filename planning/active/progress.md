@@ -11,3 +11,4 @@
 - Phase 3: `flk_check_views()` with `no_view`, paths across sites, stray-link error and the `rbind()` test; a helper bug (temp copy removed when the helper returned) fixed in the test file
 - Mutation checks: 10 guards, 9 red at first; the survivor's test added (findings.md)
 - Phase 4 text: NEWS, README check example (output from a run, compared with /usr/bin/diff -b), boundary.md fpr rows, CLAUDE.md context bullet
+- Checks: check_pkgdown clean; lints 0 on main, 0 on the branch after fixes (reinstalled first); devtools::check 0/0/0; 346 expectations, 0 failed, 0 skipped (ExifTool present)

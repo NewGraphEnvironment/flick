@@ -11,7 +11,7 @@ flk_check_read(x)
 \code{size}, \code{media_type} and \code{problem} columns are used where it has them.}
 }
 \value{
-A \link[tibble:tibble]{tibble::tibble} with one row per file not fully read, in the shape every
+A \link[tibble:tibble]{tibble::tibble} with one row per row of \code{x} not fully read, in the shape every
 \verb{flk_check_*()} function returns, so their results bind with \code{rbind()}:
 \itemize{
 \item \code{check}: \code{"read"}.
@@ -24,11 +24,13 @@ A \link[tibble:tibble]{tibble::tibble} with one row per file not fully read, in 
 none.
 }
 
-A file is reported once, under the first of those codes that applies. Rows are ordered
-by \code{problem}, then path. Nothing is printed, moved or deleted.
+A row of \code{x} is reported once, under the first of those codes that applies. One file
+listed under two paths (a link, or a folder listed twice) is two rows here;
+\code{\link[=flk_check_duplicates]{flk_check_duplicates()}} reports the paths as one file. Rows are ordered by \code{problem},
+then path. Nothing is printed, moved or deleted.
 }
 \description{
-Turns the rows of \code{\link[=flk_index_read]{flk_index_read()}} into one problem row for each file whose bytes or
+Turns the rows of \code{\link[=flk_index_read]{flk_index_read()}} into one problem row for each listed file whose bytes or
 metadata were not read: a file that could not be opened, an empty file, a file that is
 not an image or video, and a photo whose metadata is missing or could not be read. Every
 such file is a row, so a file is never left out of a report because it failed.

@@ -164,10 +164,38 @@ test_that("a folder listed twice is the same files, not copies of them", {
   expect_identical(nrow(dupes_of(y, "same_file")), 2L)
 })
 
-test_that("a path that no longer exists counts as its own file", {
+test_that("rows whose paths are not on this machine are judged by path", {
   rows <- data.frame(path = c("gone/a.jpg", "gone/b.jpg"), checksum = strrep("a", 64))
   y <- flk_check_duplicates(rows)
   expect_identical(y$problem, "same_bytes")
+})
+
+test_that("a path that is gone, beside one that is not, is no copy and is not listed", {
+  photos <- photos_copy()
+  x <- flk_index_read(file.path(photos, "site_a"))
+  old <- file.path(photos, "site_a", "IMG_0002.JPG")
+  new <- file.path(photos, "site_b", "IMG_0002_moved.JPG")
+  file.rename(old, new)
+  # A stale row for the old path, and a row for the file where it is now.
+  stale <- rbind(x, flk_index_read(new))
+  expect_identical(nrow(flk_check_duplicates(stale)), 0L)
+
+  # With a real copy as well: two files, and the gone path named only in the detail.
+  copy <- file.path(photos, "site_c", "copy.jpg")
+  file.copy(new, copy)
+  y <- flk_check_duplicates(rbind(stale, flk_index_read(copy)))
+  expect_identical(y$problem, "same_bytes")
+  expect_identical(y$paths[[1]], sort(c(new, copy), method = "radix"))
+  expect_match(y$detail, "^2 files have the same bytes; 1 other path listed no longer exists$")
+})
+
+test_that("a name shared by paths that reach one file counts that file once", {
+  photos <- photos_copy()
+  site_a <- file.path(photos, "site_a")
+  x <- flk_index_read(c(site_a, file.path(site_a, "."), file.path(photos, "resized")))
+  y <- dupes_of(flk_check_duplicates(x), "same_name")
+  expect_match(y$detail, "^2 files are named img_0001.jpg, with 2 different checksums$")
+  expect_length(y$paths[[1]], 3L)
 })
 
 test_that("bad arguments are refused", {

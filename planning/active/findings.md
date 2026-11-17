@@ -99,6 +99,7 @@ one gives no row; with the guard removed it is a `same_name` row.
 | Round | Findings | Fixed | Accepted | Inside previous fix? |
 |-------|----------|-------|----------|----------------------|
 | 1 | 2 | 2 | 0 | — |
+| 2 | 2 | 2 | 0 | y (both) |
 
 Round 1 (`review-round1.md`):
 1. A link to a file, or a folder listed twice, read as copies ("2 files have the same
@@ -111,6 +112,33 @@ Round 1 (`review-round1.md`):
    `unique()`, because `flk_index_link()` de-duplicates first. Reproduced (13 blocks green with
    it removed). The test now also passes two link rows for one photo (two form records); red
    with the `unique()` removed.
+
+Round 2 (`review-round2.md`), both inside round 1's fix:
+1. A path that no longer exists was counted as a file, so a stale row beside the moved file
+   read "2 files have the same bytes" (reproduced). Decided (agent, check behaviour, not
+   stored data): in a group where any path exists, a gone path is no copy: it is left out of
+   `paths` and counted in `detail` ("1 other path listed no longer exists"); where no path
+   exists on this machine, paths stand for files as before. Red with the rule removed (3).
+2. The `same_name` sentence still counted paths ("3 files" for 2; reproduced). Now every
+   count and path list comes from one `members()` rule. Red with paths counted (1).
+
+### Enumeration (mechanism: a count or list of "files" taken from path strings)
+
+Every count and every sentence naming files, photos or paths in the family
+(`grep -n -E 'sprintf\(|"[^"]*(file|photo|path)[^"]*"'` over `R/flk_check_*.R`, plus the
+row-count claims in roxygen, README and NEWS):
+
+| place | counts | verdict |
+|---|---|---|
+| duplicates `same_bytes` detail and `paths` | files via `members()`, gone paths left out | correct (round 2) |
+| duplicates `same_file` detail | distinct paths in a group all on this machine | correct: paths are what it counts |
+| duplicates `same_name` detail and `paths` | files and checksums via `members()` | correct (round 2) |
+| views `no_site`, `no_view`, `view_repeated` | distinct checksums, called photos | correct: a photo is its bytes (the index's link contract) |
+| views `paths` | every path in `x` holding the bytes | accepted contract, documented |
+| read: "one row per file not fully read" | rows of `x` | wrong: a folder listed twice gave 10 rows for 5 files (probe). Wording fixed to one row per row of `x`, pointing to `same_file` |
+| README, NEWS: "one row per problem, with the files it concerns" | rows per problem | correct |
+
+Nothing else counts files.
 
 ## Errors Encountered
 

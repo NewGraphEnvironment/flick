@@ -1,6 +1,6 @@
 #' Report the files that were not fully read
 #'
-#' Turns the rows of [flk_index_read()] into one problem row for each file whose bytes or
+#' Turns the rows of [flk_index_read()] into one problem row for each listed file whose bytes or
 #' metadata were not read: a file that could not be opened, an empty file, a file that is
 #' not an image or video, and a photo whose metadata is missing or could not be read. Every
 #' such file is a row, so a file is never left out of a report because it failed.
@@ -8,7 +8,7 @@
 #' @param x A data frame from [flk_index_read()], or any with `path` and `checksum`. Its
 #'   `size`, `media_type` and `problem` columns are used where it has them.
 #'
-#' @return A [tibble::tibble] with one row per file not fully read, in the shape every
+#' @return A [tibble::tibble] with one row per row of `x` not fully read, in the shape every
 #'   `flk_check_*()` function returns, so their results bind with `rbind()`:
 #'
 #'   - `check`: `"read"`.
@@ -20,8 +20,10 @@
 #'   - `detail`: the `problem` text from [flk_index_read()], or a sentence where `x` has
 #'     none.
 #'
-#'   A file is reported once, under the first of those codes that applies. Rows are ordered
-#'   by `problem`, then path. Nothing is printed, moved or deleted.
+#'   A row of `x` is reported once, under the first of those codes that applies. One file
+#'   listed under two paths (a link, or a folder listed twice) is two rows here;
+#'   [flk_check_duplicates()] reports the paths as one file. Rows are ordered by `problem`,
+#'   then path. Nothing is printed, moved or deleted.
 #' @export
 #'
 #' @examples

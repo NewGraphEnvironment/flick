@@ -50,6 +50,12 @@ test_that("one photo's bytes at two paths at one view is not a repeat", {
     photos
   )
   expect_identical(nrow(flk_check_views(s$x, s$links, views = "upstream")), 0L)
+  # flk_index_link() gives that photo one link; links from two form records give it two, and
+  # it is still one photo.
+  expect_identical(nrow(s$links), 1L)
+  two <- rbind(s$links, s$links)
+  two$record_id <- c(1L, 2L)
+  expect_identical(nrow(flk_check_views(s$x, two, views = "upstream")), 0L)
 })
 
 test_that("a site id that is not a number is reported under its own name", {

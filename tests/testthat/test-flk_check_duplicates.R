@@ -134,6 +134,42 @@ test_that("no duplicates, or no rows, give no rows with every column typed", {
   expect_identical(flk_check_duplicates(x[0, ]), flick:::flk_proto_checks(0L))
 })
 
+test_that("a link to a file is one file reached by two paths, not a duplicate", {
+  skip_on_os("windows")
+  photos <- photos_copy()
+  src <- file.path(photos, "site_a", "IMG_0002.JPG")
+  link <- file.path(photos, "site_b", "linked.jpg")
+  stopifnot(file.symlink(src, link))
+  y <- flk_check_duplicates(flk_index_read(photos))
+  expect_false("same_bytes" %in% y$problem)
+  same <- dupes_of(y, "same_file")
+  expect_identical(nrow(same), 1L)
+  expect_identical(same$paths[[1]], sort(c(src, link), method = "radix"))
+
+  # A real copy beside the link: two files, three paths.
+  copy <- file.path(photos, "site_c", "copy.jpg")
+  file.copy(src, copy)
+  y <- flk_check_duplicates(flk_index_read(photos))
+  bytes <- dupes_of(y, "same_bytes")
+  expect_match(bytes$detail, "^2 files")
+  expect_length(bytes$paths[[1]], 3L)
+  expect_identical(nrow(dupes_of(y, "same_file")), 1L)
+})
+
+test_that("a folder listed twice is the same files, not copies of them", {
+  photos <- photos_copy()
+  site_a <- file.path(photos, "site_a")
+  y <- flk_check_duplicates(flk_index_read(c(site_a, file.path(site_a, "."))))
+  expect_false("same_bytes" %in% y$problem)
+  expect_identical(nrow(dupes_of(y, "same_file")), 2L)
+})
+
+test_that("a path that no longer exists counts as its own file", {
+  rows <- data.frame(path = c("gone/a.jpg", "gone/b.jpg"), checksum = strrep("a", 64))
+  y <- flk_check_duplicates(rows)
+  expect_identical(y$problem, "same_bytes")
+})
+
 test_that("bad arguments are refused", {
   expect_error(flk_check_duplicates(data.frame(path = "a")), class = "flick_error_x")
   expect_error(flk_check_duplicates(data.frame(path = "a", checksum = "b"), ignore_case = NA))

@@ -94,6 +94,24 @@ The survivor: the only no-checksum test had both rows unreadable, so their name 
 one unique checksum (NA) either way. Added: an unreadable file sharing a name with a readable
 one gives no row; with the guard removed it is a `same_name` row.
 
+## Code-check rounds
+
+| Round | Findings | Fixed | Accepted | Inside previous fix? |
+|-------|----------|-------|----------|----------------------|
+| 1 | 2 | 2 | 0 | — |
+
+Round 1 (`review-round1.md`):
+1. A link to a file, or a folder listed twice, read as copies ("2 files have the same
+   bytes" for one file). Reproduced. `flk_check_duplicates()` now counts files by device and
+   inode (`fs::file_info(follow = TRUE)`), and paths reaching one file are a `same_file` row,
+   reported rather than hidden. A path that no longer exists is a file of its own. Tests: a
+   link, a link beside a real copy, a folder listed twice, a missing path; red with the file
+   identity disabled (4 failed, 1 error).
+2. The "one photo at two paths at one view" test could not reach `flk_check_views()`'s
+   `unique()`, because `flk_index_link()` de-duplicates first. Reproduced (13 blocks green with
+   it removed). The test now also passes two link rows for one photo (two form records); red
+   with the `unique()` removed.
+
 ## Errors Encountered
 
 | Error | Resolution |

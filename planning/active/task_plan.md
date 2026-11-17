@@ -33,6 +33,7 @@ comments. CI on main green. crate 0.19.0 installed (flick needs >= 0.17.0; nothi
 - (agent, naming; owner may redirect at approval) `flk_check_read()`,
   `flk_check_duplicates()`, `flk_check_views()`. `read` rather than `unreadable` because a
   file with no EXIF reads fine and is still reported.
+- **Duplicates read the rows only, never the disk** (owner, 2026-11-17, after code-check round 4): paths are counted, one path written two ways is `same_path`, a link to a file is documented, and recording links is #11.
 - (agent) Fixtures unchanged. The burst and identical-copy cases are made in a test's temp
   copy (`photos_copy()`, `file.copy()`, `exiftool_edit()`), so the twelve index fixtures and
   every count in `test-flk_index_read.R` stay as they are.

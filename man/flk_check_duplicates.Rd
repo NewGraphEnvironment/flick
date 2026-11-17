@@ -2,7 +2,7 @@
 % Please edit documentation in R/flk_check_duplicates.R
 \name{flk_check_duplicates}
 \alias{flk_check_duplicates}
-\title{Report files with the same bytes, and files with the same name}
+\title{Report paths with the same bytes, and paths with the same name}
 \usage{
 flk_check_duplicates(x, ignore_case = TRUE)
 }
@@ -16,22 +16,23 @@ compared, a file that is not a photo included.}
 \code{img_0001.jpg} are one name.}
 }
 \value{
-A \link[tibble:tibble]{tibble::tibble} with one row per group of files, in the shape every
+A \link[tibble:tibble]{tibble::tibble} with one row per group of paths, in the shape every
 \verb{flk_check_*()} function returns, so their results bind with \code{rbind()}:
 \itemize{
 \item \code{check}: \code{"duplicates"}.
-\item \code{problem}: \code{"same_bytes"}, two or more files with one checksum; \code{"same_file"}, one
-file reached by two or more paths; or \code{"same_name"}, two or more paths with one file
-name and more than one checksum.
-\item \code{key}: the checksum (\code{same_bytes}, \code{same_file}), or the name (\code{same_name}; lower case
+\item \code{problem}: \code{"same_bytes"}, two or more paths with one checksum; \code{"same_path"}, one
+path written two or more ways; or \code{"same_name"}, two or more paths with one file name
+and more than one checksum.
+\item \code{key}: the checksum (\code{same_bytes}, \code{same_path}), or the name (\code{same_name}; lower case
 when \code{ignore_case}).
-\item \code{paths}: a list column, every path in the group. A \code{same_bytes} group lists every
-path, so a file reached by two paths appears in both its \code{same_file} row and here.
+\item \code{paths}: a list column, every path in the group, as written in \code{x}. A path written two
+ways is in its \code{same_path} row and, under each spelling, in any other row it belongs to.
 \item \code{project}, \code{site}, \code{view}: \code{NA} for this check.
-\item \code{detail}: one sentence saying what the files share.
+\item \code{detail}: one sentence saying what the paths share. Its counts are of paths, one path
+written two ways counted once.
 }
 
-A group of files with one name and one checksum is reported as \code{same_bytes} only. A
+A group of paths with one name and one checksum is reported as \code{same_bytes} only. A
 \code{same_name} group lists every path with that name, so two of them may share bytes and
 also be a \code{same_bytes} row. Rows are ordered by \code{problem}, then \code{key}.
 }
@@ -46,13 +47,13 @@ Files that share a name and differ in bytes are reported separately: an original
 resized copy that kept its name, say. Nothing is wrong with either file, but anything
 that finds a photo by its name cannot tell them apart.
 
-Copies are counted as files, not paths. Two paths that reach one file, a symbolic link
-and the file it points to, or one folder listed twice, are that file, not two copies of
-it: they are reported as \code{same_file}, so deleting one path as a duplicate does not take
-the photo with it. Which file a path reaches is read from the file system when the check
-runs. A path not found from here, whether gone or relative to another working directory,
-is counted as a file of its own and kept in \code{paths}, and the row's \code{detail} says how many
-paths were counted that way: the check cannot tell which it is, so it does not drop them.
+The check reads only the rows, never the disk, so it gives the same answer wherever and
+whenever it runs. It counts paths. One path written two ways, such as a folder listed
+both as \code{photos/site_a} and \code{photos/site_a/.}, is joined from its text and reported as
+\code{same_path}, not as a copy. What the text cannot show is not joined: a symbolic link to
+a file, which \code{\link[=flk_index_read]{flk_index_read()}} lists as a file, is a second path with its target's
+bytes, and so is the same file written once as a relative and once as an absolute path.
+Before deleting a path as a duplicate, check it is not a link to the one kept.
 
 Nothing is deleted or moved: what to do with a duplicate is the caller's decision.
 }

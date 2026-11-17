@@ -109,7 +109,7 @@ test_that("a name group lists every path, including two that share bytes", {
   expect_identical(y$problem, c("same_bytes", "same_name"))
   expect_length(y$paths[[1]], 2L)
   expect_length(y$paths[[2]], 3L)
-  expect_match(y$detail[2], "3 files .* 2 different checksums")
+  expect_identical(y$detail[2], "3 paths are named img_0001.jpg, with 2 different checksums")
 })
 
 test_that("empty and unreadable files are not duplicates of each other", {
@@ -134,106 +134,62 @@ test_that("no duplicates, or no rows, give no rows with every column typed", {
   expect_identical(flk_check_duplicates(x[0, ]), flick:::flk_proto_checks(0L))
 })
 
-test_that("a link to a file is one file reached by two paths, not a duplicate", {
+test_that("a link to a file is a second path with its bytes, as documented", {
+  # The check reads rows, not the disk, so it cannot see a link; the documentation says so.
   skip_on_os("windows")
   photos <- photos_copy()
   src <- file.path(photos, "site_a", "IMG_0002.JPG")
   link <- file.path(photos, "site_b", "linked.jpg")
   stopifnot(file.symlink(src, link))
   y <- flk_check_duplicates(flk_index_read(photos))
-  expect_false("same_bytes" %in% y$problem)
-  same <- dupes_of(y, "same_file")
-  expect_identical(nrow(same), 1L)
-  expect_identical(same$paths[[1]], sort(c(src, link), method = "radix"))
-
-  # A real copy beside the link: two files, three paths.
-  copy <- file.path(photos, "site_c", "copy.jpg")
-  file.copy(src, copy)
-  y <- flk_check_duplicates(flk_index_read(photos))
   bytes <- dupes_of(y, "same_bytes")
-  expect_match(bytes$detail, "^2 files")
-  expect_length(bytes$paths[[1]], 3L)
-  expect_identical(nrow(dupes_of(y, "same_file")), 1L)
+  expect_identical(bytes$paths[[1]], sort(c(src, link), method = "radix"))
+  expect_identical(bytes$detail, "2 paths have the same bytes")
 })
 
-test_that("a folder listed twice is the same files, not copies of them", {
+test_that("a folder listed twice is one path written two ways, not copies", {
   photos <- photos_copy()
   site_a <- file.path(photos, "site_a")
   y <- flk_check_duplicates(flk_index_read(c(site_a, file.path(site_a, "."))))
   expect_false("same_bytes" %in% y$problem)
-  expect_identical(nrow(dupes_of(y, "same_file")), 2L)
+  same <- dupes_of(y, "same_path")
+  expect_identical(nrow(same), 2L)
+  expect_identical(lengths(same$paths), c(2L, 2L))
+  expect_match(same$detail, "^one path is written 2 ways")
 })
 
-test_that("rows whose paths are not on this machine are judged by path", {
+test_that("rows are judged by their text, so a path gone from disk still counts", {
   rows <- data.frame(path = c("gone/a.jpg", "gone/b.jpg"), checksum = strrep("a", 64))
   y <- flk_check_duplicates(rows)
   expect_identical(y$problem, "same_bytes")
+  expect_identical(y$detail, "2 paths have the same bytes")
 })
 
-test_that("a path not found from here is counted as a file, kept, and said so", {
-  # The check cannot tell a path that is gone from one it cannot reach from this working
-  # directory, so it does not drop it: it counts it as a file of its own and says so.
-  photos <- photos_copy()
-  x <- flk_index_read(file.path(photos, "site_a"))
-  old <- file.path(photos, "site_a", "IMG_0002.JPG")
-  new <- file.path(photos, "site_b", "IMG_0002_moved.JPG")
-  file.rename(old, new)
-  y <- flk_check_duplicates(rbind(x, flk_index_read(new)))
-  expect_identical(y$problem, "same_bytes")
-  expect_identical(y$paths[[1]], sort(c(old, new), method = "radix"))
-  expect_match(
-    y$detail,
-    "^2 files have the same bytes, counting 1 path not found from here as a file of its own$"
-  )
-})
-
-test_that("relative paths checked from another working directory are not dropped", {
+test_that("the answer does not depend on the working directory or the disk", {
   photos <- photos_copy()
   card <- withr::local_tempdir()
   file.copy(file.path(photos, "site_a", "IMG_0002.JPG"), file.path(card, "DSC_0002.JPG"))
   x <- withr::with_dir(dirname(photos), flk_index_read(c("photos/site_a", card), contains = "0002"))
   expect_true("photos/site_a/IMG_0002.JPG" %in% x$path)
   here <- withr::with_dir(dirname(photos), flk_check_duplicates(x))
-  elsewhere <- withr::with_dir(card, flk_check_duplicates(x))
   expect_identical(here$problem, "same_bytes")
-  expect_identical(elsewhere$problem, "same_bytes")
-  expect_identical(elsewhere$paths, here$paths)
-  expect_match(here$detail, "^2 files have the same bytes$")
-  expect_match(elsewhere$detail, "counting 1 path not found from here")
+  expect_identical(withr::with_dir(card, flk_check_duplicates(x)), here)
+  unlink(photos, recursive = TRUE)
+  expect_identical(flk_check_duplicates(x), here)
 })
 
-test_that("a file id too large for a double is not trusted to tell files apart", {
-  photos <- photos_copy()
-  a <- file.path(photos, "site_a", "IMG_0002.JPG")
-  b <- file.path(photos, "site_b", "copy.jpg")
-  file.copy(a, b)
-  x <- flk_index_read(c(a, b))
-  # Two files whose 64-bit ids round to one double.
-  big <- function(path, fail = TRUE, follow = FALSE) {
-    tibble::tibble(path = path, device_id = 1, inode = 2^53)
-  }
-  testthat::local_mocked_bindings(file_info = big, .package = "fs")
-  y <- flk_check_duplicates(x)
-  expect_identical(y$problem, "same_bytes")
-  expect_match(y$detail, "^2 files")
+test_that("one path written two ways with two checksums is not joined", {
+  # Two snapshots of one path, read at different times: not one file with one set of bytes.
+  rows <- data.frame(path = c("a/x.jpg", "a/./x.jpg"), checksum = c(strrep("a", 64), strrep("b", 64)))
+  expect_false("same_path" %in% flk_check_duplicates(rows)$problem)
 })
 
-test_that("paths with different bytes are never one file, whatever their ids say", {
-  photos <- photos_copy()
-  x <- flk_index_read(file.path(photos, "site_a"))
-  same_id <- function(path, fail = TRUE, follow = FALSE) {
-    tibble::tibble(path = path, device_id = 1, inode = 7)
-  }
-  testthat::local_mocked_bindings(file_info = same_id, .package = "fs")
-  expect_false("same_file" %in% flk_check_duplicates(x)$problem)
-})
-
-test_that("a name shared by paths that reach one file counts that file once", {
+test_that("a name shared by two spellings of one path counts it once", {
   photos <- photos_copy()
   site_a <- file.path(photos, "site_a")
   x <- flk_index_read(c(site_a, file.path(site_a, "."), file.path(photos, "resized")))
   y <- dupes_of(flk_check_duplicates(x), "same_name")
-  expect_match(y$detail, "^2 files are named img_0001.jpg, with 2 different checksums$")
+  expect_identical(y$detail, "2 paths are named img_0001.jpg, with 2 different checksums")
   expect_length(y$paths[[1]], 3L)
 })
 

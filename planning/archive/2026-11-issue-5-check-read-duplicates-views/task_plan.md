@@ -139,8 +139,8 @@ linked site. `sites` with links from more than one project is a classed error.
 
 - [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`): 5 rounds, ended on an enumeration (findings.md)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 - Each issue test fails against the old behaviour it names; for each guard (no default views,

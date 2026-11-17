@@ -25,9 +25,8 @@ file reached by two or more paths; or \code{"same_name"}, two or more paths with
 name and more than one checksum.
 \item \code{key}: the checksum (\code{same_bytes}, \code{same_file}), or the name (\code{same_name}; lower case
 when \code{ignore_case}).
-\item \code{paths}: a list column, every path in the group that exists (see above). A
-\code{same_bytes} group lists every such path, so a file reached by two paths appears in
-both its \code{same_file} row and here.
+\item \code{paths}: a list column, every path in the group. A \code{same_bytes} group lists every
+path, so a file reached by two paths appears in both its \code{same_file} row and here.
 \item \code{project}, \code{site}, \code{view}: \code{NA} for this check.
 \item \code{detail}: one sentence saying what the files share.
 }
@@ -51,9 +50,9 @@ Copies are counted as files, not paths. Two paths that reach one file, a symboli
 and the file it points to, or one folder listed twice, are that file, not two copies of
 it: they are reported as \code{same_file}, so deleting one path as a duplicate does not take
 the photo with it. Which file a path reaches is read from the file system when the check
-runs. A path that no longer exists, in a group where another path does, is not a copy:
-it is left out of the group's \code{paths} and counted in its \code{detail}. Where no path in a
-group exists on this machine (rows read elsewhere), each path stands for a file.
+runs. A path not found from here, whether gone or relative to another working directory,
+is counted as a file of its own and kept in \code{paths}, and the row's \code{detail} says how many
+paths were counted that way: the check cannot tell which it is, so it does not drop them.
 
 Nothing is deleted or moved: what to do with a duplicate is the caller's decision.
 }

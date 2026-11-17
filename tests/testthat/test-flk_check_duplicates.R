@@ -210,3 +210,21 @@ test_that("blank checksums, as a CSV round trip writes them, are not one group",
   x <- data.frame(path = c("a.jpg", "b.jpg"), checksum = c("", ""), size = 10)
   expect_identical(nrow(flk_check_duplicates(x)), 0L)
 })
+
+test_that("only `.` and repeated slashes are joined; `..` is kept as written", {
+  # `x/..` names another folder when `x` is a link, so the text cannot show where it leads.
+  sum_ <- strrep("a", 64)
+  rows <- data.frame(
+    path = c("d/a.jpg", "d/./a.jpg", "d//a.jpg", "./d/a.jpg", "d/lnk/../a.jpg"),
+    checksum = sum_
+  )
+  y <- flk_check_duplicates(rows)
+  same <- dupes_of(y, "same_path")
+  expect_identical(same$paths[[1]], sort(c("d/a.jpg", "d/./a.jpg", "d//a.jpg", "./d/a.jpg"), method = "radix"))
+  bytes <- dupes_of(y, "same_bytes")
+  expect_identical(bytes$detail, "2 paths have the same bytes")
+  expect_true("d/lnk/../a.jpg" %in% bytes$paths[[1]])
+  # An absolute path keeps its root.
+  abs <- data.frame(path = c("/d/a.jpg", "d/a.jpg"), checksum = sum_)
+  expect_identical(dupes_of(flk_check_duplicates(abs), "same_bytes")$detail, "2 paths have the same bytes")
+})

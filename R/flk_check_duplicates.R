@@ -12,9 +12,11 @@
 #' The check reads only the rows, never the disk, so it gives the same answer wherever and
 #' whenever it runs. It counts paths. One path written two ways, such as a folder listed
 #' both as `photos/site_a` and `photos/site_a/.`, is joined from its text and reported as
-#' `same_path`, not as a copy. What the text cannot show is not joined: a symbolic link to
-#' a file, which [flk_index_read()] lists as a file, is a second path with its target's
-#' bytes, and so is the same file written once as a relative and once as an absolute path.
+#' `same_path`, not as a copy: only `.` segments and repeated `/` are removed. What the
+#' text cannot show is not joined: a symbolic link to a file, which [flk_index_read()] lists
+#' as a file, is a second path with its target's bytes, and so is a path through `..`
+#' (which leads elsewhere when the folder before it is a link) and the same file written
+#' once as a relative and once as an absolute path.
 #' Before deleting a path as a duplicate, check it is not a link to the one kept.
 #'
 #' Nothing is deleted or moved: what to do with a duplicate is the caller's decision.
@@ -75,9 +77,9 @@ flk_check_duplicates <- function(x, ignore_case = TRUE) {
   name <- basename(path)
   if (ignore_case) name <- tolower(name)
 
-  # Where each path leads, from its text alone: `.` and `..` removed, so one folder listed
-  # twice under two spellings gives one path. Every count below is of `where`.
-  where <- as.character(fs::path_norm(path))
+  # Where each path leads, from its text alone, so one folder listed twice under two
+  # spellings gives one path. Every count below is of `where`.
+  where <- path_tidy(path)
 
   # The groups sharing a value of `by` for which `ok(rows)` holds, with what each sentence
   # counts.
@@ -121,4 +123,14 @@ flk_check_duplicates <- function(x, ignore_case = TRUE) {
     )
   )
   check_order(out)
+}
+
+# A path's text with `.` segments and repeated `/` removed, keeping a leading `/` and every
+# `..`: `x/..` leads elsewhere when `x` is a link, which the text cannot show.
+path_tidy <- function(p) {
+  parts <- strsplit(p, "/", fixed = TRUE)
+  out <- vapply(parts, function(s) paste(s[nzchar(s) & s != "."], collapse = "/"), character(1))
+  out <- ifelse(startsWith(p, "/"), paste0("/", out), out)
+  out[is.na(p)] <- NA_character_
+  out
 }

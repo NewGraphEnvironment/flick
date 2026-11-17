@@ -86,4 +86,12 @@ test_that("a blank, as a CSV round trip writes a missing value, is missing", {
   y <- flk_check_read(x)
   expect_identical(y$problem, c("not_a_photo", "unreadable", "unreadable"))
   expect_identical(unlist(y$paths), c("c.jpg", "a.jpg", "b.jpg"))
+  # A photo read in full whose problem was written back as "" has no problem.
+  ok <- data.frame(path = "d.jpg", checksum = strrep("d", 64), size = 10, media_type = "image/jpeg", problem = "")
+  expect_identical(nrow(flk_check_read(ok)), 0L)
+})
+
+test_that("a row with no path keeps its missing path rather than losing it", {
+  y <- flk_check_read(data.frame(path = NA_character_, checksum = NA_character_))
+  expect_identical(y$paths, list(NA_character_))
 })

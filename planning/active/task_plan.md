@@ -138,7 +138,7 @@ linked site. `sites` with links from more than one project is a classed error.
 ## Validation
 
 - [x] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`): 5 rounds, ended on an enumeration (findings.md)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 

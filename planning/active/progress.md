@@ -17,3 +17,4 @@
 - Code-check round 3: 2 findings inside the earlier fixes, both fixed; round 2's drop rule reversed; README example fixed; enumeration 2 (findings.md)
 - Code-check round 4: 3 findings; blank values fixed (check_text); the file-system read in flk_check_duplicates() put to the owner as a design fork
 - Owner chose rows only for duplicates; disk read removed, same_file -> same_path, #11 filed for links in the index
+- Code-check round 5: 3 findings + 1 noted, all fixed; loop ended on enumeration 3; 375 expectations, 0 lints

@@ -102,6 +102,7 @@ one gives no row; with the guard removed it is a `same_name` row.
 | 2 | 2 | 2 | 0 | y (both) |
 | 3 | 2 | 2 | 0 | y (both, inside round 1's file-system read and round 2's drop rule) |
 | 4 | 3 | 3 (1 by fix, 2 by removing the disk read) | 0 | y (1 and 2, inside the file-system read) |
+| 5 | 3 (+1 noted) | 4 | 0 | y (1, inside the rows-only rewrite) |
 
 Round 1 (`review-round1.md`):
 1. A link to a file, or a folder listed twice, read as copies ("2 files have the same
@@ -208,6 +209,41 @@ package-boundaries track. This removes round 4's findings 1 and 2, and rounds 2 
 context cases, with the read that caused them: a test now runs one row set from two working
 directories and after deleting the files, and gets one answer. Mutations: normalisation
 removed (5 red), one-checksum rule removed (1 red).
+
+Round 5 (`review-round5.md`), on the rows-only rewrite. Mechanism named: identity moved
+from the disk to the path's text, so everything built on the old identity has to be
+re-derived from what the text alone shows.
+1. `fs::path_norm()` also collapses `..`, so `d/lnk/../a.jpg` joined `d/a.jpg` as `same_path`
+   where `lnk` is a link and they are different files: a copy hidden (reproduced). Now
+   `path_tidy()` removes only `.` segments and repeated `/`, keeping `..`; documented. Red
+   with `fs::path_norm()` put back (2 failed, 1 error).
+2. `flk_check_read()`'s roxygen still said `flk_check_duplicates()` reports two paths as one
+   file, left from the disk design. Sentence cut to what is true: one file under two paths
+   is two rows.
+3. The blank-`problem` test could not fail: every fixture row with `problem = ""` had a blank
+   checksum or media type first. A row read in full with `problem = ""` added; red with
+   `check_text()` removed from `problem` (1).
+4. (noted, not raised) `check_rows()` dropped an `NA` path, since `sort()` drops `NA`. Now
+   kept last; red with `na.last` removed (1).
+
+### Enumeration 3: the loop's end (mechanism: identity from the path's text)
+
+- Where identity is derived: `path_tidy()` alone (`grep` for `fs::`, `normalizePath`,
+  `file.info`, `getwd`, `readBin` over `R/check.R R/flk_check_*.R`: no disk read remains).
+  It joins `.`, `//` and a leading `./`, keeps `..`, a leading `/`, `NA` and `""` (probed:
+  `C:/a/./b` gives `C:/a/b`).
+- Every sentence about one file, a link, a folder listed twice, reaching, the disk or the
+  file system in `R/flk_check_*.R`, `R/check.R`, README, NEWS and `research/boundary.md`
+  (`grep -n -iE "one file|same_file|reach|link|two paths|folder listed twice|disk|file system"`):
+  each describes text identity or is about the index, not the check.
+- Every count in a `detail` sentence: `same_bytes` and `same_name` count distinct tidied
+  paths, `same_path` counts spellings, views counts checksums (as photos).
+- Mutation table for the guards rounds 4 and 5 introduced: normalisation removed (5 red),
+  `same_path` one-checksum rule removed (1), `path_norm()` back (2 + 1 error), blank
+  `problem` read (1), `NA` path dropped (1), blank checksum/site/view (5, round 4).
+
+Nothing sits outside these sets, so the loop ends on this enumeration rather than on a
+sixth round.
 
 ## Errors Encountered
 

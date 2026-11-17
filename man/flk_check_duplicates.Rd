@@ -50,9 +50,11 @@ that finds a photo by its name cannot tell them apart.
 The check reads only the rows, never the disk, so it gives the same answer wherever and
 whenever it runs. It counts paths. One path written two ways, such as a folder listed
 both as \code{photos/site_a} and \code{photos/site_a/.}, is joined from its text and reported as
-\code{same_path}, not as a copy. What the text cannot show is not joined: a symbolic link to
-a file, which \code{\link[=flk_index_read]{flk_index_read()}} lists as a file, is a second path with its target's
-bytes, and so is the same file written once as a relative and once as an absolute path.
+\code{same_path}, not as a copy: only \code{.} segments and repeated \code{/} are removed. What the
+text cannot show is not joined: a symbolic link to a file, which \code{\link[=flk_index_read]{flk_index_read()}} lists
+as a file, is a second path with its target's bytes, and so is a path through \code{..}
+(which leads elsewhere when the folder before it is a link) and the same file written
+once as a relative and once as an absolute path.
 Before deleting a path as a duplicate, check it is not a link to the one kept.
 
 Nothing is deleted or moved: what to do with a duplicate is the caller's decision.

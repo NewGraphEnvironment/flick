@@ -24,10 +24,9 @@ A \link[tibble:tibble]{tibble::tibble} with one row per row of \code{x} not full
 none.
 }
 
-A row of \code{x} is reported once, under the first of those codes that applies. One file
-listed under two paths (a link, or a folder listed twice) is two rows here;
-\code{\link[=flk_check_duplicates]{flk_check_duplicates()}} reports the paths as one file. Rows are ordered by \code{problem},
-then path. Nothing is printed, moved or deleted.
+A row of \code{x} is reported once, under the first of those codes that applies, so one
+file listed under two paths (a link, or a folder listed twice) is two rows. Rows are
+ordered by \code{problem}, then path. Nothing is printed, moved or deleted.
 }
 \description{
 Turns the rows of \code{\link[=flk_index_read]{flk_index_read()}} into one problem row for each listed file whose bytes or

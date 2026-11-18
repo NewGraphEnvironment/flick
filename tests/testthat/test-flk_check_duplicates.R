@@ -134,17 +134,46 @@ test_that("no duplicates, or no rows, give no rows with every column typed", {
   expect_identical(flk_check_duplicates(x[0, ]), flick:::flk_proto_checks(0L))
 })
 
-test_that("a link to a file is a second path with its bytes, as documented", {
-  # The check reads rows, not the disk, so it cannot see a link; the documentation says so.
+test_that("a symbolic link to a file is not a copy of it", {
+  # The index records the link when it lists the files (#11); the check reads that row, not
+  # the disk. A link holds no bytes of its own, so keeping one path and deleting the rest
+  # must never be a choice between a file and a link to it.
   skip_on_os("windows")
   photos <- photos_copy()
   src <- file.path(photos, "site_a", "IMG_0002.JPG")
   link <- file.path(photos, "site_b", "linked.jpg")
   stopifnot(file.symlink(src, link))
-  y <- flk_check_duplicates(flk_index_read(photos))
-  bytes <- dupes_of(y, "same_bytes")
-  expect_identical(bytes$paths[[1]], sort(c(src, link), method = "radix"))
+  x <- flk_index_read(photos)
+  expect_false("same_bytes" %in% flk_check_duplicates(x)$problem)
+  # With a real copy beside them, the two files are the copies, and the link is not listed.
+  copy <- file.path(photos, "site_c", "copy.jpg")
+  file.copy(src, copy)
+  bytes <- dupes_of(flk_check_duplicates(flk_index_read(photos)), "same_bytes")
+  expect_identical(bytes$paths[[1]], sort(c(src, copy), method = "radix"))
   expect_identical(bytes$detail, "2 paths have the same bytes")
+})
+
+test_that("links are judged from the rows: a link keeps its name and its spellings", {
+  sum_a <- strrep("a", 64)
+  sum_b <- strrep("b", 64)
+  rows <- data.frame(
+    path = c("a/IMG_1.JPG", "b/IMG_1.JPG", "b/./IMG_1.JPG", "c/IMG_9.JPG"),
+    checksum = c(sum_a, sum_b, sum_b, sum_b),
+    symlink = c(NA, "../c/IMG_9.JPG", "../c/IMG_9.JPG", NA)
+  )
+  y <- flk_check_duplicates(rows)
+  # One real file with bytes b: no copies.
+  expect_false("same_bytes" %in% y$problem)
+  # The link written two ways is still one path written two ways.
+  expect_identical(dupes_of(y, "same_path")$paths[[1]], c("b/./IMG_1.JPG", "b/IMG_1.JPG"))
+  # A name matcher still finds the link, so it is in the name's row.
+  expect_identical(dupes_of(y, "same_name")$paths[[1]], c("a/IMG_1.JPG", "b/./IMG_1.JPG", "b/IMG_1.JPG"))
+  # A blank symlink (a CSV round trip writes NA as "") is no link, and with no column every
+  # path is a file, as before.
+  rows$symlink <- c("", "", "", "")
+  expect_identical(dupes_of(flk_check_duplicates(rows), "same_bytes")$detail, "2 paths have the same bytes")
+  rows$symlink <- NULL
+  expect_identical(dupes_of(flk_check_duplicates(rows), "same_bytes")$detail, "2 paths have the same bytes")
 })
 
 test_that("a folder listed twice is one path written two ways, not copies", {

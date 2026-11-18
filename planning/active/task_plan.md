@@ -81,14 +81,14 @@ producer did not look.*
 
 ## Phase 3: duplicates check: a link is not a copy (R/flk_check_duplicates.R)
 
-- [ ] Tests first: rewrite the link test (`test-flk_check_duplicates.R:137`): link + target
+- [x] Tests first: rewrite the link test (`test-flk_check_duplicates.R:137`): link + target
       gives no `same_bytes` row; link + target + a real copy gives `same_bytes` with the two
       files and "2 paths have the same bytes"; a link sharing a name with a different file
       stays in `same_name`; rows with no `symlink` column judged as before; a blank `symlink`
       (CSV round trip) read as missing via `check_text()`
-- [ ] Code: `link <- !is.na(check_text(x$symlink))` where the column exists; the `same_bytes`
+- [x] Code: `link <- !is.na(check_text(x$symlink))` where the column exists; the `same_bytes`
       groups count and list non-link rows only; `same_path`, `same_name` unchanged
-- [ ] roxygen: `@param x` names `symlink`; drop the "check it is not a link" caveat; keep the
+- [x] roxygen: `@param x` names `symlink`; drop the "check it is not a link" caveat; keep the
       `..` and relative/absolute caveats; `devtools::document()`
 
 ## Phase 4: docs and research

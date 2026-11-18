@@ -18,7 +18,8 @@
 #' A symbolic link to a file is read through: its row has its target's bytes, and its
 #' `symlink` says where it leads. It holds no bytes of its own, so [flk_check_duplicates()]
 #' does not count it as a copy. A link that leads to no file is a row with no checksum, and
-#' its `problem` says so.
+#' its `problem` says so. Only the file itself is asked: a file under a folder given as a
+#' link has no `symlink`.
 #'
 #' @section Time:
 #' A camera writes the time a photo was taken in its own local time, often with no offset

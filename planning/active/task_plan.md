@@ -1,0 +1,121 @@
+# Task: flk_index_read(): say which rows are symbolic links to files (#11)
+
+## Problem
+
+`flk_index_read()` lists a symbolic link to a file as a file (`R/flk_index_read.R`, `index_list()`), and its row cannot be told from the row of the file it points to: same checksum, size and metadata. The checks read rows only, never the disk (#5, decided so their answer does not depend on where or when they run), so `flk_check_duplicates()` reports a link and its target as two paths with the same bytes. Its documentation says so and tells the caller to check before deleting.
+
+During #5's review the check read the disk at check time to tell them apart, and each of three review rounds found a case where that read disagreed with the rows: a path checked from another working directory, a moved file, a path that now leads elsewhere. The disk is read once, by the index, so this is the place to record it.
+
+
+## Decided at the gate (owner, 2026-11-18)
+
+1. **Column `symlink`, character: the target the link names, as the link holds it**
+   (`fs::link_path()`, not resolved, so a relative target stays relative to the link's
+   folder); `NA` when the path is not a link. Not `link`: that word already means
+   `photo_links` / `flk_index_link()`.
+2. **The column goes to crate's `photo_files`**, not only flick's extras (owner asked whether
+   crate is more robust: yes). It is a fact about `path`, which is half of crate's key
+   `(checksum, path)`, and crate's own description says "one file's bytes can sit at two paths,
+   and both rows are kept": a link is exactly the case where two such rows are one file, so any
+   reader of the table (a store's listing, a resolver deduplicating by checksum) needs it, not
+   only flick. `orientation` and `problem` stay flick's because only flick's `derive` and its
+   checks use them. The value is a stable fact, not something expected to change.
+   **No blocking:** `crt_schema_conform()` passes an undeclared column through untouched, so
+   flick writes `symlink` now; once crate releases it, conform types it, and flick's
+   `crate (>= …)` floor moves to that release.
+3. **In `flk_check_duplicates()` a link is not a copy:** it holds no bytes of its own, so it
+   is left out of `same_bytes` (a link and its target alone give no row; `paths` lists only
+   real files, so "keep one, delete the rest" cannot delete the target). Refinement from
+   exploration: links stay in `same_path` (a link written two ways is still one path written two
+   ways, and is reported with one checksum) and in `same_name` (a name matcher still finds them).
+   The doc caveat about links goes; the caveats about `..` and relative vs absolute stay.
+
+## Phase 1: crate: `symlink` in `photo_files` (public repo: no private names)
+
+- [ ] File the crate issue (draft below); search found only crate#68 open on `photo_files`
+- [ ] Branch in `~/Projects/repo/crate`: add optional `symlink` (string) to
+      `inst/extdata/schemas/nge/photo_files.yaml` after `derived_from`, with notes and `'null'`
+      (below), and a sentence in the table description
+- [ ] Test in `tests/testthat/test-crt_photo.R`: a frame with `symlink` conforms, typed
+      character, `NA` kept; a frame without it still conforms
+- [ ] Decision note (`decisions/nge/20261118_photo_files_symlink.md`, crate's dated form) and NEWS line
+- [ ] `/code-check`, tests, lint; push and open the crate PR (its merge and release are the owner's)
+
+Draft crate issue, *`photo_files`: say when `path` is a symbolic link*:
+> **If we do it:** a reader of `photo_files` can tell one file at two paths (a link and its
+> target) from two copies. **If we never do:** two rows with one checksum read as two copies,
+> and a caller removing duplicates can remove the file and keep the link.
+> ## Problem
+> The key is `(checksum, path)`, and one file's bytes at two paths are two rows. A symbolic
+> link to a file is such a second path, and its row is identical to its target's: same
+> checksum, size and metadata. Nothing in the table separates it from a real copy, and only
+> the producer, which reads the disk, can tell.
+> ## Proposed Solution
+> An optional `symlink` column (string): the target a link at `path` names, as the link holds
+> it, not resolved; missing where `path` is not a link. A photo indexer being built on these
+> tables records it when it lists the files.
+
+Column notes: *Where the symbolic link at `path` leads, as the link holds it, not resolved, so
+a relative target is relative to the link's folder. A link holds no bytes of its own: its
+`checksum` and `size` are its target's, so a row with `symlink` and one without, sharing a
+checksum, may be one file, never two copies.* Null: *`path` is not a symbolic link, or the
+producer did not look.*
+
+## Phase 2: index records `symlink` (R/flk_index_read.R, R/crate.R)
+
+- [ ] Tests first (`test-flk_index_read.R`, `skip_on_os("windows")` where a link is made):
+      a link to a file in a listed folder has `symlink` equal to the target as written and the
+      target's checksum; a link given directly by path too; a relative target stays relative;
+      every other row `NA`; a dangling link is a row with `symlink`, no checksum and a
+      `problem` saying the link leads to no file; zero rows keep `symlink` typed character;
+      the two column-name expectations (lines 15, 38) gain `symlink` after `derived_from`
+- [ ] `flk_proto_files()`: `symlink = rep(NA_character_, n)` after `derived_from`
+- [ ] `index_fill()`: one `fs::file_info(x$path)$type` (lstat) for every row, then
+      `fs::link_path()` for the links; this covers files given by path, which the walk in
+      `index_list()` never sees. Dangling link: problem "the symbolic link leads to no file"
+      in place of "cannot read the file"
+- [ ] roxygen: `@return` gains `symlink`; the opening says a link to a file is read through
+      to its target and recorded; `devtools::document()`
+
+## Phase 3: duplicates check: a link is not a copy (R/flk_check_duplicates.R)
+
+- [ ] Tests first: rewrite the link test (`test-flk_check_duplicates.R:137`): link + target
+      gives no `same_bytes` row; link + target + a real copy gives `same_bytes` with the two
+      files and "2 paths have the same bytes"; a link sharing a name with a different file
+      stays in `same_name`; rows with no `symlink` column judged as before; a blank `symlink`
+      (CSV round trip) read as missing via `check_text()`
+- [ ] Code: `link <- !is.na(check_text(x$symlink))` where the column exists; the `same_bytes`
+      groups count and list non-link rows only; `same_path`, `same_name` unchanged
+- [ ] roxygen: `@param x` names `symlink`; drop the "check it is not a link" caveat; keep the
+      `..` and relative/absolute caveats; `devtools::document()`
+
+## Phase 4: docs and research
+
+- [ ] `research/boundary.md`: `symlink` in the `photo_files` column table (crate's, pending its
+      release), and the last paragraph of "Checks read rows, never the disk" says the index now
+      records links (#11)
+- [ ] NEWS.md line under the development version
+
+## Owed at the end (reported, done after merge)
+
+- [ ] When crate releases `symlink`: bump flick's `crate (>= …)` floor to that version (done
+      in this PR if crate's release lands first)
+
+## Not in scope (noticed)
+
+- `flk_index_link()` places a link in another site's folder at that site too (same checksum).
+  Unchanged here; a follow-up issue if wanted.
+
+## Validation
+
+- [ ] Tests pass
+- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [ ] PWF checkboxes match landed work
+- [ ] `/planning-archive` on completion
+
+Verification: `devtools::test()` (flick and crate), `lintr::lint_package()`,
+`devtools::document()`, `pkgdown::check_pkgdown()`, `devtools::check()`. Restore the bug:
+with the `same_bytes` exclusion reverted, the link + target test goes red. End to end: index a
+temp folder holding a photo, a link to it and a real copy; the rows show `symlink` on the link
+only, and `flk_check_duplicates()` lists the photo and the copy, not the link.
+

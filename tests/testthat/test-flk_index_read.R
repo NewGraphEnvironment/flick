@@ -5,7 +5,7 @@
 
 cols_photo_files <- c(
   "path", "checksum", "size", "time", "time_local", "time_offset", "gps_lon", "gps_lat",
-  "width", "height", "media_type", "camera", "derived_from"
+  "width", "height", "media_type", "camera", "derived_from", "symlink"
 )
 
 test_that("every file is a row with photo_files' columns and flick's two", {
@@ -24,7 +24,7 @@ test_that("columns carry the schema's types and no other classes", {
   expect_identical(class(x$size), "numeric")
   expect_identical(class(x$time), c("POSIXct", "POSIXt"))
   expect_identical(attr(x$time, "tzone"), "UTC")
-  for (col in c("time_local", "time_offset", "media_type", "camera", "derived_from", "problem")) {
+  for (col in c("time_local", "time_offset", "media_type", "camera", "derived_from", "symlink", "problem")) {
     expect_identical(class(x[[col]]), "character", info = col)
   }
   for (col in c("gps_lon", "gps_lat")) expect_identical(class(x[[col]]), "numeric", info = col)
@@ -38,6 +38,7 @@ test_that("no files is a typed zero-row tibble", {
   expect_identical(names(x), c(cols_photo_files, "orientation", "problem"))
   expect_identical(attr(x$time, "tzone"), "UTC")
   expect_identical(class(x$width), "integer")
+  expect_identical(class(x$symlink), "character")
 })
 
 test_that("the checksum is the SHA-256 crate's receipts carry, and size is bytes", {
@@ -485,6 +486,43 @@ test_that("a symbolic link to a directory is not followed, and is reported", {
   cnd <- expect_warning(x <- flk_index_read(file.path(photos, "site_c")), class = "flick_unlisted")
   expect_identical(cnd$paths, file.path(photos, "site_c", "up"))
   expect_identical(nrow(x), 2L)
+})
+
+test_that("a symbolic link to a file is read through, and says where it leads", {
+  skip_on_os("windows")
+  photos <- photos_copy()
+  src <- file.path(photos, "site_a", "IMG_0002.JPG")
+  # One link names its target relative to its own folder, one absolutely; both are kept as
+  # the link holds them, not resolved.
+  rel <- file.path(photos, "site_b", "relative.jpg")
+  abs <- file.path(photos, "site_b", "absolute.jpg")
+  stopifnot(file.symlink("../site_a/IMG_0002.JPG", rel), file.symlink(src, abs))
+  x <- flk_index_read(photos)
+  expect_identical(row_of(x, "/relative.jpg")$symlink, "../site_a/IMG_0002.JPG")
+  expect_identical(row_of(x, "/absolute.jpg")$symlink, src)
+  target <- row_of(x, "site_a/IMG_0002.JPG")
+  for (link in c("/relative.jpg", "/absolute.jpg")) {
+    row <- row_of(x, link)
+    expect_identical(row$checksum, target$checksum, info = link)
+    expect_identical(row$size, target$size, info = link)
+    expect_identical(row$time_local, target$time_local, info = link)
+  }
+  expect_true(all(is.na(x$symlink[!basename(x$path) %in% c("relative.jpg", "absolute.jpg")])))
+  # A link given by path, which no listing walks, says so too.
+  expect_identical(flk_index_read(rel)$symlink, "../site_a/IMG_0002.JPG")
+  expect_true(is.na(flk_index_read(src)$symlink))
+})
+
+test_that("a symbolic link that leads to no file is a row that says so", {
+  skip_on_os("windows")
+  dir <- withr::local_tempdir()
+  stopifnot(file.symlink("gone.jpg", file.path(dir, "dangling.jpg")))
+  x <- flk_index_read(dir)
+  expect_identical(x$path, file.path(dir, "dangling.jpg"))
+  expect_identical(x$symlink, "gone.jpg")
+  expect_true(is.na(x$checksum))
+  expect_identical(x$problem, "the symbolic link leads to no file")
+  expect_identical(flk_index_read(file.path(dir, "dangling.jpg"))$problem, x$problem)
 })
 
 test_that("a file gone before ExifTool reads it does not cost the others", {

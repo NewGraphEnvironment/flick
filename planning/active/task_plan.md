@@ -32,7 +32,7 @@ During #5's review the check read the disk at check time to tell them apart, and
 
 ## Phase 1: crate: `symlink` in `photo_files` (public repo: no private names)
 
-- [ ] File the crate issue (draft below); search found only crate#68 open on `photo_files`
+- [x] File the crate issue (draft below): crate#76; search found only crate#68 open on `photo_files`
 - [ ] Branch in `~/Projects/repo/crate`: add optional `symlink` (string) to
       `inst/extdata/schemas/nge/photo_files.yaml` after `derived_from`, with notes and `'null'`
       (below), and a sentence in the table description
@@ -63,18 +63,20 @@ producer did not look.*
 
 ## Phase 2: index records `symlink` (R/flk_index_read.R, R/crate.R)
 
-- [ ] Tests first (`test-flk_index_read.R`, `skip_on_os("windows")` where a link is made):
+- [x] Tests first (`test-flk_index_read.R`, `skip_on_os("windows")` where a link is made):
       a link to a file in a listed folder has `symlink` equal to the target as written and the
       target's checksum; a link given directly by path too; a relative target stays relative;
       every other row `NA`; a dangling link is a row with `symlink`, no checksum and a
       `problem` saying the link leads to no file; zero rows keep `symlink` typed character;
       the two column-name expectations (lines 15, 38) gain `symlink` after `derived_from`
-- [ ] `flk_proto_files()`: `symlink = rep(NA_character_, n)` after `derived_from`
-- [ ] `index_fill()`: one `fs::file_info(x$path)$type` (lstat) for every row, then
+- [x] `flk_proto_files()`: `symlink = rep(NA_character_, n)` after `derived_from`
+- [x] `index_fill()`: one `fs::file_info(x$path)$type` (lstat) for every row, then
       `fs::link_path()` for the links; this covers files given by path, which the walk in
-      `index_list()` never sees. Dangling link: problem "the symbolic link leads to no file"
+      `index_list()` never sees. (Built with `Sys.readlink()`: `fs::link_path()` collapses a
+      repeated `/`, so it is the fallback only where `Sys.readlink()` gives nothing, as on
+      Windows. A dangling link given by path is now a row, not a "can't find" error.) Dangling link: problem "the symbolic link leads to no file"
       in place of "cannot read the file"
-- [ ] roxygen: `@return` gains `symlink`; the opening says a link to a file is read through
+- [x] roxygen: `@return` gains `symlink`; the opening says a link to a file is read through
       to its target and recorded; `devtools::document()`
 
 ## Phase 3: duplicates check: a link is not a copy (R/flk_check_duplicates.R)

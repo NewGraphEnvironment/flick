@@ -39,6 +39,9 @@ for.
 \item \code{media_type}: the IANA media type, from the file's bytes, not its extension.
 \item \code{camera}: make and model.
 \item \code{derived_from}: always \code{NA} here; a copy flick makes records its original.
+\item \code{symlink}: where a symbolic link at \code{path} leads, as the link holds it, not resolved
+(so a relative target is relative to the link's folder); \code{NA} when \code{path} is not a
+link.
 \item \code{orientation}: the EXIF orientation, 1 to 8, which says how to rotate the stored image
 to view it. \code{NA} for HEIF and AVIF, whose decoders apply the container's own rotation.
 \item \code{problem}: what was not read and why, or \code{NA}.
@@ -60,6 +63,11 @@ image, has no metadata or has metadata flick cannot read is still a row, and its
 \code{problem} says what was not read and why. A directory that cannot be opened, and a
 symbolic link to a directory, which is not followed, are reported in a warning of class
 \code{flick_unlisted} that carries the directories in its \code{paths} field.
+
+A symbolic link to a file is read through: its row has its target's bytes, and its
+\code{symlink} says where it leads. It holds no bytes of its own, so \code{\link[=flk_check_duplicates]{flk_check_duplicates()}}
+does not count it as a copy. A link that leads to no file is a row with no checksum, and
+its \code{problem} says so.
 }
 \section{Time}{
 

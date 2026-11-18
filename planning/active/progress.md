@@ -6,3 +6,5 @@
 - Created branch `11-flk-index-read-say-which-rows-are-symbol` off origin/main
 - Scaffolded PWF baseline from issue #11 with approved phases
 - Next: start Phase 1
+- Filed crate#76; crate branch `76-photo-files-symlink` (worktree `crate-76`): schema column, test (red without the schema), decision note; code-check round 1 running
+- Phase 2: `symlink` recorded by `index_fill()`, docs; index tests 201 pass

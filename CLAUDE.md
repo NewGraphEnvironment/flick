@@ -145,7 +145,9 @@ flick works on photos already on disk and never touches the network (owner, 2026
 in bag or trap, not here. Before writing a function, check it against `research/boundary.md`,
 which holds each tool's relation to flick, the job each old function did and what it got
 wrong. flick reports the duplicates a check finds and does not delete them (owner,
-2026-11-16).
+2026-11-16). A `check` function reads the rows the `index` family returns and never the disk,
+so its answer is the same wherever and whenever it runs (owner, 2026-11-17, #5;
+`research/boundary.md`, "Checks read rows, never the disk").
 
 <!-- BEGIN SOUL CONVENTIONS — DO NOT EDIT BELOW THIS LINE -->
 

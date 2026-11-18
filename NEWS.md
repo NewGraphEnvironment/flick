@@ -2,7 +2,8 @@
 
 - `flk_index_read()` records where a symbolic link to a file leads, in a new `symlink` column
   (proposed for crate's `photo_files`), and a link that cannot be followed to a file is a row
-  that says why, where a link to a FIFO used to block the read. `flk_check_duplicates()` no
+  that says why. A FIFO, given by path or reached through a link, is a row that says so
+  rather than blocking the read. `flk_check_duplicates()` no
   longer counts a link as a copy of its target, and says how many links share a group's
   bytes (#11).
 - The `check` family reports what is wrong with a set of photos as rows, one per problem

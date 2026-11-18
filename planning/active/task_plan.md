@@ -39,13 +39,13 @@ During #5's review the check read the disk at check time to tell them apart, and
 ## Phase 1: crate: `symlink` in `photo_files` (public repo: no private names)
 
 - [x] File the crate issue (draft below): crate#76; search found only crate#68 open on `photo_files`
-- [ ] Branch in `~/Projects/repo/crate`: add optional `symlink` (string) to
+- [x] Branch in `~/Projects/repo/crate`: add optional `symlink` (string) to
       `inst/extdata/schemas/nge/photo_files.yaml` after `derived_from`, with notes and `'null'`
       (below), and a sentence in the table description
-- [ ] Test in `tests/testthat/test-crt_photo.R`: a frame with `symlink` conforms, typed
+- [x] Test in `tests/testthat/test-crt_photo.R`: a frame with `symlink` conforms, typed
       character, `NA` kept; a frame without it still conforms
-- [ ] Decision note (`decisions/nge/20261118_photo_files_symlink.md`, crate's dated form) and NEWS line
-- [ ] `/code-check`, tests, lint; push and open the crate PR (its merge and release are the owner's)
+- [x] Decision note (`decisions/nge/20261118_photo_files_symlink.md`, crate's dated form) and NEWS line
+- [x] `/code-check`, tests, lint; push and open the crate PR (its merge and release are the owner's): crate PR #77, four rounds ended by enumeration (`review-crate76-enumeration.md`); NEWS is written at its merge
 
 Draft crate issue, *`photo_files`: say when `path` is a symbolic link*:
 > **If we do it:** a reader of `photo_files` can tell one file at two paths (a link and its
@@ -119,6 +119,11 @@ producer did not look.*
   (that hang was already on main) and a link into an unsearchable folder is "cannot be
   followed", not "broken"; NEWS no longer claims groups list only real files, and the
   roxygen keeps a caution before deleting.
+- flick branch review round 2 (inside round 1's fix): `fs::file_info(follow = TRUE)` loops
+  without end on a link to a link (fs 2.1.0, an open upstream fs issue; reproduced, rc 124
+  under `timeout`). Replaced by `normalizePath()` (realpath) and an lstat of its result,
+  applied to every row, so a FIFO given by path is not read either (a hang already on main).
+  Chain, loop and FIFO-by-path tests added; the old call shown to hang the chain test.
 - crate: `relative_to` on `symlink`; the note's `decisions:` entry; a misattributed quote;
   "never two copies" narrowed to "never itself a copy".
 

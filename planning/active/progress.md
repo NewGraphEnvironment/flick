@@ -15,3 +15,5 @@
 - Phase 4: research/boundary.md, NEWS; suite 406 pass, lint 0, check_pkgdown clean
 - crate rounds 3 (mechanism + 35-sentence enumeration: claims written from one producer's picture) and the rewrite to row-by-row claims; round 4 verifying
 - flick branch round 1: five findings, all fixed with tests; each new duplicates guard shown red with its code reverted; suite 412 pass
+- crate round 4 (five overclaims, again in reader-procedure sentences); text cut to what the column means and cannot prove; 20-claim enumeration ended the loop; crate PR #77 opened
+- flick branch round 2: a hang inside round 1's fix (fs follow on a link chain), reproduced and fixed with normalizePath; FIFO by path fixed too; suite 417 pass, lint 0

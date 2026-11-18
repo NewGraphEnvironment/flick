@@ -124,6 +124,13 @@ producer did not look.*
   under `timeout`). Replaced by `normalizePath()` (realpath) and an lstat of its result,
   applied to every row, so a FIFO given by path is not read either (a hang already on main).
   Chain, loop and FIFO-by-path tests added; the old call shown to hang the chain test.
+- flick branch review round 3: mechanism named (one stat taken to answer both "what is this
+  entry" and "what does it lead to", for one-hop links to regular files in searchable
+  folders), and every disk-touching call enumerated against chains, loops, dangling and
+  unreachable targets, FIFOs, devices, sockets, non-ASCII paths and Windows: the branch's own
+  link handling safe in every cell. Two pre-existing defects outside the diff filed: #13
+  (non-ASCII path not marked UTF-8 aborts the radix sort) and #14 (`dir.exists()` takes a
+  socket or block device for a directory); the roxygen claim narrowed to what holds.
 - crate: `relative_to` on `symlink`; the note's `decisions:` entry; a misattributed quote;
   "never two copies" narrowed to "never itself a copy".
 
@@ -146,9 +153,9 @@ producer did not look.*
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 Verification: `devtools::test()` (flick and crate), `lintr::lint_package()`,

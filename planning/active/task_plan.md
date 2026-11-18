@@ -10,8 +10,10 @@ During #5's review the check read the disk at check time to tell them apart, and
 ## Decided at the gate (owner, 2026-11-18)
 
 1. **Column `symlink`, character: the target the link names, as the link holds it**
-   (`fs::link_path()`, not resolved, so a relative target stays relative to the link's
-   folder); `NA` when the path is not a link. Not `link`: that word already means
+   (`Sys.readlink()`, not resolved, so a relative target stays relative to the link's
+   folder; `fs::link_path()` tidies the text, so it is only the fallback where
+   `Sys.readlink()` gives nothing, as on Windows); `NA` when the path is not a link, and a
+   producer that does not look leaves the column out (refined at crate review). Not `link`: that word already means
    `photo_links` / `flk_index_link()`.
 2. **The column goes to crate's `photo_files`**, not only flick's extras (owner asked whether
    crate is more robust: yes). It is a fact about `path`, which is half of crate's key
@@ -25,7 +27,9 @@ During #5's review the check read the disk at check time to tell them apart, and
    `crate (>= …)` floor moves to that release.
 3. **In `flk_check_duplicates()` a link is not a copy:** it holds no bytes of its own, so it
    is left out of `same_bytes` (a link and its target alone give no row; `paths` lists only
-   real files, so "keep one, delete the rest" cannot delete the target). Refinement from
+   real files). Reviews showed a link may still lead to one of a real pair, so deleting that
+   file leaves the link dangling: the `same_bytes` detail counts the links with those bytes
+   ("…; 1 symbolic link has them too"). Refinement from
    exploration: links stay in `same_path` (a link written two ways is still one path written two
    ways, and is reported with one checksum) and in `same_name` (a name matcher still finds them).
    The doc caveat about links goes; the caveats about `..` and relative vs absolute stay.
@@ -93,10 +97,29 @@ producer did not look.*
 
 ## Phase 4: docs and research
 
-- [ ] `research/boundary.md`: `symlink` in the `photo_files` column table (crate's, pending its
+- [x] `research/boundary.md`: `symlink` in the `photo_files` column table (crate's, pending its
       release), and the last paragraph of "Checks read rows, never the disk" says the index now
       records links (#11)
-- [ ] NEWS.md line under the development version
+- [x] NEWS.md line under the development version
+
+## Folded from the reviews (plan review, crate code-check rounds 1-2)
+
+- Only a link at the end of a path is marked; a file reached through a linked folder still
+  reads as a copy. Documented in flick and crate, and pinned by a test.
+- A path is a link if any of its rows says so (`where %in% where[link]`), the fail-safe way
+  round for rows from two readings.
+- Link detection uses `fs::file_info(fail = FALSE)`: `fs::is_link()` raised on a path in a
+  folder that cannot be searched (measured), stopping the whole read.
+- `flk_check_read()` reports a dangling link as `unreadable` with the reason (test added).
+- crate: `relative_to` on `symlink`; the note's `decisions:` entry; a misattributed quote;
+  "never two copies" narrowed to "never itself a copy".
+
+## Open decisions
+
+- Whether to also record a resolved path (or device and inode) at index time, which would
+  join links, linked folders, `..` and relative/absolute spellings of one file, where
+  `symlink` covers only a link at the end of a path. Raised by the plan review; asked of the
+  owner in the PR report. `symlink` stands either way.
 
 ## Owed at the end (reported, done after merge)
 

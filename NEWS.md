@@ -1,5 +1,9 @@
 # flick 0.0.0.9000 (development version)
 
+- `flk_index_read()` records where a symbolic link to a file leads, in a new `symlink` column
+  (proposed for crate's `photo_files`), and a link that leads to no file is a row that says
+  so. `flk_check_duplicates()` no longer counts a link as a copy of its target, so a group of
+  paths with the same bytes lists only real files (#11).
 - The `check` family reports what is wrong with a set of photos as rows, one per problem
   with the files it concerns, and deletes or moves nothing. `flk_check_read()` reports the
   files that were not fully read, `flk_check_duplicates()` paths with the same bytes (by

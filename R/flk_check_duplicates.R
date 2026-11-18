@@ -13,18 +13,24 @@
 #' whenever it runs. It counts paths. One path written two ways, such as a folder listed
 #' both as `photos/site_a` and `photos/site_a/.`, is joined from its text and reported as
 #' `same_path`, not as a copy: only `.` segments and repeated `/` are removed. What the
-#' text cannot show is not joined: a symbolic link to a file, which [flk_index_read()] lists
-#' as a file, is a second path with its target's bytes, and so is a path through `..`
-#' (which leads elsewhere when the folder before it is a link) and the same file written
-#' once as a relative and once as an absolute path.
-#' Before deleting a path as a duplicate, check it is not a link to the one kept.
+#' text cannot show is not joined: a path through `..` (which leads elsewhere when the folder
+#' before it is a link), the same file written once as a relative and once as an absolute
+#' path, and a file reached through a folder that is itself a link (one given to
+#' [flk_index_read()] as a link, say) are each a second path with the same bytes.
+#'
+#' A symbolic link to a file, whose row [flk_index_read()] marks with the link's `symlink`,
+#' holds no bytes of its own, so it is not a copy: it is left out of `same_bytes`, and a link
+#' and its target alone give no row. It is still a path, so it can be written two ways
+#' (`same_path`) and share a name (`same_name`). Rows from elsewhere with no `symlink` column
+#' are all read as files.
 #'
 #' Nothing is deleted or moved: what to do with a duplicate is the caller's decision.
 #'
 #' @param x A data frame from [flk_index_read()], or any with `path` and `checksum`. A row
 #'   with no checksum, or (where `x` has `size`) an empty file, is left out, since every
 #'   empty file has the same checksum; [flk_check_read()] reports both. Every other row is
-#'   compared, a file that is not a photo included.
+#'   compared, a file that is not a photo included. Where `x` has `symlink`, a row with one
+#'   is a link, not a copy.
 #' @param ignore_case Logical. Compare names ignoring case, so `IMG_0001.JPG` and
 #'   `img_0001.jpg` are one name.
 #'
@@ -32,7 +38,8 @@
 #'   `flk_check_*()` function returns, so their results bind with `rbind()`:
 #'
 #'   - `check`: `"duplicates"`.
-#'   - `problem`: `"same_bytes"`, two or more paths with one checksum; `"same_path"`, one
+#'   - `problem`: `"same_bytes"`, two or more paths that are not links with one checksum;
+#'     `"same_path"`, one
 #'     path written two or more ways; or `"same_name"`, two or more paths with one file name
 #'     and more than one checksum.
 #'   - `key`: the checksum (`same_bytes`, `same_path`), or the name (`same_name`; lower case
@@ -72,8 +79,12 @@ flk_check_duplicates <- function(x, ignore_case = TRUE) {
   checksum <- check_text(x$checksum)
   keep <- !is.na(checksum)
   if ("size" %in% names(x)) keep <- keep & !(!is.na(x$size) & x$size == 0)
+  # A symbolic link holds no bytes of its own (its `symlink` says where it leads), so it is
+  # never a copy. With no `symlink` column every path is a file.
+  link <- if ("symlink" %in% names(x)) !is.na(check_text(x$symlink)) else logical(nrow(x))
   path <- path[keep]
   checksum <- checksum[keep]
+  link <- link[keep]
   name <- basename(path)
   if (ignore_case) name <- tolower(name)
 
@@ -82,9 +93,10 @@ flk_check_duplicates <- function(x, ignore_case = TRUE) {
   where <- path_tidy(path)
 
   # The groups sharing a value of `by` for which `ok(rows)` holds, with what each sentence
-  # counts.
-  groups <- function(by, ok) {
-    rows <- unname(split(seq_along(path), by))
+  # counts. With `files`, symbolic links are left out first.
+  groups <- function(by, ok, files = FALSE) {
+    i <- if (files) which(!link) else seq_along(path)
+    rows <- unname(split(i, by[i]))
     rows <- rows[vapply(rows, ok, logical(1))]
     count <- function(f) vapply(rows, f, integer(1))
     list(
@@ -95,7 +107,7 @@ flk_check_duplicates <- function(x, ignore_case = TRUE) {
       sums = count(function(i) length(unique(checksum[i])))
     )
   }
-  bytes <- groups(checksum, function(i) length(unique(where[i])) > 1L)
+  bytes <- groups(checksum, function(i) length(unique(where[i])) > 1L, files = TRUE)
   # One path written several ways; with two checksums it is two snapshots of a path, not
   # one, so it is not joined.
   same <- groups(where, function(i) length(unique(path[i])) > 1L && length(unique(checksum[i])) == 1L)

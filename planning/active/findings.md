@@ -29,3 +29,11 @@ Relates to #5, #4
 - `index_list()` lists a link that does not lead to a directory as a file (lstat type `symlink`); files given by path are never walked, so link detection belongs in `index_fill()`.
 - "link" already names `photo_links` / `flk_index_link()`; the column is `symlink`.
 - Only open crate issue on photo_files: crate#68 (rename `nge`).
+
+## Measured while building (2026-11-18)
+
+- `fs::link_path()` tidies the target (`.../T//Rtmp.../a` came back with one `/`), so it is not
+  "as the link holds it"; `Sys.readlink()` returns the raw text and is used, `fs::link_path()`
+  only where `Sys.readlink()` gives `""` (Windows).
+- `flk_index_read()` refused a dangling link given by path ("Can't find"), since `file.exists()`
+  follows the link; the missing-path check now also accepts `fs::is_link()`.

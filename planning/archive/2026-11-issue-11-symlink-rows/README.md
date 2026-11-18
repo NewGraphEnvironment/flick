@@ -12,6 +12,6 @@
 
 ## Owed
 
-- When crate releases `symlink` (crate PR #77): bump flick's `crate (>= …)` floor to that version
+Nothing: crate PR #77 merged and crate 0.21.0 released `symlink` before this PR merged, so flick's `crate (>= 0.21.0)` floor was raised in the PR.
 
 Closed by: PR (opened next, from branch `11-flk-index-read-say-which-rows-are-symbol`)

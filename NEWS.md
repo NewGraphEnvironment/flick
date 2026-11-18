@@ -1,7 +1,7 @@
 # flick 0.0.0.9000 (development version)
 
 - `flk_index_read()` records where a symbolic link to a file leads, in a new `symlink` column
-  (proposed for crate's `photo_files`), and a link that cannot be followed to a file is a row
+  (declared in crate's `photo_files` from crate 0.21.0, now the minimum), and a link that cannot be followed to a file is a row
   that says why. A FIFO, given by path or reached through a link, is a row that says so
   rather than blocking the read. `flk_check_duplicates()` no
   longer counts a link as a copy of its target, and says how many links share a group's

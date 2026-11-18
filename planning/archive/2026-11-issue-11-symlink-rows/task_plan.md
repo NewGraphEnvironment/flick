@@ -36,6 +36,9 @@ During #5's review the check read the disk at check time to tell them apart, and
    ways, and is reported with one checksum) and in `same_name` (a name matcher still finds them).
    The doc caveat about links goes; the caveats about `..` and relative vs absolute stay.
 
+4. **A resolved path (realpath) column: later, as an issue** (owner, 2026-11-18, asked at
+   the archive after the plan review raised it): filed as #15. `symlink` ships as is.
+
 ## Phase 1: crate: `symlink` in `photo_files` (public repo: no private names)
 
 - [x] File the crate issue (draft below): crate#76; search found only crate#68 open on `photo_files`
@@ -134,17 +137,9 @@ producer did not look.*
 - crate: `relative_to` on `symlink`; the note's `decisions:` entry; a misattributed quote;
   "never two copies" narrowed to "never itself a copy".
 
-## Open decisions
-
-- Whether to also record a resolved path (or device and inode) at index time, which would
-  join links, linked folders, `..` and relative/absolute spellings of one file, where
-  `symlink` covers only a link at the end of a path. Raised by the plan review; asked of the
-  owner in the PR report. `symlink` stands either way.
-
 ## Owed at the end (reported, done after merge)
 
-- [ ] When crate releases `symlink`: bump flick's `crate (>= …)` floor to that version (done
-      in this PR if crate's release lands first)
+- [ ] When crate releases `symlink` (crate PR #77): bump flick's `crate (>= …)` floor to that version
 
 ## Not in scope (noticed)
 

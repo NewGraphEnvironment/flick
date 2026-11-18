@@ -139,7 +139,7 @@ producer did not look.*
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] When crate releases `symlink` (crate PR #77): bump flick's `crate (>= …)` floor to that version
+- [x] When crate releases `symlink` (crate PR #77): bump flick's `crate (>= …)` floor to that version: crate 0.21.0, raised in this PR before its merge
 
 ## Not in scope (noticed)
 

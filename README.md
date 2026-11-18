@@ -56,6 +56,32 @@ than guessed. JPEG is read by flick itself; the HEIC and PNG rows are read throu
 are crate's `photo_files` table, and `flk_index_link()` turns them into `photo_links` rows
 from a rule that names each photo's site and view.
 
+The `check` functions read those rows and say what is wrong, one row per problem, with the
+files it concerns:
+
+```r
+x <- flk_index_read(photos)
+problems <- rbind(flk_check_read(x), flk_check_duplicates(x))
+short <- function(p) paste(sub(paste0(photos, "/"), "", p, fixed = TRUE), collapse = ", ")
+problems$files <- vapply(problems$paths, short, character(1))
+problems[c("problem", "files", "detail")]
+#> # A tibble: 6 × 3
+#>   problem     files                                            detail
+#>   <chr>       <chr>                                            <chr>
+#> 1 empty       site_b/empty.jpg                                 the file is empty
+#> 2 metadata    site_b/no_exif.jpg                               no EXIF block
+#> 3 metadata    site_b/png_named.jpg                             no EXIF metadata
+#> 4 metadata    site_b/truncated.jpg                             the file ends before its image frame…
+#> 5 not_a_photo site_b/not_an_image.jpg                          not a recognised image or video
+#> 6 same_name   resized/site_a/IMG_0001.JPG, site_a/IMG_0001.JPG 2 paths are named img_0001.jpg, with…
+```
+
+Duplicates are judged by their bytes, so two different photos taken in the same second are
+not duplicates, and a resized copy that kept its original's name is reported as a name two
+paths share. `flk_check_views()` reports, for each site, the views the caller names that are
+missing or shown by more than one photo. Nothing is deleted or moved: what to do about each
+row is the caller's decision.
+
 ## Citation
 
 ```r

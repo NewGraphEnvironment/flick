@@ -9,13 +9,15 @@ places it among NGE's packages is NewGraphEnvironment/soul#605.
 **Repository:** NewGraphEnvironment/flick
 **Primary Language:** R
 
-- **The `index` family exists; the other four do not yet.** flick#1 built the package
+- **The `index` and `check` families exist; the other three do not yet.** flick#1 built the package
   skeleton, checks, citation and soul's registry row (soul PR #883). #3 set the names, the
   families and the boundary (Working Conventions, below) and surveyed the packages flick could
   build on. Functions are written one family at a time, an issue each (#4 `index`, #5 `check`,
   #6 `organise`, #7 `derive`, #8 `sheet`). #4 wrote `flk_index_read()` and `flk_index_link()`
   against crate 0.17.0's photo tables (`photo_files`, `photo_links`, from
-  NewGraphEnvironment/crate#67). Where originals and copies are stored still waits on
+  NewGraphEnvironment/crate#67). #5 wrote `flk_check_read()`, `flk_check_duplicates()` and
+  `flk_check_views()`, which return one row per problem in a shape of flick's own, not a
+  crate table (owner, 2026-11-17). Where originals and copies are stored still waits on
   NewGraphEnvironment/soul#542.
 - **Fixtures are made, not hand-edited.** `data-raw/fixtures_make-photos.R` writes
   `inst/testdata/photos/` with magick and ExifTool, and logs ExifTool's read-back; change a

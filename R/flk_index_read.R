@@ -93,7 +93,7 @@ flk_index_read <- function(path, ext = c("jpg", "jpeg", "png", "tif", "tiff", "h
   chk::chk_flag(recurse)
 
   # A symbolic link that leads to no file is there, and is read into a row that says so.
-  missing <- path[!file.exists(path) & !fs::is_link(path)]
+  missing <- path[!file.exists(path) & !index_is_link(path)]
   if (length(missing)) {
     cli::cli_abort(
       c("Can't find {length(missing)} of the paths given.", x = "{.path {missing}}"),
@@ -173,6 +173,14 @@ index_list <- function(path, ext, recurse) {
   sort(unique(c(path[!is_dir], files)), method = "radix")
 }
 
+# Whether each path is itself a symbolic link (lstat). A path that cannot be stat'ed (gone, or
+# in a folder that cannot be searched) is not one, and stops nothing: `fs::is_link()` raises
+# there.
+index_is_link <- function(path) {
+  type <- suppressWarnings(fs::file_info(path, fail = FALSE)$type)
+  !is.na(type) & type == "symlink"
+}
+
 # Read each file in `x$path` into its row.
 index_fill <- function(x) {
   n <- nrow(x)
@@ -181,10 +189,12 @@ index_fill <- function(x) {
   # walks, is asked too. `Sys.readlink()` returns the text the link holds; `fs::link_path()`
   # tidies it (a repeated `/` collapsed), so it is used only where `Sys.readlink()` gives
   # nothing, as on Windows.
-  link <- unname(fs::is_link(x$path))
+  link <- index_is_link(x$path)
   target <- Sys.readlink(x$path[link])
-  blank <- !nzchar(target)
-  target[blank] <- as.character(fs::link_path(x$path[link][blank]))
+  blank <- is.na(target) | !nzchar(target)
+  target[blank] <- vapply(x$path[link][blank], function(p) {
+    tryCatch(as.character(fs::link_path(p)), error = function(e) NA_character_)
+  }, character(1), USE.NAMES = FALSE)
   x$symlink[link] <- target
   problems <- vector("list", n)
   na_chr <- rep(NA_character_, n)

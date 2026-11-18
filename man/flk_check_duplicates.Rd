@@ -34,7 +34,8 @@ ways is in its \code{same_path} row and, under each spelling, in any other row i
 written two ways counted once.
 }
 
-A group of paths with one name and one checksum is reported as \code{same_bytes} only. A
+A group of paths with one name and one checksum is never a \code{same_name} row; it is a
+\code{same_bytes} row when two of its paths are files, not links. A
 \code{same_name} group lists every path with that name, so two of them may share bytes and
 also be a \code{same_bytes} row. Rows are ordered by \code{problem}, then \code{key}.
 }
@@ -61,8 +62,10 @@ path, and a file reached through a folder that is itself a link (one given to
 A symbolic link to a file, whose row \code{\link[=flk_index_read]{flk_index_read()}} marks with the link's \code{symlink},
 holds no bytes of its own, so it is not a copy: it is left out of \code{same_bytes}, and a link
 and its target alone give no row. It is still a path, so it can be written two ways
-(\code{same_path}) and share a name (\code{same_name}). Rows from elsewhere with no \code{symlink} column
-are all read as files.
+(\code{same_path}) and share a name (\code{same_name}). A link may lead to one of a \code{same_bytes}
+row's paths, and deleting that path leaves the link leading to nothing, so the row's
+\code{detail} counts the links with its bytes; their rows' \code{symlink} say where each leads. Rows
+from elsewhere with no \code{symlink} column are all read as files.
 
 Nothing is deleted or moved: what to do with a duplicate is the caller's decision.
 }

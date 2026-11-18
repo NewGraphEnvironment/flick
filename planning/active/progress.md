@@ -10,3 +10,6 @@
 - Phase 2: `symlink` recorded by `index_fill()`, docs; index tests 201 pass
 - Phase 3: `flk_check_duplicates()` leaves links out of `same_bytes` only; tests red first (4 failures), then green; suite 399 pass
 - crate code-check round 1: three text findings (linked folders are not marked; `decisions:` list; a misattributed quote), all fixed; flick's docs gained the same linked-folder limit
+- Plan review (Plan agent) landed after Phase 2; findings in `review-plan.md`, folded as listed in task_plan.md "Folded from the reviews"; each new guard shown red with its code reverted
+- crate code-check round 2: two findings in round 1's own fix (the "never two copies" claim; the Consequences line), fixed; round 3 next
+- Phase 4: research/boundary.md, NEWS; suite 406 pass, lint 0, check_pkgdown clean

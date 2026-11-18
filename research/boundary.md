@@ -1,6 +1,6 @@
 # Where flick stops: its boundary, and where each inherited job goes
 
-**Verified:** 2026-11-17 · **Issues:** #3, #4 for the photo tables, #5 for the checks · **Produced by:** each package's `NAMESPACE` on its
+**Verified:** 2026-11-18 · **Issues:** #3, #4 for the photo tables, #5 for the checks, #11 for links · **Produced by:** each package's `NAMESPACE` on its
 default branch, read through the GitHub API; the tool rows of our package registry; fpr's
 photo functions at `b2806d6`, and `data-raw/callers_count.py` for who calls them (log:
 `data-raw/logs/callers_count/20261116_*`) ·
@@ -149,6 +149,7 @@ are two rows. Required: `path`, `checksum`, `size`.
 | `width`, `height`, `media_type` | pixels of the stored frame, and the IANA media type from the bytes | deriving copies; sheets |
 | `camera` | make and model | sorting when two cameras were in use |
 | `derived_from` | the checksum of the photo a copy was made from; missing for an original | telling an original from its copy without reading names |
+| `symlink` | where a symbolic link at `path` leads, as the link holds it; missing for a file, and left out by a producer that does not look. Proposed in NewGraphEnvironment/crate#76; until crate releases it, it passes `crt_schema_conform()` as an extra column | telling a link from a copy (#11) |
 
 flick adds two columns, which pass `crt_schema_conform()`: `orientation`, the EXIF rotation
 (1 to 8) that `derive` needs to keep a portrait's shape, and `problem`, what was not read and
@@ -182,6 +183,9 @@ each of three rounds found a case where the two disagreed: a relative path check
 elsewhere, a moved file, a path that had come to lead to another file. One case cannot be
 detected at all: two indexed copies, one of which has since been replaced by a link to the
 other. So `flk_check_duplicates()` counts paths, joins only what a path's text shows (a `.`
-segment, a repeated `/`; never `..`, which leads elsewhere through a link), and documents
-that a symbolic link to a file reads as a second path with its target's bytes. Telling a
-link from a copy is the index's to record (#11).
+segment, a repeated `/`; never `..`, which leads elsewhere through a link). Telling a link
+from a copy is the index's to record: `flk_index_read()` writes each link's target into
+`symlink` when it lists the files, and `flk_check_duplicates()` does not count a row with one
+as a copy (#11). Only a link at the end of a path is marked, so a file reached through a
+linked folder (one given to the index as a link) still reads as a second path with the same
+bytes, and the documentation says so.

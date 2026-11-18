@@ -145,12 +145,47 @@ test_that("a symbolic link to a file is not a copy of it", {
   stopifnot(file.symlink(src, link))
   x <- flk_index_read(photos)
   expect_false("same_bytes" %in% flk_check_duplicates(x)$problem)
-  # With a real copy beside them, the two files are the copies, and the link is not listed.
+  # With a real copy beside them, the two files are the copies, and the link is not listed;
+  # the sentence says a link has these bytes, since deleting its target leaves it dangling.
   copy <- file.path(photos, "site_c", "copy.jpg")
   file.copy(src, copy)
   bytes <- dupes_of(flk_check_duplicates(flk_index_read(photos)), "same_bytes")
   expect_identical(bytes$paths[[1]], sort(c(src, copy), method = "radix"))
-  expect_identical(bytes$detail, "2 paths have the same bytes")
+  expect_identical(bytes$detail, "2 paths have the same bytes; 1 symbolic link has them too")
+})
+
+test_that("a file reached through a linked folder still reads as a copy, as documented", {
+  # Only a link at the end of a path is marked (#11): a folder given as a link to another
+  # listed folder gives every file twice, both rows with no `symlink`.
+  skip_on_os("windows")
+  photos <- photos_copy()
+  site_a <- file.path(photos, "site_a")
+  alias <- file.path(dirname(photos), "alias")
+  stopifnot(file.symlink(site_a, alias))
+  x <- flk_index_read(c(site_a, alias), contains = "IMG_0002")
+  expect_true(all(is.na(x$symlink)))
+  bytes <- dupes_of(flk_check_duplicates(x), "same_bytes")
+  expect_identical(bytes$paths[[1]], file.path(c(alias, site_a), "IMG_0002.JPG"))
+})
+
+test_that("a path is a link if any of its rows says so", {
+  # Two readings of one path, before and after the file was replaced by a link to its copy.
+  rows <- data.frame(
+    path = c("a/IMG_1.JPG", "a/IMG_1.JPG", "b/IMG_1.JPG"),
+    checksum = strrep("a", 64),
+    symlink = c(NA, "../b/IMG_1.JPG", NA)
+  )
+  expect_false("same_bytes" %in% flk_check_duplicates(rows)$problem)
+  # Two links, one written two ways, beside two copies: counted as two links.
+  rows <- data.frame(
+    path = c("a/x.JPG", "b/x.JPG", "c/l.JPG", "c/./l.JPG", "d/m.JPG"),
+    checksum = strrep("a", 64),
+    symlink = c(NA, NA, "../a/x.JPG", "../a/x.JPG", "../b/x.JPG")
+  )
+  expect_identical(
+    dupes_of(flk_check_duplicates(rows), "same_bytes")$detail,
+    "2 paths have the same bytes; 2 symbolic links have them too"
+  )
 })
 
 test_that("links are judged from the rows: a link keeps its name and its spellings", {

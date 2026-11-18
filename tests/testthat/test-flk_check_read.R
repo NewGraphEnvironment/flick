@@ -95,3 +95,12 @@ test_that("a row with no path keeps its missing path rather than losing it", {
   y <- flk_check_read(data.frame(path = NA_character_, checksum = NA_character_))
   expect_identical(y$paths, list(NA_character_))
 })
+
+test_that("a symbolic link that leads to no file is unreadable, and says why", {
+  skip_on_os("windows")
+  dir <- withr::local_tempdir()
+  stopifnot(file.symlink("gone.jpg", file.path(dir, "dangling.jpg")))
+  y <- flk_check_read(flk_index_read(dir))
+  expect_identical(y$problem, "unreadable")
+  expect_identical(y$detail, "the symbolic link leads to no file")
+})

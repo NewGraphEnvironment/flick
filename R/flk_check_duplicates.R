@@ -21,8 +21,10 @@
 #' A symbolic link to a file, whose row [flk_index_read()] marks with the link's `symlink`,
 #' holds no bytes of its own, so it is not a copy: it is left out of `same_bytes`, and a link
 #' and its target alone give no row. It is still a path, so it can be written two ways
-#' (`same_path`) and share a name (`same_name`). Rows from elsewhere with no `symlink` column
-#' are all read as files.
+#' (`same_path`) and share a name (`same_name`). A link may lead to one of a `same_bytes`
+#' row's paths, and deleting that path leaves the link leading to nothing, so the row's
+#' `detail` counts the links with its bytes; their rows' `symlink` say where each leads. Rows
+#' from elsewhere with no `symlink` column are all read as files.
 #'
 #' Nothing is deleted or moved: what to do with a duplicate is the caller's decision.
 #'
@@ -50,7 +52,8 @@
 #'   - `detail`: one sentence saying what the paths share. Its counts are of paths, one path
 #'     written two ways counted once.
 #'
-#'   A group of paths with one name and one checksum is reported as `same_bytes` only. A
+#'   A group of paths with one name and one checksum is never a `same_name` row; it is a
+#'   `same_bytes` row when two of its paths are files, not links. A
 #'   `same_name` group lists every path with that name, so two of them may share bytes and
 #'   also be a `same_bytes` row. Rows are ordered by `problem`, then `key`.
 #' @export
@@ -91,6 +94,10 @@ flk_check_duplicates <- function(x, ignore_case = TRUE) {
   # Where each path leads, from its text alone, so one folder listed twice under two
   # spellings gives one path. Every count below is of `where`.
   where <- path_tidy(path)
+  # A path is a link if any of its rows says so: rows from two readings can disagree when a
+  # file was replaced by a link between them, and a link counted as a copy is the unsafe way
+  # round.
+  link <- where %in% where[link]
 
   # The groups sharing a value of `by` for which `ok(rows)` holds, with what each sentence
   # counts. With `files`, symbolic links are left out first.
@@ -114,10 +121,21 @@ flk_check_duplicates <- function(x, ignore_case = TRUE) {
   names_ <- groups(name, function(i) length(unique(where[i])) > 1L && length(unique(checksum[i])) > 1L)
   first <- function(g, v) vapply(g$rows, function(i) v[i[[1]]], character(1))
 
+  # The links with each group's bytes: deleting a path one of them leads to leaves it leading
+  # to nothing, so the sentence says they are there.
+  linked <- vapply(first(bytes, checksum), function(k) {
+    length(unique(where[link & checksum == k]))
+  }, integer(1), USE.NAMES = FALSE)
   out <- rbind(
     check_rows(
       "duplicates", rep("same_bytes", length(bytes$rows)), bytes$paths,
-      detail = sprintf("%d paths have the same bytes", bytes$places),
+      detail = paste0(
+        sprintf("%d paths have the same bytes", bytes$places),
+        ifelse(linked == 0L, "", sprintf(
+          "; %d symbolic link%s %s them too", linked,
+          ifelse(linked == 1L, "", "s"), ifelse(linked == 1L, "has", "have")
+        ))
+      ),
       key = first(bytes, checksum)
     ),
     check_rows(

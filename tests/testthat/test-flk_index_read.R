@@ -525,6 +525,16 @@ test_that("a symbolic link that leads to no file is a row that says so", {
   expect_identical(flk_index_read(file.path(dir, "dangling.jpg"))$problem, x$problem)
 })
 
+test_that("a file given in a folder that cannot be searched is refused as not found", {
+  skip_on_os("windows")
+  skip_if(identical(Sys.info()[["user"]], "root"), "root searches any folder")
+  photos <- photos_copy()
+  closed <- file.path(photos, "site_a")
+  Sys.chmod(closed, "000")
+  withr::defer(Sys.chmod(closed, "755"))
+  expect_error(flk_index_read(file.path(closed, "IMG_0002.JPG")), class = "flick_error_path")
+})
+
 test_that("a file gone before ExifTool reads it does not cost the others", {
   skip_if_not(exiftool_here(), "ExifTool and exiftoolr are not installed")
   dir <- file.path(photos_copy(), "site_c")

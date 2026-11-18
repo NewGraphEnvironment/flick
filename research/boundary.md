@@ -149,7 +149,7 @@ are two rows. Required: `path`, `checksum`, `size`.
 | `width`, `height`, `media_type` | pixels of the stored frame, and the IANA media type from the bytes | deriving copies; sheets |
 | `camera` | make and model | sorting when two cameras were in use |
 | `derived_from` | the checksum of the photo a copy was made from; missing for an original | telling an original from its copy without reading names |
-| `symlink` | where a symbolic link at `path` leads, as the link holds it; missing for a file, and left out by a producer that does not look. Proposed in NewGraphEnvironment/crate#76; until crate releases it, it passes `crt_schema_conform()` as an extra column | telling a link from a copy (#11) |
+| `symlink` | where a symbolic link at `path` leads, as the link holds it; missing where the path is not known to be a link (not one, or the producer did not look). Proposed in NewGraphEnvironment/crate#76; until crate releases it, it passes `crt_schema_conform()` as an extra column | telling a link from a copy (#11) |
 
 flick adds two columns, which pass `crt_schema_conform()`: `orientation`, the EXIF rotation
 (1 to 8) that `derive` needs to keep a portrait's shape, and `problem`, what was not read and

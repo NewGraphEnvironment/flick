@@ -102,5 +102,5 @@ test_that("a symbolic link that leads to no file is unreadable, and says why", {
   stopifnot(file.symlink("gone.jpg", file.path(dir, "dangling.jpg")))
   y <- flk_check_read(flk_index_read(dir))
   expect_identical(y$problem, "unreadable")
-  expect_identical(y$detail, "the symbolic link leads to no file")
+  expect_identical(y$detail, "the symbolic link cannot be followed: its target is gone or cannot be reached")
 })

@@ -16,7 +16,8 @@
 #' text cannot show is not joined: a path through `..` (which leads elsewhere when the folder
 #' before it is a link), the same file written once as a relative and once as an absolute
 #' path, and a file reached through a folder that is itself a link (one given to
-#' [flk_index_read()] as a link, say) are each a second path with the same bytes.
+#' [flk_index_read()] as a link, say) are each a second path with the same bytes. Before
+#' deleting a path as a duplicate, check it is not the one kept under another name.
 #'
 #' A symbolic link to a file, whose row [flk_index_read()] marks with the link's `symlink`,
 #' holds no bytes of its own, so it is not a copy: it is left out of `same_bytes`, and a link
@@ -83,8 +84,13 @@ flk_check_duplicates <- function(x, ignore_case = TRUE) {
   keep <- !is.na(checksum)
   if ("size" %in% names(x)) keep <- keep & !(!is.na(x$size) & x$size == 0)
   # A symbolic link holds no bytes of its own (its `symlink` says where it leads), so it is
-  # never a copy. With no `symlink` column every path is a file.
+  # never a copy. With no `symlink` column every path is a file. A path is a link if any of its
+  # rows says so, those left out below included: rows from two readings can disagree when a
+  # file was replaced by a link between them (one that leads nowhere, say), and a link
+  # counted as a copy is the unsafe way round. A missing path marks no other.
   link <- if ("symlink" %in% names(x)) !is.na(check_text(x$symlink)) else logical(nrow(x))
+  all_where <- path_tidy(path)
+  link <- all_where %in% all_where[link & !is.na(all_where)]
   path <- path[keep]
   checksum <- checksum[keep]
   link <- link[keep]
@@ -94,10 +100,6 @@ flk_check_duplicates <- function(x, ignore_case = TRUE) {
   # Where each path leads, from its text alone, so one folder listed twice under two
   # spellings gives one path. Every count below is of `where`.
   where <- path_tidy(path)
-  # A path is a link if any of its rows says so: rows from two readings can disagree when a
-  # file was replaced by a link between them, and a link counted as a copy is the unsafe way
-  # round.
-  link <- where %in% where[link]
 
   # The groups sharing a value of `by` for which `ok(rows)` holds, with what each sentence
   # counts. With `files`, symbolic links are left out first.

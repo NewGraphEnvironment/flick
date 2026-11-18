@@ -57,7 +57,8 @@ both as \code{photos/site_a} and \code{photos/site_a/.}, is joined from its text
 text cannot show is not joined: a path through \code{..} (which leads elsewhere when the folder
 before it is a link), the same file written once as a relative and once as an absolute
 path, and a file reached through a folder that is itself a link (one given to
-\code{\link[=flk_index_read]{flk_index_read()}} as a link, say) are each a second path with the same bytes.
+\code{\link[=flk_index_read]{flk_index_read()}} as a link, say) are each a second path with the same bytes. Before
+deleting a path as a duplicate, check it is not the one kept under another name.
 
 A symbolic link to a file, whose row \code{\link[=flk_index_read]{flk_index_read()}} marks with the link's \code{symlink},
 holds no bytes of its own, so it is not a copy: it is left out of \code{same_bytes}, and a link

@@ -538,6 +538,33 @@ test_that("a link into a folder that cannot be searched is not called broken", {
   expect_true(is.na(x$checksum))
 })
 
+test_that("a chain of links is followed, and a loop is a row that says so", {
+  skip_on_os("windows")
+  dir <- withr::local_tempdir()
+  file.copy(system.file("testdata", "photos", "site_c", "photo.png", package = "flick"), dir)
+  stopifnot(
+    file.symlink("photo.png", file.path(dir, "one.png")),
+    file.symlink("one.png", file.path(dir, "two.png")),
+    file.symlink("loop.png", file.path(dir, "loop.png"))
+  )
+  x <- flk_index_read(dir)
+  expect_identical(row_of(x, "/two.png")$symlink, "one.png")
+  expect_identical(row_of(x, "/two.png")$checksum, row_of(x, "/photo.png")$checksum)
+  expect_match(row_of(x, "/loop.png")$problem, "cannot be followed")
+})
+
+test_that("a FIFO given by path is not read either", {
+  skip_on_os("windows")
+  mkfifo <- Sys.which("mkfifo")
+  skip_if_not(nzchar(mkfifo), "mkfifo is not available")
+  dir <- withr::local_tempdir()
+  system2(mkfifo, shQuote(file.path(dir, "pipe.jpg")))
+  skip_if_not(file.exists(file.path(dir, "pipe.jpg")), "mkfifo did not make a FIFO")
+  x <- flk_index_read(file.path(dir, "pipe.jpg"))
+  expect_identical(x$problem, "it is a FIFO, not a file")
+  expect_true(is.na(x$checksum))
+})
+
 test_that("a link to a FIFO is not read, so it cannot block", {
   skip_on_os("windows")
   mkfifo <- Sys.which("mkfifo")

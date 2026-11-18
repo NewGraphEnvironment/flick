@@ -18,8 +18,9 @@
 #' A symbolic link to a file is read through: its row has its target's bytes, and its
 #' `symlink` says where it leads. It holds no bytes of its own, so [flk_check_duplicates()]
 #' does not count it as a copy. A link that cannot be followed to a file (its target gone,
-#' unreachable, or not a regular file) is a row with no checksum, and its `problem` says why. Only the file itself is asked: a file under a folder given as a
-#' link has no `symlink`.
+#' unreachable, or not a regular file) is a row with no checksum, and its `problem` says
+#' why. Only the file itself is asked: a file under a folder given as a link has no
+#' `symlink`.
 #'
 #' @section Time:
 #' A camera writes the time a photo was taken in its own local time, often with no offset
@@ -196,13 +197,15 @@ index_fill <- function(x) {
     tryCatch(as.character(fs::link_path(p)), error = function(e) NA_character_)
   }, character(1), USE.NAMES = FALSE)
   x$symlink[link] <- target
-  # What each link leads to, followed (stat): only a regular file is read, so a link to a FIFO,
-  # which would block the read, or to a device is not, and a link that cannot be followed (its
-  # target gone, or in a folder that cannot be searched) says so.
-  followed <- rep(NA_character_, n)
-  followed[link] <- as.character(
-    suppressWarnings(fs::file_info(x$path[link], follow = TRUE, fail = FALSE)$type)
-  )
+  # What each path leads to once every link is followed: only a regular file is read, so a
+  # FIFO, which would block the read, or a device is not, whether given by path or reached
+  # through a link. `normalizePath()` follows the whole chain (realpath) and returns the path
+  # unchanged where it cannot (a target gone or unreachable, a loop), so the type of what it
+  # returns, not followed again, is the answer: a link there is one that cannot be followed.
+  # Not `fs::file_info(follow = TRUE)`, which loops without end on a link to a link (fs 2.1.0,
+  # an open fs issue).
+  real <- suppressWarnings(normalizePath(x$path, mustWork = FALSE))
+  followed <- as.character(suppressWarnings(fs::file_info(real, fail = FALSE)$type))
   problems <- vector("list", n)
   na_chr <- rep(NA_character_, n)
   raw <- data.frame(
@@ -212,12 +215,14 @@ index_fill <- function(x) {
 
   for (k in seq_len(n)) {
     f <- x$path[k]
-    if (link[k] && !identical(followed[k], "file")) {
-      problems[[k]] <- if (is.na(followed[k])) {
-        "the symbolic link cannot be followed: its target is gone or cannot be reached"
-      } else {
-        paste0("the symbolic link leads to a ", followed[k], ", not a file")
-      }
+    if (link[k] && (is.na(followed[k]) || followed[k] == "symlink")) {
+      problems[[k]] <- "the symbolic link cannot be followed: its target is gone or cannot be reached"
+      next
+    }
+    if (!is.na(followed[k]) && followed[k] != "file") {
+      problems[[k]] <- paste0(
+        if (link[k]) "the symbolic link leads to a " else "it is a ", followed[k], ", not a file"
+      )
       next
     }
     x$size[k] <- as.double(file.size(f))

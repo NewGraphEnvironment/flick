@@ -12,8 +12,10 @@ During #5's review the check read the disk at check time to tell them apart, and
 1. **Column `symlink`, character: the target the link names, as the link holds it**
    (`Sys.readlink()`, not resolved, so a relative target stays relative to the link's
    folder; `fs::link_path()` tidies the text, so it is only the fallback where
-   `Sys.readlink()` gives nothing, as on Windows); `NA` when the path is not a link, and a
-   producer that does not look leaves the column out (refined at crate review). Not `link`: that word already means
+   `Sys.readlink()` gives nothing, as on Windows); `NA` when the path is not known to be a
+   link (not one, or the producer did not look). crate review round 2 tried "a missing
+   column means not looked"; round 3 showed binding rows from two producers loses that, so
+   the meaning stays per row. Not `link`: that word already means
    `photo_links` / `flk_index_link()`.
 2. **The column goes to crate's `photo_files`**, not only flick's extras (owner asked whether
    crate is more robust: yes). It is a fact about `path`, which is half of crate's key
@@ -111,6 +113,12 @@ producer did not look.*
 - Link detection uses `fs::file_info(fail = FALSE)`: `fs::is_link()` raised on a path in a
   folder that cannot be searched (measured), stopping the whole read.
 - `flk_check_read()` reports a dangling link as `unreadable` with the reason (test added).
+- flick branch review round 1: link status is taken over all rows before rows with no
+  checksum are dropped (a dangling link's row marks its path), a missing path marks no
+  other; a link is followed (stat) before it is read, so a link to a FIFO no longer blocks
+  (that hang was already on main) and a link into an unsearchable folder is "cannot be
+  followed", not "broken"; NEWS no longer claims groups list only real files, and the
+  roxygen keeps a caution before deleting.
 - crate: `relative_to` on `symlink`; the note's `decisions:` entry; a misattributed quote;
   "never two copies" narrowed to "never itself a copy".
 

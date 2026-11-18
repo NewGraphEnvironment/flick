@@ -17,8 +17,8 @@
 #'
 #' A symbolic link to a file is read through: its row has its target's bytes, and its
 #' `symlink` says where it leads. It holds no bytes of its own, so [flk_check_duplicates()]
-#' does not count it as a copy. A link that leads to no file is a row with no checksum, and
-#' its `problem` says so. Only the file itself is asked: a file under a folder given as a
+#' does not count it as a copy. A link that cannot be followed to a file (its target gone,
+#' unreachable, or not a regular file) is a row with no checksum, and its `problem` says why. Only the file itself is asked: a file under a folder given as a
 #' link has no `symlink`.
 #'
 #' @section Time:
@@ -196,6 +196,13 @@ index_fill <- function(x) {
     tryCatch(as.character(fs::link_path(p)), error = function(e) NA_character_)
   }, character(1), USE.NAMES = FALSE)
   x$symlink[link] <- target
+  # What each link leads to, followed (stat): only a regular file is read, so a link to a FIFO,
+  # which would block the read, or to a device is not, and a link that cannot be followed (its
+  # target gone, or in a folder that cannot be searched) says so.
+  followed <- rep(NA_character_, n)
+  followed[link] <- as.character(
+    suppressWarnings(fs::file_info(x$path[link], follow = TRUE, fail = FALSE)$type)
+  )
   problems <- vector("list", n)
   na_chr <- rep(NA_character_, n)
   raw <- data.frame(
@@ -205,17 +212,21 @@ index_fill <- function(x) {
 
   for (k in seq_len(n)) {
     f <- x$path[k]
+    if (link[k] && !identical(followed[k], "file")) {
+      problems[[k]] <- if (is.na(followed[k])) {
+        "the symbolic link cannot be followed: its target is gone or cannot be reached"
+      } else {
+        paste0("the symbolic link leads to a ", followed[k], ", not a file")
+      }
+      next
+    }
     x$size[k] <- as.double(file.size(f))
     x$checksum[k] <- tryCatch(
       digest::digest(f, algo = "sha256", file = TRUE),
       error = function(e) NA_character_
     )
     if (is.na(x$checksum[k])) {
-      problems[[k]] <- if (link[k] && !file.exists(f)) {
-        "the symbolic link leads to no file"
-      } else {
-        "cannot read the file"
-      }
+      problems[[k]] <- "cannot read the file"
       next
     }
     if (identical(x$size[k], 0)) {

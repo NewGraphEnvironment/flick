@@ -176,6 +176,20 @@ test_that("a path is a link if any of its rows says so", {
     symlink = c(NA, "../b/IMG_1.JPG", NA)
   )
   expect_false("same_bytes" %in% flk_check_duplicates(rows)$problem)
+  # A reading that found a link leading nowhere (no checksum) still marks its path.
+  rows <- data.frame(
+    path = c("p/IMG_1.JPG", "p/IMG_1.JPG", "q/IMG_1.JPG"),
+    checksum = c(strrep("a", 64), NA, strrep("a", 64)),
+    symlink = c(NA, "../gone.JPG", NA)
+  )
+  expect_false("same_bytes" %in% flk_check_duplicates(rows)$problem)
+  # A link with no path marks no other row with no path.
+  rows <- data.frame(
+    path = c(NA, NA, NA, "q/IMG_1.JPG"),
+    checksum = strrep("a", 64),
+    symlink = c("../x.JPG", NA, NA, NA)
+  )
+  expect_identical(dupes_of(flk_check_duplicates(rows), "same_bytes")$paths[[1]], c("q/IMG_1.JPG", NA))
   # Two links, one written two ways, beside two copies: counted as two links.
   rows <- data.frame(
     path = c("a/x.JPG", "b/x.JPG", "c/l.JPG", "c/./l.JPG", "d/m.JPG"),

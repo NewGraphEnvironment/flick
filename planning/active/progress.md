@@ -13,3 +13,5 @@
 - Plan review (Plan agent) landed after Phase 2; findings in `review-plan.md`, folded as listed in task_plan.md "Folded from the reviews"; each new guard shown red with its code reverted
 - crate code-check round 2: two findings in round 1's own fix (the "never two copies" claim; the Consequences line), fixed; round 3 next
 - Phase 4: research/boundary.md, NEWS; suite 406 pass, lint 0, check_pkgdown clean
+- crate rounds 3 (mechanism + 35-sentence enumeration: claims written from one producer's picture) and the rewrite to row-by-row claims; round 4 verifying
+- flick branch round 1: five findings, all fixed with tests; each new duplicates guard shown red with its code reverted; suite 412 pass

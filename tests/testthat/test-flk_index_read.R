@@ -521,8 +521,34 @@ test_that("a symbolic link that leads to no file is a row that says so", {
   expect_identical(x$path, file.path(dir, "dangling.jpg"))
   expect_identical(x$symlink, "gone.jpg")
   expect_true(is.na(x$checksum))
-  expect_identical(x$problem, "the symbolic link leads to no file")
+  expect_identical(x$problem, "the symbolic link cannot be followed: its target is gone or cannot be reached")
   expect_identical(flk_index_read(file.path(dir, "dangling.jpg"))$problem, x$problem)
+})
+
+test_that("a link into a folder that cannot be searched is not called broken", {
+  skip_on_os("windows")
+  skip_if(identical(Sys.info()[["user"]], "root"), "root searches any folder")
+  photos <- photos_copy()
+  link <- file.path(photos, "site_b", "linked.jpg")
+  stopifnot(file.symlink(file.path(photos, "site_a", "IMG_0002.JPG"), link))
+  Sys.chmod(file.path(photos, "site_a"), "000")
+  withr::defer(Sys.chmod(file.path(photos, "site_a"), "755"))
+  x <- flk_index_read(link)
+  expect_match(x$problem, "cannot be reached")
+  expect_true(is.na(x$checksum))
+})
+
+test_that("a link to a FIFO is not read, so it cannot block", {
+  skip_on_os("windows")
+  mkfifo <- Sys.which("mkfifo")
+  skip_if_not(nzchar(mkfifo), "mkfifo is not available")
+  dir <- withr::local_tempdir()
+  system2(mkfifo, shQuote(file.path(dir, "pipe")))
+  skip_if_not(file.exists(file.path(dir, "pipe")), "mkfifo did not make a FIFO")
+  stopifnot(file.symlink("pipe", file.path(dir, "pipe.jpg")))
+  x <- flk_index_read(dir)
+  expect_identical(basename(x$path), "pipe.jpg")
+  expect_identical(x$problem, "the symbolic link leads to a FIFO, not a file")
 })
 
 test_that("a file given in a folder that cannot be searched is refused as not found", {

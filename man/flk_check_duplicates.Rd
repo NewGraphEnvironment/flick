@@ -10,7 +10,8 @@ flk_check_duplicates(x, ignore_case = TRUE)
 \item{x}{A data frame from \code{\link[=flk_index_read]{flk_index_read()}}, or any with \code{path} and \code{checksum}. A row
 with no checksum, or (where \code{x} has \code{size}) an empty file, is left out, since every
 empty file has the same checksum; \code{\link[=flk_check_read]{flk_check_read()}} reports both. Every other row is
-compared, a file that is not a photo included.}
+compared, a file that is not a photo included. Where \code{x} has \code{symlink}, a row with one
+is a link, not a copy.}
 
 \item{ignore_case}{Logical. Compare names ignoring case, so \code{IMG_0001.JPG} and
 \code{img_0001.jpg} are one name.}
@@ -20,7 +21,8 @@ A \link[tibble:tibble]{tibble::tibble} with one row per group of paths, in the s
 \verb{flk_check_*()} function returns, so their results bind with \code{rbind()}:
 \itemize{
 \item \code{check}: \code{"duplicates"}.
-\item \code{problem}: \code{"same_bytes"}, two or more paths with one checksum; \code{"same_path"}, one
+\item \code{problem}: \code{"same_bytes"}, two or more paths that are not links with one checksum;
+\code{"same_path"}, one
 path written two or more ways; or \code{"same_name"}, two or more paths with one file name
 and more than one checksum.
 \item \code{key}: the checksum (\code{same_bytes}, \code{same_path}), or the name (\code{same_name}; lower case
@@ -32,7 +34,8 @@ ways is in its \code{same_path} row and, under each spelling, in any other row i
 written two ways counted once.
 }
 
-A group of paths with one name and one checksum is reported as \code{same_bytes} only. A
+A group of paths with one name and one checksum is never a \code{same_name} row; it is a
+\code{same_bytes} row when two of its paths are files, not links. A
 \code{same_name} group lists every path with that name, so two of them may share bytes and
 also be a \code{same_bytes} row. Rows are ordered by \code{problem}, then \code{key}.
 }
@@ -51,11 +54,19 @@ The check reads only the rows, never the disk, so it gives the same answer where
 whenever it runs. It counts paths. One path written two ways, such as a folder listed
 both as \code{photos/site_a} and \code{photos/site_a/.}, is joined from its text and reported as
 \code{same_path}, not as a copy: only \code{.} segments and repeated \code{/} are removed. What the
-text cannot show is not joined: a symbolic link to a file, which \code{\link[=flk_index_read]{flk_index_read()}} lists
-as a file, is a second path with its target's bytes, and so is a path through \code{..}
-(which leads elsewhere when the folder before it is a link) and the same file written
-once as a relative and once as an absolute path.
-Before deleting a path as a duplicate, check it is not a link to the one kept.
+text cannot show is not joined: a path through \code{..} (which leads elsewhere when the folder
+before it is a link), the same file written once as a relative and once as an absolute
+path, and a file reached through a folder that is itself a link (one given to
+\code{\link[=flk_index_read]{flk_index_read()}} as a link, say) are each a second path with the same bytes. Before
+deleting a path as a duplicate, check it is not the one kept under another name.
+
+A symbolic link to a file, whose row \code{\link[=flk_index_read]{flk_index_read()}} marks with the link's \code{symlink},
+holds no bytes of its own, so it is not a copy: it is left out of \code{same_bytes}, and a link
+and its target alone give no row. It is still a path, so it can be written two ways
+(\code{same_path}) and share a name (\code{same_name}). A link may lead to one of a \code{same_bytes}
+row's paths, and deleting that path leaves the link leading to nothing, so the row's
+\code{detail} counts the links with its bytes; their rows' \code{symlink} say where each leads. Rows
+from elsewhere with no \code{symlink} column are all read as files.
 
 Nothing is deleted or moved: what to do with a duplicate is the caller's decision.
 }

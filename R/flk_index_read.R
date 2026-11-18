@@ -15,6 +15,12 @@
 #' symbolic link to a directory, which is not followed, are reported in a warning of class
 #' `flick_unlisted` that carries the directories in its `paths` field.
 #'
+#' A symbolic link to a file is read through: its row has its target's bytes, and its
+#' `symlink` says where it leads. It holds no bytes of its own, so [flk_check_duplicates()]
+#' does not count it as a copy. A link that cannot be followed to a file (its target gone or
+#' unreachable, or a FIFO) is a row with no checksum, and its `problem` says why. Only the
+#' file itself is asked: a file under a folder given as a link has no `symlink`.
+#'
 #' @section Time:
 #' A camera writes the time a photo was taken in its own local time, often with no offset
 #' from UTC. `time_local` is that wall clock and `time_offset` the offset when the file gives
@@ -54,6 +60,9 @@
 #'   - `media_type`: the IANA media type, from the file's bytes, not its extension.
 #'   - `camera`: make and model.
 #'   - `derived_from`: always `NA` here; a copy flick makes records its original.
+#'   - `symlink`: where a symbolic link at `path` leads, as the link holds it, not resolved
+#'     (so a relative target is relative to the link's folder); `NA` when `path` is not a
+#'     link.
 #'   - `orientation`: the EXIF orientation, 1 to 8, which says how to rotate the stored image
 #'     to view it. `NA` for HEIF and AVIF, whose decoders apply the container's own rotation.
 #'   - `problem`: what was not read and why, or `NA`.
@@ -83,7 +92,8 @@ flk_index_read <- function(path, ext = c("jpg", "jpeg", "png", "tif", "tiff", "h
   if (!is.null(contains)) chk::chk_string(contains)
   chk::chk_flag(recurse)
 
-  missing <- path[!file.exists(path)]
+  # A symbolic link that leads to no file is there, and is read into a row that says so.
+  missing <- path[!file.exists(path) & !index_is_link(path)]
   if (length(missing)) {
     cli::cli_abort(
       c("Can't find {length(missing)} of the paths given.", x = "{.path {missing}}"),
@@ -163,9 +173,38 @@ index_list <- function(path, ext, recurse) {
   sort(unique(c(path[!is_dir], files)), method = "radix")
 }
 
+# Whether each path is itself a symbolic link (lstat). A path that cannot be stat'ed (gone, or
+# in a folder that cannot be searched) is not one, and stops nothing: `fs::is_link()` raises
+# there.
+index_is_link <- function(path) {
+  type <- suppressWarnings(fs::file_info(path, fail = FALSE)$type)
+  !is.na(type) & type == "symlink"
+}
+
 # Read each file in `x$path` into its row.
 index_fill <- function(x) {
   n <- nrow(x)
+  # Whether each path is a symbolic link, read from the path itself (lstat), and where a link
+  # leads, as it holds it. Asked of every row, so a file given by path, which no listing
+  # walks, is asked too. `Sys.readlink()` returns the text the link holds; `fs::link_path()`
+  # tidies it (a repeated `/` collapsed), so it is used only where `Sys.readlink()` gives
+  # nothing, as on Windows.
+  link <- index_is_link(x$path)
+  target <- Sys.readlink(x$path[link])
+  blank <- is.na(target) | !nzchar(target)
+  target[blank] <- vapply(x$path[link][blank], function(p) {
+    tryCatch(as.character(fs::link_path(p)), error = function(e) NA_character_)
+  }, character(1), USE.NAMES = FALSE)
+  x$symlink[link] <- target
+  # What each path leads to once every link is followed: only a regular file is read, so a
+  # FIFO, which would block the read, or a device is not, whether given by path or reached
+  # through a link. `normalizePath()` follows the whole chain (realpath) and returns the path
+  # unchanged where it cannot (a target gone or unreachable, a loop), so the type of what it
+  # returns, not followed again, is the answer: a link there is one that cannot be followed.
+  # Not `fs::file_info(follow = TRUE)`, which loops without end on a link to a link (fs 2.1.0,
+  # an open fs issue).
+  real <- suppressWarnings(normalizePath(x$path, mustWork = FALSE))
+  followed <- as.character(suppressWarnings(fs::file_info(real, fail = FALSE)$type))
   problems <- vector("list", n)
   na_chr <- rep(NA_character_, n)
   raw <- data.frame(
@@ -175,6 +214,16 @@ index_fill <- function(x) {
 
   for (k in seq_len(n)) {
     f <- x$path[k]
+    if (link[k] && (is.na(followed[k]) || followed[k] == "symlink")) {
+      problems[[k]] <- "the symbolic link cannot be followed: its target is gone or cannot be reached"
+      next
+    }
+    if (!is.na(followed[k]) && followed[k] != "file") {
+      problems[[k]] <- paste0(
+        if (link[k]) "the symbolic link leads to a " else "it is a ", followed[k], ", not a file"
+      )
+      next
+    }
     x$size[k] <- as.double(file.size(f))
     x$checksum[k] <- tryCatch(
       digest::digest(f, algo = "sha256", file = TRUE),

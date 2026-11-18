@@ -22,7 +22,7 @@ Depends:
 Imports:
     chk,
     cli,
-    crate (>= 0.17.0),
+    crate (>= 0.21.0),
     digest,
     fs,
     tibble

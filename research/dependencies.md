@@ -293,7 +293,7 @@ warnings a caller can catch, where the old code printed an alert.
 <!-- table: our own -->
 | package | CRAN: version, published; checks | downloads in a year; CRAN packages that need it | licence | commits by people (authors) in 12 months | test files; coverage | outside issues and pull requests answered; median days | packages it installs; what else it needs | ruled out of use by | verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| crate | not on CRAN | not on r-universe | MIT + file LICENSE | 260 (1); 0 sweep, 16 bot | 26; none published | none opened | 35; nothing more | nothing | use (>= 0.17.0) |
+| crate | not on CRAN | not on r-universe | MIT + file LICENSE | 260 (1); 0 sweep, 16 bot | 26; none published | none opened | 35; nothing more | nothing | use (>= 0.21.0, for `photo_files`' `symlink`, #11) |
 | bag | not on CRAN | not on r-universe | MIT + file LICENSE | 110 (2); 0 sweep, 12 bot | 17; none published | none opened | 95; GDAL | nothing | not a dependency |
 <!-- end table -->
 

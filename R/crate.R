@@ -21,6 +21,7 @@ flk_proto_files <- function(n = 0L) {
     media_type = rep(NA_character_, n),
     camera = rep(NA_character_, n),
     derived_from = rep(NA_character_, n),
+    symlink = rep(NA_character_, n),
     orientation = rep(NA_integer_, n),
     problem = rep(NA_character_, n)
   )

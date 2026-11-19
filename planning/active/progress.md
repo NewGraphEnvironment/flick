@@ -10,3 +10,4 @@
 - Plan review (background) returned: scope rested on a single-key probe; only three sorts
   abort, and a `/`-ended folder aborts too. Plan corrected (decision 1), tests reworked
 - Phase 1: seven tests, each failing on unfixed code with the encoding error
+- Phase 2: enc2utf8() at index_list()'s two sorts and check_rows()'s paths sort; suite 438 passes, 0 skips; lint clean

@@ -59,7 +59,7 @@ as_unknown <- function(x) {
 # Tests that make a non-ASCII file name need a UTF-8 locale, where `list.files()` gives the
 # name back as written.
 skip_if_not_utf8 <- function() {
-  skip_if_not(isTRUE(l10n_info()[["UTF-8"]]), "the locale is not UTF-8")
+  testthat::skip_if_not(isTRUE(l10n_info()[["UTF-8"]]), "the locale is not UTF-8")
 }
 
 # A copy of the photo fixtures under a folder with a non-ASCII name, so every path in it is

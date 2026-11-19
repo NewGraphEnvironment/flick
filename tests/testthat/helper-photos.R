@@ -43,3 +43,38 @@ views_setup <- function(placed, photos = NULL, env = parent.frame()) {
   links <- suppressWarnings(flk_index_link(x, "example", rule))
   list(x = x, links = links, photos = photos)
 }
+
+# A non-ASCII letter, written as an escape so the test sources stay ASCII.
+e_acute <- "\u00e9"
+
+# A string marked as base R's readers mark a non-ASCII string they read (`list.files()`,
+# `read.csv()`, `commandArgs()`): encoding "unknown". `sort()` and `order()` with
+# `method = "radix"` refuse such a string when it is the first non-missing one in the vector,
+# or in `order()`'s first key (R 4.5.2), so a test of that puts it first.
+as_unknown <- function(x) {
+  Encoding(x) <- "unknown"
+  x
+}
+
+# Tests that make a non-ASCII file name need a UTF-8 locale, where `list.files()` gives the
+# name back as written.
+skip_if_not_utf8 <- function() {
+  skip_if_not(isTRUE(l10n_info()[["UTF-8"]]), "the locale is not UTF-8")
+}
+
+# A copy of the photo fixtures under a folder with a non-ASCII name, so every path in it is
+# non-ASCII. Returns the folder.
+photos_copy_non_ascii <- function(env = parent.frame()) {
+  photos <- photos_copy(env)
+  to <- file.path(dirname(photos), paste0(e_acute, "photos"))
+  stopifnot(file.rename(photos, to))
+  to
+}
+
+# Rows written to a CSV and read back as base R reads them, so a non-ASCII text value comes
+# back marked "unknown".
+csv_round_trip <- function(x, cols = c("path", "checksum", "size", "media_type", "symlink", "problem")) {
+  f <- withr::local_tempfile(fileext = ".csv")
+  utils::write.csv(x[cols], f, row.names = FALSE)
+  utils::read.csv(f)
+}

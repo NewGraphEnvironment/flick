@@ -104,3 +104,15 @@ test_that("a symbolic link that leads to no file is unreadable, and says why", {
   expect_identical(y$problem, "unreadable")
   expect_identical(y$detail, "the symbolic link cannot be followed: its target is gone or cannot be reached")
 })
+
+test_that("rows read back from a CSV, a non-ASCII path among them, give the same rows", {
+  skip_if_not_utf8()
+  photos <- photos_copy()
+  file.copy(file.path(photos, "site_b", "empty.jpg"), file.path(photos, "site_b", paste0(e_acute, ".jpg")))
+  x <- flk_index_read(photos)
+  back <- csv_round_trip(x)
+  expect_true("unknown" %in% Encoding(back$path))
+  y <- flk_check_read(back)
+  expect_identical(y, flk_check_read(x))
+  expect_true(paste0(e_acute, ".jpg") %in% basename(unlist(y$paths)))
+})

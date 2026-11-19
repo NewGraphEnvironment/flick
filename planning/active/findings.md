@@ -46,6 +46,16 @@ Relates to #11, #5
   flick's own listing is affected, contrary to the issue's "unaffected" (Plan review B1).
 - `exiftoolr` already applies `enc2utf8()` to its argument file, so the fix gains nothing there.
 
+## Outside a UTF-8 locale (code-check rounds 1 and 3, 2026-11-19)
+
+- `enc2utf8()` in a C locale rewrites `é` (c3 a9, "unknown") as the text `<c3><a9>`, so the
+  path returned names no file. Hence `sort_bytes()`, which keeps the strings.
+- fs converts an "unknown" string from native text too: under C, `fs::file_info()` of a
+  non-ASCII link or folder gives type NA, and marking the copy UTF-8 fixes that. But
+  `fs::dir_info()` of a folder holding `é.jpg` lists the name as `<c3><a9>.jpg` with type NA,
+  whatever the folder's mark, so a listing under C cannot be repaired by marks. Measured,
+  then reverted: C-locale support is the follow-up's design call.
+
 ## Errors Encountered
 
 | Error | Resolution |

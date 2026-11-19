@@ -747,7 +747,9 @@ test_that("a folder given with a trailing slash lists a non-ASCII name it holds"
   expect_false(is.na(x$checksum))
 })
 
-test_that("outside a UTF-8 locale, a non-ASCII path comes back as given and is read", {
+test_that("outside a UTF-8 locale, a non-ASCII file path comes back as given", {
+  # Only a regular file given by path: in a C locale fs cannot stat a non-ASCII name, so a
+  # link, a FIFO or a folder is not yet read correctly there (the follow-up to #13).
   dir <- withr::local_tempdir()
   file.copy(file.path(photos_copy(), "site_a", "IMG_0001.JPG"), file.path(dir, paste0(e_acute, ".jpg")))
   path <- as_unknown(file.path(dir, c(paste0(e_acute, ".jpg"))))

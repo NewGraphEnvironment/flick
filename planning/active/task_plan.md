@@ -60,9 +60,18 @@ code:
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] File a follow-up: on Linux a file name whose bytes are not valid UTF-8 makes
-      `tolower()` in `flk_check_duplicates()` abort and `regexpr(perl = TRUE)` /
-      `grepl(fixed = TRUE)` warn (Plan review; APFS cannot hold such a name, so not probed here)
+- [ ] File a follow-up: non-ASCII names outside a UTF-8 locale, and byte-invalid names.
+      In a C or POSIX locale fs converts an "unknown" name from native text (`<c3><a9>`), so
+      `fs::file_info()` gives type NA (a non-ASCII link read as a file, then counted as a copy
+      by `flk_check_duplicates()`; a FIFO read until it hangs), `fs::dir_info()` of a
+      non-ASCII folder fails ("could not be opened"), and the names fs lists inside a folder
+      come back mangled. Also cli's `{.path}`, `grepl(contains)`, `basename()`/`tolower()` in
+      duplicates, mixed marks in `unique()`/`%in%`, and ExifTool's argument file
+      (code-check round 3's enumeration, `planning/archive/.../review-round3.md`). On Linux a
+      byte-invalid name makes `tolower()` abort and `regexpr(perl = TRUE)` warn (Plan review).
+      Most of this is on main already; the branch makes it reachable in every input order,
+      where main aborted when the non-ASCII path sorted first. Fixing it means listing and
+      stat-ing without fs's conversion, or refusing such paths there; a design call
 
 ## Validation
 

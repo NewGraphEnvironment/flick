@@ -28,7 +28,8 @@ A \link[tibble:tibble]{tibble::tibble} conformed to crate's \code{photo_files} t
 ordered by \code{path}:
 \itemize{
 \item \code{path}: as listed from the path given, not normalised, so a relative path stays
-relative.
+relative. A non-ASCII path is kept as given, so in a UTF-8 locale one from
+\code{\link[=list.files]{list.files()}} or a CSV is read like any other.
 \item \code{checksum}: SHA-256 of the file's bytes, 64 lowercase hex characters; \code{NA} if the file
 could not be read.
 \item \code{size}: bytes.

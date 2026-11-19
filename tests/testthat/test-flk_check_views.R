@@ -179,3 +179,19 @@ test_that("a blank site or view, as a CSV round trip writes one, is missing", {
   stray$checksum[1] <- ""
   expect_error(flk_check_views(s$x, stray, views = "upstream"), class = "flick_error_links")
 })
+
+test_that("rows read back from a CSV, under a non-ASCII folder, give the same rows", {
+  skip_if_not_utf8()
+  s <- views_setup(
+    data.frame(file = "photos/site_a/IMG_0001.JPG", site = "site_a", view = "upstream"),
+    photos = photos_copy_non_ascii()
+  )
+  # A second photo at the same view, so the row has paths to sort.
+  extra <- data.frame(path = row_of(s$x, "/site_a/IMG_0002.JPG")$path, site = "site_a", view = "upstream")
+  links <- rbind(s$links, suppressWarnings(flk_index_link(s$x, "example", extra)))
+  back <- csv_round_trip(s$x)
+  expect_true(all(Encoding(back$path) == "unknown"))
+  y <- flk_check_views(back, links, views = c("upstream", "downstream"))
+  expect_identical(y, flk_check_views(s$x, links, views = c("upstream", "downstream")))
+  expect_identical(sort(y$problem), c("view_missing", "view_repeated"))
+})

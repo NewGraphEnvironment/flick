@@ -1,0 +1,39 @@
+# Findings — A non-ASCII path not marked UTF-8 aborts flk_index_read() and the checks (#13)
+
+## Issue context
+
+**If we do it:** a path with a non-ASCII name read from `list.files()`, a CSV or the command line is indexed and checked like any other. **If we never do:** `flk_index_read()` and every `flk_check_*()` abort with an unclassed error on such a path, and the rest of the set is not read.
+
+## Problem
+
+`sort(method = "radix")` raises "Character encoding must be UTF-8, Latin-1 or bytes" on a string whose encoding is `unknown`, even in a UTF-8 locale. `list.files()`, `read.csv()` and `commandArgs()` return non-ASCII strings marked `unknown`. Measured on main and on #11's branch:
+
+- `flk_index_read(list.files(d, full.names = TRUE))` aborts when `d` holds `é.jpg` (`R/flk_index_read.R`, `index_list()`'s final sort).
+- `flk_check_duplicates()` on rows read back from a CSV holding that path aborts in `check_rows()` (`R/check.R`), which every check uses.
+
+flick's own listing is unaffected, because fs returns paths marked UTF-8, and every path fixture is ASCII or made by fs, so no test reaches this.
+
+## Proposed Solution
+
+`enc2utf8()` the paths where they enter: `path` in `flk_index_read()`, and `x$path` in each check. Add a fixture path with a non-ASCII name marked `unknown`.
+
+Relates to #11, #5
+
+
+## Plan-mode probes (2026-11-19, R in en_US.UTF-8)
+
+- `sort()` and `order()` with `method = "radix"` both abort on a non-ASCII string marked
+  `unknown`; `split()` and `unique()` do not.
+- `enc2utf8()` of such a string is marked UTF-8, `identical()` to the original, and sorts.
+  On bytes that are not valid UTF-8 (`caf\xe9`) it marks UTF-8 anyway and radix still sorts.
+- `paste0()` of an `unknown` string keeps `unknown`; `file.path()` of a UTF-8 one is UTF-8.
+- Beyond the issue: `check_order()` sorts `project`, `site`, `view`, `key`;
+  `flk_index_link()` orders by `checksum, site, view`. Both abort on an `unknown` non-ASCII
+  site from a CSV.
+- crate installed here is 0.20.0; DESCRIPTION needs >= 0.21.0, so `load_all()` refuses.
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|
+| `load_all()`: The package "crate" (>= 0.21.0) is required | Upgrade crate (Phase 0) |

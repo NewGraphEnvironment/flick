@@ -28,3 +28,4 @@
   UTF-8-marked link under C) and were added. Also fixed: the C-locale test errored when the
   whole session runs in C; NEWS "aborted" -> "could abort"; #13's Proposed Solution still
   described `enc2utf8()`. Loop ended on the enumeration
+- Filed #17, the follow-up for non-ASCII paths outside a UTF-8 locale

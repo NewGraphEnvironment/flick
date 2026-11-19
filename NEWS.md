@@ -8,7 +8,7 @@
   bytes (#11).
 - `flk_index_read()` and the checks read a path with a non-ASCII name as `list.files()` or
   `read.csv()` returns it, marked `unknown`, and a folder given with a trailing `/` that
-  holds one; both aborted before. Paths come back marked UTF-8 (#13).
+  holds one; both aborted before. The paths come back as given (#13).
 - The `check` family reports what is wrong with a set of photos as rows, one per problem
   with the files it concerns, and deletes or moves nothing. `flk_check_read()` reports the
   files that were not fully read, `flk_check_duplicates()` paths with the same bytes (by

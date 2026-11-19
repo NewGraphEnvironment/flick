@@ -23,9 +23,11 @@ code:
 1. **Scope** (corrected after the Plan review disproved the first probe, 2026-11-19): the
    three sorts above, not `flk_index_link()` or the checks' `project`/`site`/`view`/`key`,
    which never reach a radix sort's first key. #13's body is edited to say so.
-2. **Where: at the sorts.** `enc2utf8()` on what each of the three sorts receives, so the
-   paths flick returns are marked UTF-8 whatever route they came by, and a future caller of
-   the same helper cannot miss it.
+2. **Where: at the sorts, through one helper** (corrected after code-check round 1,
+   2026-11-19). `sort_bytes()` (`R/sort_bytes.R`) takes the order from a copy in which
+   `unknown` strings are marked `"bytes"` and returns the strings unchanged. The first fix,
+   `enc2utf8()`, rewrote a non-ASCII path as `<c3><a9>` in a C locale, so the path named no
+   file.
 3. **The non-ASCII file is made in the test, not shipped in `inst/testdata/`.** Test sources
    stay ASCII (`"é"`); tests skip where the locale is not UTF-8.
 4. **Machine change: crate 0.20.0 -> 0.21.0 on this Mac**, which flick's DESCRIPTION has
@@ -46,12 +48,13 @@ code:
       (decision 1)
 
 ## Phase 2: Fix
-- [x] `R/flk_index_read.R`: `enc2utf8()` in `index_list()`'s two sorts
-- [x] `R/check.R`: `enc2utf8()` in `check_rows()`'s sort of `paths`; comments say why
+- [x] `R/flk_index_read.R`: `index_list()`'s two sorts through `sort_bytes()`
+- [x] `R/check.R`: `check_rows()`'s sort of `paths` through `sort_bytes()`; tests under a C
+      `LC_CTYPE` fail on the `enc2utf8()` version and pass on this one
 - [x] Phase 1's tests pass; whole suite, `lintr::lint_package()`, `devtools::document()`
 
 ## Phase 3: Docs and issue
-- [x] Roxygen: `flk_index_read()`'s `path` column and the checks' `paths` are marked UTF-8
+- [x] Roxygen: `flk_index_read()`'s `path` is kept as given (the UTF-8 claim was withdrawn)
 - [x] NEWS.md bullet under the development heading
 - [x] Edit #13's body to the corrected scope (decision 1)
 

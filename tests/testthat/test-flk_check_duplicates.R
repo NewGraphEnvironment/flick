@@ -307,6 +307,14 @@ test_that("only `.` and repeated slashes are joined; `..` is kept as written", {
   expect_identical(dupes_of(flk_check_duplicates(abs), "same_bytes")$detail, "2 paths have the same bytes")
 })
 
+test_that("outside a UTF-8 locale, a non-ASCII path is reported as given", {
+  path <- as_unknown(paste0("/photos/", c(paste0(e_acute, ".jpg"), "b.jpg")))
+  withr::local_locale(c(LC_CTYPE = "C"))
+  y <- flk_check_duplicates(data.frame(path = path, checksum = "aa", size = 1))
+  expect_identical(y$problem, "same_bytes")
+  expect_identical(lapply(y$paths[[1]], charToRaw), lapply(path[2:1], charToRaw)) # by bytes: b before e-acute
+})
+
 test_that("rows read back from a CSV, under a non-ASCII folder, give the same rows", {
   skip_if_not_utf8()
   photos <- photos_copy_non_ascii()

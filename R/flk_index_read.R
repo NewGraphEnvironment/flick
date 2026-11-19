@@ -49,8 +49,8 @@
 #'   ordered by `path`:
 #'
 #'   - `path`: as listed from the path given, not normalised, so a relative path stays
-#'     relative. Marked UTF-8 (see [Encoding()]) whatever marked the path given, so a
-#'     non-ASCII path from [list.files()] or a CSV is read like any other.
+#'     relative. A non-ASCII path is kept as given, so one from [list.files()] or a CSV is
+#'     read like any other.
 #'   - `checksum`: SHA-256 of the file's bytes, 64 lowercase hex characters; `NA` if the file
 #'     could not be read.
 #'   - `size`: bytes.
@@ -113,10 +113,8 @@ flk_index_read <- function(path, ext = c("jpg", "jpeg", "png", "tif", "tiff", "h
 
 # The files to read: those under each directory given, filtered by extension, and each file
 # given by path. Each listed path is the directory exactly as given joined to the names below
-# it, so nothing the caller wrote is tidied away. Sorted with `method = "radix"`, so the order
-# does not depend on the locale, after `enc2utf8()`: a radix sort refuses a non-ASCII string
-# marked "unknown", as `list.files()` and `read.csv()` return one and as `basename()` leaves
-# fs's names, and the mark changes no byte in a UTF-8 locale.
+# it, so nothing the caller wrote is tidied away. Sorted by `sort_bytes()`, so the order does
+# not depend on the locale and a non-ASCII path is kept as given.
 #
 # One walk both lists and checks, so what is checked and what is listed cannot differ. A
 # directory that cannot be opened, and a symbolic link to a directory (not followed, since
@@ -159,7 +157,7 @@ index_list <- function(path, ext, recurse) {
     list(paths = linked, says = "{?is a link/are links} to another directory, not followed")
   )) {
     if (length(what$paths)) {
-      paths <- sort(enc2utf8(what$paths), method = "radix")
+      paths <- sort_bytes(what$paths)
       cli::cli_warn(
         c(
           paste0("{length(paths)} director{?y/ies} ", what$says, ", so the files in {?it/them} are not listed."),
@@ -173,7 +171,7 @@ index_list <- function(path, ext, recurse) {
   if (!is.null(ext)) {
     files <- files[tolower(as.character(fs::path_ext(files))) %in% tolower(ext)]
   }
-  sort(unique(enc2utf8(c(path[!is_dir], files))), method = "radix")
+  sort_bytes(unique(c(path[!is_dir], files)))
 }
 
 # Whether each path is itself a symbolic link (lstat). A path that cannot be stat'ed (gone, or

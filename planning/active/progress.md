@@ -6,3 +6,7 @@
 - Created branch `13-a-non-ascii-path-not-marked-utf-8-aborts` off origin/main
 - Scaffolded PWF baseline from issue #13 with approved phases
 - Next: start Phase 0
+- Phase 0: crate 0.21.0 installed with pak (aef6de0); suite green, 417 passes
+- Plan review (background) returned: scope rested on a single-key probe; only three sorts
+  abort, and a `/`-ended folder aborts too. Plan corrected (decision 1), tests reworked
+- Phase 1: seven tests, each failing on unfixed code with the encoding error

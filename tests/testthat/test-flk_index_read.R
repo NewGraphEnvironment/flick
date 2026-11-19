@@ -703,3 +703,59 @@ test_that("a FIFO is not read as a photo", {
   x <- flk_index_read(dir)
   expect_identical(basename(x$path), "photo.png")
 })
+
+test_that("a non-ASCII path, as base R lists it, is read like any other", {
+  skip_if_not_utf8()
+  photos <- photos_copy()
+  dir <- file.path(photos, "site_a")
+  name <- paste0(e_acute, ".jpg")
+  file.copy(file.path(dir, "IMG_0001.JPG"), file.path(dir, name))
+  listed <- list.files(dir, full.names = TRUE)
+  skip_if_not(Encoding(listed[basename(listed) == name]) == "unknown", "list.files() marks names here")
+  # The non-ASCII name first, as `list.files()` orders it in most locales (testthat collates
+  # in C, which puts it last, where the sort does not refuse it).
+  listed <- listed[order(basename(listed) != name)]
+  x <- flk_index_read(listed)
+  expect_identical(x, flk_index_read(dir))
+  r <- x[basename(x$path) == name, ]
+  expect_identical(nrow(r), 1L)
+  expect_identical(r$checksum, row_of(x, "/IMG_0001.JPG")$checksum)
+  expect_true(is.na(r$problem))
+})
+
+test_that("a non-ASCII path or folder marked unknown is read, whatever marked it", {
+  skip_if_not_utf8()
+  photos <- photos_copy()
+  dir <- file.path(photos, paste0("site_", e_acute))
+  dir.create(dir)
+  file.copy(file.path(photos, "site_a", "IMG_0001.JPG"), file.path(dir, paste0(e_acute, ".jpg")))
+  file.copy(file.path(photos, "site_a", "IMG_0002.JPG"), file.path(dir, "IMG_0002.JPG"))
+  by_file <- flk_index_read(as_unknown(file.path(dir, c(paste0(e_acute, ".jpg"), "IMG_0002.JPG"))))
+  by_dir <- flk_index_read(as_unknown(dir))
+  expect_identical(by_file, by_dir)
+  expect_identical(nrow(by_dir), 2L)
+  expect_false(anyNA(by_dir$checksum))
+})
+
+test_that("a folder given with a trailing slash lists a non-ASCII name it holds", {
+  skip_if_not_utf8()
+  # The folder holds only the non-ASCII name, so it is first in the sort (see as_unknown()).
+  dir <- withr::local_tempdir()
+  file.copy(file.path(photos_copy(), "site_a", "IMG_0001.JPG"), file.path(dir, paste0(e_acute, ".jpg")))
+  x <- flk_index_read(paste0(dir, "/"))
+  expect_identical(x$path, paste0(dir, "/", e_acute, ".jpg"))
+  expect_false(is.na(x$checksum))
+})
+
+test_that("a non-ASCII HEIC path marked unknown reaches ExifTool", {
+  skip_if_not_utf8()
+  skip_if_not(exiftool_here(), "ExifTool and exiftoolr are not installed")
+  photos <- photos_copy()
+  dir <- file.path(photos, "site_c")
+  file.copy(file.path(dir, "photo.heic"), file.path(dir, paste0(e_acute, ".heic")))
+  x <- flk_index_read(as_unknown(file.path(dir, c(paste0(e_acute, ".heic"), "photo.heic"))))
+  heic <- x[basename(x$path) == paste0(e_acute, ".heic"), ]
+  expect_identical(heic$media_type, "image/heic")
+  expect_identical(heic$camera, "Apple iPhone 15")
+  expect_true(is.na(heic$problem))
+})

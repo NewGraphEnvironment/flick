@@ -60,7 +60,7 @@ code:
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] File a follow-up: non-ASCII names outside a UTF-8 locale, and byte-invalid names.
+- [x] Filed as #17 (2026-11-19, before the PR): non-ASCII names outside a UTF-8 locale, and byte-invalid names.
       In a C or POSIX locale fs converts an "unknown" name from native text (`<c3><a9>`), so
       `fs::file_info()` gives type NA (a non-ASCII link read as a file, then counted as a copy
       by `flk_check_duplicates()`; a FIFO read until it hangs), `fs::dir_info()` of a
@@ -79,7 +79,7 @@ code:
 
 - [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: every new test fails on the unfixed code with "Character encoding

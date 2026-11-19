@@ -16,3 +16,9 @@
 - code-check round 1: one bug, confirmed: in a C locale `enc2utf8()` rewrites `é` as
   `<c3><a9>`, so the returned path names no file. Replaced by `sort_bytes()`, which keeps the
   strings; two C-locale tests fail on the old fix and pass on this one
+- code-check round 2: Clean (sort_bytes() matches the old radix sort on every input it accepted)
+- code-check round 3: two bugs in a C locale, confirmed: fs stats a non-ASCII "unknown" path
+  as `<c3><a9>` (type NA: a link read as a file, a FIFO hangs) and fails on a non-ASCII folder.
+  Tried marking paths UTF-8 for fs (`path_for_fs()`); fs's listing still mangles names inside a
+  folder, so C-locale support needs a listing without fs: reverted, scoped the NEWS, roxygen
+  and test to a UTF-8 locale, and moved the enumeration into the owed follow-up

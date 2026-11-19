@@ -22,3 +22,9 @@
   Tried marking paths UTF-8 for fs (`path_for_fs()`); fs's listing still mangles names inside a
   folder, so C-locale support needs a listing without fs: reverted, scoped the NEWS, roxygen
   and test to a UTF-8 locale, and moved the enumeration into the owed follow-up
+- code-check round 4 (enumeration): every place round 3's mechanism reaches is (a) returned
+  as given, (b) locale-independent, or (c) wrong only outside a UTF-8 locale and named in the
+  owed follow-up; two (c) places were missing from it (`check_text()`'s `trimws()`, a
+  UTF-8-marked link under C) and were added. Also fixed: the C-locale test errored when the
+  whole session runs in C; NEWS "aborted" -> "could abort"; #13's Proposed Solution still
+  described `enc2utf8()`. Loop ended on the enumeration

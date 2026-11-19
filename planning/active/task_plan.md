@@ -66,8 +66,10 @@ code:
       by `flk_check_duplicates()`; a FIFO read until it hangs), `fs::dir_info()` of a
       non-ASCII folder fails ("could not be opened"), and the names fs lists inside a folder
       come back mangled. Also cli's `{.path}`, `grepl(contains)`, `basename()`/`tolower()` in
-      duplicates, mixed marks in `unique()`/`%in%`, and ExifTool's argument file
-      (code-check round 3's enumeration, `planning/archive/.../review-round3.md`). On Linux a
+      duplicates, mixed marks in `unique()`/`%in%`, `trimws()` in `check_text()` aborting on a
+      column of mixed marks, a UTF-8-marked link reported unfollowable (`normalizePath()`
+      cannot translate it), and ExifTool's argument file
+      (code-check rounds 3 and 4, whose enumerations the issue quotes). On Linux a
       byte-invalid name makes `tolower()` abort and `regexpr(perl = TRUE)` warn (Plan review).
       Most of this is on main already; the branch makes it reachable in every input order,
       where main aborted when the non-ASCII path sorted first. Fixing it means listing and
@@ -75,8 +77,8 @@ code:
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] Tests pass
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 

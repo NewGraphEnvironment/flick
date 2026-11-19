@@ -747,6 +747,16 @@ test_that("a folder given with a trailing slash lists a non-ASCII name it holds"
   expect_false(is.na(x$checksum))
 })
 
+test_that("outside a UTF-8 locale, a non-ASCII path comes back as given and is read", {
+  dir <- withr::local_tempdir()
+  file.copy(file.path(photos_copy(), "site_a", "IMG_0001.JPG"), file.path(dir, paste0(e_acute, ".jpg")))
+  path <- as_unknown(file.path(dir, c(paste0(e_acute, ".jpg"))))
+  withr::local_locale(c(LC_CTYPE = "C"))
+  x <- flk_index_read(path)
+  expect_identical(lapply(x$path, charToRaw), lapply(path, charToRaw))
+  expect_false(is.na(x$checksum))
+})
+
 test_that("a non-ASCII HEIC path marked unknown reaches ExifTool", {
   skip_if_not_utf8()
   skip_if_not(exiftool_here(), "ExifTool and exiftoolr are not installed")

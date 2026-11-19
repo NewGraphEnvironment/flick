@@ -12,3 +12,7 @@
 - Phase 1: seven tests, each failing on unfixed code with the encoding error
 - Phase 2: enc2utf8() at index_list()'s two sorts and check_rows()'s paths sort; suite 438 passes, 0 skips; lint clean
 - Phase 3: roxygen (paths marked UTF-8), NEWS bullet, #13 body edited to the corrected scope
+- `R CMD check`: 0 errors, 0 warnings, 0 notes (on the enc2utf8 version)
+- code-check round 1: one bug, confirmed: in a C locale `enc2utf8()` rewrites `é` as
+  `<c3><a9>`, so the returned path names no file. Replaced by `sort_bytes()`, which keeps the
+  strings; two C-locale tests fail on the old fix and pass on this one

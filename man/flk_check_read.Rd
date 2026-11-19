@@ -19,7 +19,7 @@ A \link[tibble:tibble]{tibble::tibble} with one row per row of \code{x} not full
 (no bytes), \code{"not_a_photo"} (no media type: not a recognised image or video), or
 \code{"metadata"} (a photo whose \code{problem} says what was not read).
 \item \code{project}, \code{site}, \code{view}, \code{key}: \code{NA} for this check.
-\item \code{paths}: a list column, the file's path, marked UTF-8 (see \code{\link[=Encoding]{Encoding()}}).
+\item \code{paths}: a list column, the file's path.
 \item \code{detail}: the \code{problem} text from \code{\link[=flk_index_read]{flk_index_read()}}, or a sentence where \code{x} has
 none.
 }

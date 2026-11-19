@@ -38,7 +38,7 @@ row when \code{links} is empty.
 \item \code{key}: \code{NA} for this check.
 \item \code{paths}: a list column. The paths of every file in \code{x} holding the photos concerned,
 a copy of the same bytes somewhere else included, since links name bytes, not paths.
-Empty for \code{site_empty} and \code{view_missing}.
+Empty for \code{site_empty} and \code{view_missing}. Each path is marked UTF-8 (see \code{\link[=Encoding]{Encoding()}}).
 \item \code{detail}: one sentence.
 }
 }

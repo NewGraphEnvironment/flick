@@ -49,6 +49,7 @@
 #'     when `ignore_case`).
 #'   - `paths`: a list column, every path in the group, as written in `x`. A path written two
 #'     ways is in its `same_path` row and, under each spelling, in any other row it belongs to.
+#'     Each path is marked UTF-8 (see [Encoding()]).
 #'   - `project`, `site`, `view`: `NA` for this check.
 #'   - `detail`: one sentence saying what the paths share. Its counts are of paths, one path
 #'     written two ways counted once.

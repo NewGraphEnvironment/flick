@@ -16,7 +16,7 @@
 #'     (no bytes), `"not_a_photo"` (no media type: not a recognised image or video), or
 #'     `"metadata"` (a photo whose `problem` says what was not read).
 #'   - `project`, `site`, `view`, `key`: `NA` for this check.
-#'   - `paths`: a list column, the file's path.
+#'   - `paths`: a list column, the file's path, marked UTF-8 (see [Encoding()]).
 #'   - `detail`: the `problem` text from [flk_index_read()], or a sentence where `x` has
 #'     none.
 #'

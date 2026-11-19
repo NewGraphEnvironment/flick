@@ -34,7 +34,7 @@
 #'   - `key`: `NA` for this check.
 #'   - `paths`: a list column. The paths of every file in `x` holding the photos concerned,
 #'     a copy of the same bytes somewhere else included, since links name bytes, not paths.
-#'     Empty for `site_empty` and `view_missing`.
+#'     Empty for `site_empty` and `view_missing`. Each path is marked UTF-8 (see [Encoding()]).
 #'   - `detail`: one sentence.
 #' @export
 #'

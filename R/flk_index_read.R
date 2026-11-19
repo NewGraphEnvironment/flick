@@ -49,7 +49,8 @@
 #'   ordered by `path`:
 #'
 #'   - `path`: as listed from the path given, not normalised, so a relative path stays
-#'     relative.
+#'     relative. Marked UTF-8 (see [Encoding()]) whatever marked the path given, so a
+#'     non-ASCII path from [list.files()] or a CSV is read like any other.
 #'   - `checksum`: SHA-256 of the file's bytes, 64 lowercase hex characters; `NA` if the file
 #'     could not be read.
 #'   - `size`: bytes.

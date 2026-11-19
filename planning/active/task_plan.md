@@ -46,9 +46,9 @@ code:
       (decision 1)
 
 ## Phase 2: Fix
-- [ ] `R/flk_index_read.R`: `enc2utf8()` in `index_list()`'s two sorts
-- [ ] `R/check.R`: `enc2utf8()` in `check_rows()`'s sort of `paths`; comments say why
-- [ ] Phase 1's tests pass; whole suite, `lintr::lint_package()`, `devtools::document()`
+- [x] `R/flk_index_read.R`: `enc2utf8()` in `index_list()`'s two sorts
+- [x] `R/check.R`: `enc2utf8()` in `check_rows()`'s sort of `paths`; comments say why
+- [x] Phase 1's tests pass; whole suite, `lintr::lint_package()`, `devtools::document()`
 
 ## Phase 3: Docs and issue
 - [ ] Roxygen: `flk_index_read()`'s `path` column and the checks' `paths` are marked UTF-8

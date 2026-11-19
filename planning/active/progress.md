@@ -11,3 +11,4 @@
   abort, and a `/`-ended folder aborts too. Plan corrected (decision 1), tests reworked
 - Phase 1: seven tests, each failing on unfixed code with the encoding error
 - Phase 2: enc2utf8() at index_list()'s two sorts and check_rows()'s paths sort; suite 438 passes, 0 skips; lint clean
+- Phase 3: roxygen (paths marked UTF-8), NEWS bullet, #13 body edited to the corrected scope

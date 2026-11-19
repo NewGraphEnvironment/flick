@@ -29,6 +29,7 @@ and more than one checksum.
 when \code{ignore_case}).
 \item \code{paths}: a list column, every path in the group, as written in \code{x}. A path written two
 ways is in its \code{same_path} row and, under each spelling, in any other row it belongs to.
+Each path is marked UTF-8 (see \code{\link[=Encoding]{Encoding()}}).
 \item \code{project}, \code{site}, \code{view}: \code{NA} for this check.
 \item \code{detail}: one sentence saying what the paths share. Its counts are of paths, one path
 written two ways counted once.

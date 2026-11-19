@@ -51,9 +51,9 @@ code:
 - [x] Phase 1's tests pass; whole suite, `lintr::lint_package()`, `devtools::document()`
 
 ## Phase 3: Docs and issue
-- [ ] Roxygen: `flk_index_read()`'s `path` column and the checks' `paths` are marked UTF-8
-- [ ] NEWS.md bullet under the development heading
-- [ ] Edit #13's body to the corrected scope (decision 1)
+- [x] Roxygen: `flk_index_read()`'s `path` column and the checks' `paths` are marked UTF-8
+- [x] NEWS.md bullet under the development heading
+- [x] Edit #13's body to the corrected scope (decision 1)
 
 ## Owed at the end (reported, done after merge)
 

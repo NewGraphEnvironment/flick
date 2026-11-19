@@ -80,7 +80,7 @@ code:
 - [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved: every new test fails on the unfixed code with "Character encoding
 must be UTF-8, Latin-1 or bytes" and passes after the fix. `devtools::check()` before the PR.

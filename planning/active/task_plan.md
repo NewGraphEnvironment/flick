@@ -99,17 +99,17 @@ What the code does now (origin/main `f9b50dc`):
 
 ## Phase 3: the checks compare bytes (#17)
 
-- [ ] Tests first: one value held under two marks counts once in `flk_check_duplicates()` and
+- [x] Tests first: one value held under two marks counts once in `flk_check_duplicates()` and
   `flk_check_views()`; `check_text()` does not abort on mixed marks; `basename()` of a
   UTF-8-marked path in a C locale; `ignore_case` folds the same in every locale (rule set by
   Phase 1's measurement and documented); on Linux, a name whose bytes are not valid UTF-8 does not
   abort `flk_check_duplicates()` nor warn in `flk_index_link()` (skipped elsewhere).
-- [ ] Text held as its bytes marked `unknown` (`text_native()`, latin1 converted first, G4) at
+- [x] Text held as its bytes marked `unknown` (`text_native()`, latin1 converted first, G4) at
   each check's entry, so `unique()`, `%in%` and `match()` compare bytes; grouping by `match()`,
   not `split()` on strings; byte-safe blank test in `check_text()` and `strsplit(useBytes = TRUE)`
   in `path_tidy()` (G3); case folded by `fold_key()`, ASCII-only where Linux's C locale does not
   fold (A1, measured on CI).
-- [ ] `flk_index_link()` (G5): a pattern written in UTF-8 places an `unknown` path; invalid
+- [x] `flk_index_link()` (G5): a pattern written in UTF-8 places an `unknown` path; invalid
   UTF-8 matched by bytes; table `match()`/`duplicated()` on bytes; `{.path}` keeps its class.
 - [ ] Push the branch so CI (Linux) measures the Linux-only cases (A2).
 

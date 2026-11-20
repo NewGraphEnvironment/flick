@@ -67,7 +67,8 @@ flk_index_link <- function(x, project, rule) {
   chk::chk_string(project)
   chk::chk_not_any_na(project)
 
-  path <- as.character(x$path)
+  # Held as bytes, so a path under either mark is one path in every locale.
+  path <- text_native(as.character(x$path))
   place <- if (is.character(rule)) link_by_pattern(path, rule) else link_by_table(path, rule)
 
   # Not a readable photo: no checksum, or (where the column exists) no media type.
@@ -101,7 +102,7 @@ flk_index_link <- function(x, project, rule) {
   out$site <- place$site[keep]
   out$view <- place$view[keep]
   out <- out[!duplicated(out[c("checksum", "site", "view")]), ]
-  out <- out[order(out$checksum, out$site, out$view, method = "radix"), ]
+  out <- out[order_bytes(out$checksum, out$site, out$view), ]
   flk_conform(out, "photo_links")
 }
 
@@ -132,14 +133,24 @@ link_by_pattern <- function(path, rule) {
       class = c("flick_error_rule", "flick_error")
     )
   }
-  m <- regexpr(rule, path, perl = TRUE)
-  start <- attr(m, "capture.start")
-  len <- attr(m, "capture.length")
   out <- list(site = rep(NA_character_, length(path)), view = rep(NA_character_, length(path)))
-  for (g in groups) {
-    v <- substring(path, start[, g], start[, g] + len[, g] - 1L)
-    v[m == -1L | start[, g] == -1L | len[, g] < 1L] <- NA_character_
-    out[[g]] <- v
+  # A path valid in UTF-8 is matched as UTF-8 (a copy marked so), so a rule written in UTF-8
+  # reads it as text in every locale; one that is not valid UTF-8 is matched by its bytes, which
+  # PCRE would otherwise refuse with a warning.
+  utf8 <- !is.na(path) & validUTF8(path)
+  for (by_bytes in c(FALSE, TRUE)) {
+    k <- which(if (by_bytes) !utf8 & !is.na(path) else utf8)
+    if (!length(k)) next
+    p <- path[k]
+    Encoding(p) <- if (by_bytes) "bytes" else "UTF-8"
+    m <- regexpr(rule, p, perl = TRUE, useBytes = by_bytes)
+    start <- attr(m, "capture.start")
+    len <- attr(m, "capture.length")
+    for (g in groups) {
+      v <- substring(p, start[, g], start[, g] + len[, g] - 1L)
+      v[m == -1L | start[, g] == -1L | len[, g] < 1L] <- NA_character_
+      out[[g]][k] <- text_native(v)
+    }
   }
   out
 }
@@ -158,18 +169,19 @@ link_by_table <- function(path, rule) {
       class = c("flick_error_rule", "flick_error")
     )
   }
-  rule_path <- as.character(rule$path)
+  rule_path <- text_native(as.character(rule$path))
   dup <- unique(rule_path[duplicated(rule_path)])
   if (length(dup)) {
+    shown <- path_show(dup)
     cli::cli_abort(
-      c("{.arg rule} names {length(dup)} path{?s} more than once.", x = "{.path {dup}}"),
-      class = c("flick_error_rule", "flick_error")
+      c("{.arg rule} names {length(dup)} path{?s} more than once.", x = "{.path {shown}}"),
+      class = c("flick_error_rule", "flick_error"), paths = dup
     )
   }
   i <- match(path, rule_path, incomparables = NA) # an unknown path names no row
   col <- function(name) {
     if (!name %in% names(rule)) return(rep(NA_character_, length(path)))
-    v <- as.character(rule[[name]])[i]
+    v <- text_native(as.character(rule[[name]]))[i]
     v[!is.na(v) & !nzchar(v)] <- NA_character_
     v
   }

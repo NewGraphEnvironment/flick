@@ -108,3 +108,10 @@ local_c_locale <- function(env = parent.frame()) {
 # A name whose bytes are not valid UTF-8 (`f`, 0xff, `.jpg`), as Linux file systems hold.
 # macOS's file system refuses one, so a test that makes such a file skips there.
 name_not_utf8 <- function() as_unknown(rawToChar(as.raw(c(0x66, 0xff, 0x2e, 0x6a, 0x70, 0x67))))
+
+# The same non-ASCII text under two marks: the bytes as base R's readers mark them
+# ("unknown"), and marked UTF-8, as fs, jsonlite or a script give them.
+two_marks <- function(x) list(unknown = as_unknown(x), utf8 = enc2utf8(x))
+
+# One string in Latin-1, marked so: its bytes differ from UTF-8's, its text does not.
+as_latin1 <- function(x) iconv(x, "UTF-8", "latin1")

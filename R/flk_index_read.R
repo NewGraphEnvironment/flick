@@ -95,7 +95,7 @@ flk_index_read <- function(path, ext = c("jpg", "jpeg", "png", "tif", "tiff", "h
   if (!is.null(contains)) chk::chk_string(contains)
   chk::chk_flag(recurse)
   # Held as bytes, so base R reads a non-ASCII path the same in every locale.
-  path <- path_native(path)
+  path <- text_native(path)
 
   # A symbolic link that leads to no file is there, and is read into a row that says so.
   missing <- path[!file.exists(path) & !index_is_link(path)]
@@ -185,7 +185,7 @@ index_list <- function(path, ext, recurse) {
   }
 
   if (!is.null(ext)) {
-    files <- files[fold_key(path_ext_bytes(files)) %in% fold_key(ext)]
+    files <- files[fold_case(path_ext_bytes(files)) %in% fold_case(ext)]
   }
   sort_bytes(unique(c(path[!is_dir], files)))
 }

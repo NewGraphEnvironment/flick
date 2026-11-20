@@ -69,12 +69,14 @@ flk_check_views <- function(x, links, views, sites = NULL) {
     }
   }
 
-  path <- as.character(x$path)
+  path <- text_native(as.character(x$path))
+  views <- text_native(views)
+  if (!is.null(sites)) sites <- text_native(sites)
   held <- check_text(x$checksum)
   sum_ <- check_text(links$checksum)
   site <- check_text(links$site)
   view <- check_text(links$view)
-  project <- if ("project" %in% names(links)) as.character(links$project) else rep(NA_character_, length(sum_))
+  project <- if ("project" %in% names(links)) text_native(as.character(links$project)) else rep(NA_character_, length(sum_))
 
   stray <- unique(sum_[is.na(sum_) | !sum_ %in% held[!is.na(held)]])
   if (length(stray)) {

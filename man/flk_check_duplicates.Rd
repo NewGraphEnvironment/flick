@@ -14,7 +14,8 @@ compared, a file that is not a photo included. Where \code{x} has \code{symlink}
 is a link, not a copy.}
 
 \item{ignore_case}{Logical. Compare names ignoring case, so \code{IMG_0001.JPG} and
-\code{img_0001.jpg} are one name.}
+\code{img_0001.jpg} are one name. Case is folded the same in every locale; a name whose bytes
+are not valid UTF-8 has only its ASCII letters folded.}
 }
 \value{
 A \link[tibble:tibble]{tibble::tibble} with one row per group of paths, in the shape every

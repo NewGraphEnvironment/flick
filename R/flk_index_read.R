@@ -137,7 +137,10 @@ index_list <- function(path, ext, recurse) {
   files <- character()
   closed <- character()
   linked <- character()
-  join <- function(d, name) if (endsWith(d, "/")) paste0(d, name) else file.path(d, name)
+  join <- function(d, name) {
+    if (!length(name)) return(character()) # `paste0("d/", character())` is "d/", not empty
+    if (endsWith(d, "/")) paste0(d, name) else file.path(d, name)
+  }
   # `list.files()` returns nothing, without a signal, for a directory it cannot open, and
   # `file.access()` can say yes where opening fails (macOS privacy protection, a network
   # mount), so opening is asked of fs, which raises an error where it cannot open. The names

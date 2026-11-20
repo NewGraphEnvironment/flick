@@ -13,3 +13,4 @@
 - Phase 3: checks and flk_index_link hold text as bytes (text_native), group without collation, fold case the same in every locale; suite passes in UTF-8 (500) and under LC_ALL=C (479, 8 skips)
 - Phase 4 (#14): directories by resolved type; socket via links and block device are rows; device wording 'block device'
 - CI on Linux (run 44659016506): case fold in C does not fold e-acute; fold_case now switches to a UTF-8 locale for the call; lint diff vs main clean after reinstall
+- code-check round 1: 2 findings (empty folder with trailing slash recursed without end; unknown-marked non-ASCII rule failed in C); both fixed, tests proven to fail on the pre-fix code

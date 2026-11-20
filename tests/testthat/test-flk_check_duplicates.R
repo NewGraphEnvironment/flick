@@ -326,3 +326,63 @@ test_that("rows read back from a CSV, under a non-ASCII folder, give the same ro
   expect_identical(y, flk_check_duplicates(x))
   expect_true("twin.jpg" %in% basename(unlist(y$paths)))
 })
+
+# Text from two readers can hold one value under two marks, and in a C or POSIX locale R then
+# compares them as different (#17).
+
+test_that("in a C locale, one path under two marks is one path", {
+  p <- two_marks(paste0("/photos/", e_acute, ".jpg"))
+  x <- data.frame(path = c(p$unknown, p$utf8, "/photos/b.jpg"), checksum = "aa", size = 1)
+  local_c_locale()
+  expect_no_warning(y <- flk_check_duplicates(x))
+  expect_identical(y$problem, "same_bytes")
+  expect_identical(y$detail, "2 paths have the same bytes")
+})
+
+test_that("in a C locale, a name under two marks is one name, and a link target too", {
+  a <- two_marks(paste0("/a/", e_acute, ".jpg"))$unknown
+  b <- two_marks(paste0("/b/", e_acute, ".jpg"))$utf8
+  target <- two_marks(paste0(e_acute, ".jpg"))
+  x <- data.frame(
+    path = c(a, b, "/c/l.jpg", "/d/l.jpg"), checksum = c("aa", "bb", "aa", "aa"),
+    symlink = c(NA, NA, target$unknown, target$utf8)
+  )
+  local_c_locale()
+  expect_no_warning(y <- flk_check_duplicates(x))
+  nm <- y[y$problem == "same_name", ]
+  expect_identical(nrow(nm), 1L) # e-acute.jpg at /a and /b; the two l.jpg share one checksum
+  expect_false(any(y$problem == "same_bytes")) # /c/l.jpg and /d/l.jpg are links to /a's bytes
+})
+
+test_that("names fold case the same in every locale", {
+  up <- paste0("/a/", "É", ".jpg") # E-acute, upper case
+  low <- paste0("/b/", e_acute, ".jpg")
+  x <- data.frame(path = as_unknown(c(up, low)), checksum = c("aa", "bb"))
+  in_utf8 <- flk_check_duplicates(x)
+  local_c_locale()
+  y <- flk_check_duplicates(x)
+  expect_identical(Sys.getlocale("LC_CTYPE"), "C") # the fold leaves the locale as it found it
+  expect_identical(y$problem, in_utf8$problem)
+  expect_identical(lapply(y$key, charToRaw), lapply(in_utf8$key, charToRaw))
+})
+
+test_that("a name not valid UTF-8 is compared by its bytes, in every locale", {
+  bad <- name_not_utf8()
+  x <- data.frame(
+    path = c(file.path("/a", bad), file.path("/b", bad), "/c/F.JPG", "/d/f.jpg"),
+    checksum = c("aa", "bb", "cc", "dd")
+  )
+  expect_no_warning(y <- flk_check_duplicates(x))
+  expect_identical(y$problem, c("same_name", "same_name"))
+  local_c_locale()
+  expect_identical(flk_check_duplicates(x)$problem, y$problem)
+})
+
+test_that("a Latin-1 path is the same path as its UTF-8 spelling", {
+  p <- paste0("/photos/", e_acute, ".jpg")
+  x <- data.frame(path = c(as_latin1(p), enc2utf8(p), "/photos/b.jpg"), checksum = "aa")
+  y <- flk_check_duplicates(x)
+  expect_identical(y$detail, "2 paths have the same bytes")
+  local_c_locale()
+  expect_identical(flk_check_duplicates(x)$detail, y$detail)
+})

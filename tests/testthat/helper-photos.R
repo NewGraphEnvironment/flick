@@ -78,3 +78,56 @@ csv_round_trip <- function(x, cols = c("path", "checksum", "size", "media_type",
   utils::write.csv(x[cols], f, row.names = FALSE)
   utils::read.csv(f)
 }
+
+# A FIFO at `path`, with a writer that holds it open for `seconds` and then closes, so a read
+# that wrongly opens it ends at EOF rather than blocking the test run. Skips where a FIFO
+# cannot be made.
+fifo_make <- function(path, seconds = 3, env = parent.frame()) {
+  mkfifo <- Sys.which("mkfifo")
+  testthat::skip_if_not(nzchar(mkfifo), "mkfifo is not available")
+  # Made under an ASCII name and renamed: `system2()` cannot pass a non-ASCII argument in a
+  # session started in a C locale, and `file.rename()` passes the bytes. The writer opens it
+  # through an ASCII-named symbolic link (not a hard link: macOS's realpath can answer with
+  # another hard link's name).
+  ascii <- withr::local_tempfile(.local_envir = env)
+  system2(mkfifo, shQuote(ascii))
+  testthat::skip_if_not(file.exists(ascii) && file.rename(ascii, path), "could not make a FIFO")
+  stopifnot(file.symlink(path, ascii))
+  # Opened read-write, so the writer does not wait for a reader; it exits after `seconds`.
+  system2("sh", c("-c", shQuote(sprintf("exec 3<>%s; sleep %d", shQuote(ascii), seconds))), wait = FALSE)
+  invisible(path)
+}
+
+# Run the rest of the calling test in a C locale, as a job started with no `LANG` runs.
+local_c_locale <- function(env = parent.frame()) {
+  withr::local_locale(c(LC_CTYPE = "C"), .local_envir = env)
+  # The process's locale does not reach a child process (ExifTool), which reads the variables.
+  withr::local_envvar(c(LC_ALL = "C"), .local_envir = env)
+}
+
+# A name whose bytes are not valid UTF-8 (`f`, 0xff, `.jpg`), as Linux file systems hold.
+# macOS's file system refuses one, so a test that makes such a file skips there.
+name_not_utf8 <- function() as_unknown(rawToChar(as.raw(c(0x66, 0xff, 0x2e, 0x6a, 0x70, 0x67))))
+
+# The same non-ASCII text under two marks: the bytes as base R's readers mark them
+# ("unknown"), and marked UTF-8, as fs, jsonlite or a script give them.
+two_marks <- function(x) list(unknown = as_unknown(x), utf8 = enc2utf8(x))
+
+# One string in Latin-1, marked so: its bytes differ from UTF-8's, its text does not.
+as_latin1 <- function(x) iconv(x, "UTF-8", "latin1")
+
+# A Unix socket at `dir/name`, made by python3 and left on disk after it exits. Bound by a
+# relative name from inside `dir`, since macOS caps a socket's path near 104 bytes and a
+# temporary folder's path can be longer. Skips where it cannot be made.
+socket_make <- function(dir, name = "sock") {
+  py <- Sys.which("python3")
+  testthat::skip_if_not(nzchar(py), "python3 is not available")
+  code <- sprintf(
+    "import os, socket; os.chdir(%s); socket.socket(socket.AF_UNIX).bind(%s)",
+    shQuote(dir, "sh"), shQuote(name, "sh")
+  )
+  suppressWarnings(system2(py, c("-c", shQuote(code)), stdout = FALSE, stderr = FALSE))
+  path <- file.path(dir, name)
+  testthat::skip_if_not(identical(as.character(fs::file_info(path)$type), "socket"), "could not make a socket")
+  path
+}

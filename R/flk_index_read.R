@@ -18,8 +18,10 @@
 #' A symbolic link to a file is read through: its row has its target's bytes, and its
 #' `symlink` says where it leads. It holds no bytes of its own, so [flk_check_duplicates()]
 #' does not count it as a copy. A link that cannot be followed to a file (its target gone or
-#' unreachable, or a FIFO) is a row with no checksum, and its `problem` says why. Only the
-#' file itself is asked: a file under a folder given as a link has no `symlink`.
+#' unreachable, or a FIFO, socket or device) is a row with no checksum, and its `problem` says
+#' why; so is a FIFO, socket or device given by path. One met while listing a folder is not a
+#' photo and is passed over. Only the file itself is asked: a file under a folder given as a
+#' link has no `symlink`.
 #'
 #' @section Time:
 #' A camera writes the time a photo was taken in its own local time, often with no offset
@@ -38,7 +40,9 @@
 #' size), and `problem` says what to install.
 #'
 #' @param path Character. Directories to list, or files to read. A file given by path is read
-#'   whatever its extension. Listing skips hidden files (names starting with `.`).
+#'   whatever its extension. Listing skips hidden files (names starting with `.`). A path that
+#'   does not exist is refused with an error of class `flick_error_path`, whose `paths` field
+#'   holds the paths.
 #' @param ext Character. The extensions that count as photos when a directory is listed,
 #'   matched in any case. `NULL` lists every file.
 #' @param contains A string, or `NULL`. Keep only files whose name contains this text, read as
@@ -49,8 +53,8 @@
 #'   ordered by `path`:
 #'
 #'   - `path`: as listed from the path given, not normalised, so a relative path stays
-#'     relative. A non-ASCII path is kept as given, so in a UTF-8 locale one from
-#'     [list.files()] or a CSV is read like any other.
+#'     relative. A non-ASCII path keeps its bytes and is read the same in every locale, a C
+#'     or POSIX one (a job started with no `LANG`) included.
 #'   - `checksum`: SHA-256 of the file's bytes, 64 lowercase hex characters; `NA` if the file
 #'     could not be read.
 #'   - `size`: bytes.
@@ -92,18 +96,26 @@ flk_index_read <- function(path, ext = c("jpg", "jpeg", "png", "tif", "tiff", "h
   }
   if (!is.null(contains)) chk::chk_string(contains)
   chk::chk_flag(recurse)
+  # Held as bytes, so base R reads a non-ASCII path the same in every locale.
+  path <- text_native(path)
 
   # A symbolic link that leads to no file is there, and is read into a row that says so.
   missing <- path[!file.exists(path) & !index_is_link(path)]
   if (length(missing)) {
     cli::cli_abort(
-      c("Can't find {length(missing)} of the paths given.", x = "{.path {missing}}"),
-      class = c("flick_error_path", "flick_error")
+      c(
+        "Can't find {length(missing)} of the paths given.", x = "{.path {path_show(missing)}}",
+        i = "The paths are in the error's {.field paths} field."
+      ),
+      class = c("flick_error_path", "flick_error"), paths = missing
     )
   }
 
   files <- index_list(path, ext, recurse)
-  if (!is.null(contains)) files <- files[grepl(contains, basename(files), fixed = TRUE)]
+  # Compared as bytes, so a `contains` written in UTF-8 matches a name listed in any locale.
+  if (!is.null(contains)) {
+    files <- files[grepl(text_native(contains), basename(files), fixed = TRUE, useBytes = TRUE)]
+  }
 
   x <- flk_proto_files(length(files))
   x$path <- files
@@ -121,30 +133,43 @@ flk_index_read <- function(path, ext = c("jpg", "jpeg", "png", "tif", "tiff", "h
 # one pointing above itself would list the same files without end), are reported in a
 # classed warning rather than passed over. Hidden files and directories are skipped.
 index_list <- function(path, ext, recurse) {
-  is_dir <- dir.exists(path)
+  # A directory by the type of what the path leads to, not `dir.exists()`, which says yes to a
+  # socket or a block device too (#14).
+  is_dir <- path_type_resolved(path) %in% "directory"
   files <- character()
   closed <- character()
   linked <- character()
-  join <- function(d, name) if (endsWith(d, "/")) paste0(d, name) else file.path(d, name)
+  join <- function(d, name) {
+    if (!length(name)) return(character()) # `paste0("d/", character())` is "d/", not empty
+    if (endsWith(d, "/")) paste0(d, name) else file.path(d, name)
+  }
   # `list.files()` returns nothing, without a signal, for a directory it cannot open, and
   # `file.access()` can say yes where opening fails (macOS privacy protection, a network
-  # mount), so the listing itself is what is asked: fs raises an error where it cannot open.
-  # Each entry's type is read with the listing, in one call that fails as a whole: a directory
-  # that can be listed but not searched (mode r--) lists its names and cannot stat them, so it
-  # is closed too. The type is the entry's own (lstat): a link is a link, found on Windows as
-  # elsewhere. Regular files, and links that do not lead to a directory, are files; a link to
-  # a directory is reported; a FIFO, socket or device is not a photo and is not read, since
-  # reading a FIFO blocks.
+  # mount), so opening is asked of fs, which raises an error where it cannot open. The names
+  # come from `list.files()`, which keeps their bytes in every locale, where fs's listing
+  # converts them (research/encoding.md). Each entry's type is its own (lstat): a link is a
+  # link, found on Windows as elsewhere. A directory that can be listed but not searched (mode
+  # r--) gives names whose types cannot be read, so one where no entry can be typed is closed
+  # too; an entry gone between the listing and its type is passed over. Regular files, and
+  # links that do not lead to a directory, are files; a link to a directory is reported; a
+  # FIFO, socket or device is not a photo and is not read, since reading a FIFO blocks.
   walk <- function(d) {
-    info <- tryCatch(fs::dir_info(d, all = FALSE), error = function(e) NULL)
-    if (is.null(info)) {
+    opened <- tryCatch({
+      fs::dir_ls(path_fs(d), all = FALSE)
+      TRUE
+    }, error = function(e) FALSE)
+    names <- if (opened) list.files(d, all.files = FALSE, no.. = TRUE) else character()
+    full <- join(d, names)
+    type <- as.character(suppressWarnings(fs::file_info(path_fs(full), fail = FALSE)$type))
+    if (!opened || (length(type) && all(is.na(type)))) {
       closed <<- c(closed, d)
       return(invisible())
     }
-    full <- join(d, basename(as.character(info$path)))
-    type <- as.character(info$type)
+    full <- full[!is.na(type)]
+    type <- type[!is.na(type)]
     link <- type == "symlink"
-    link_dir <- link & dir.exists(full)
+    link_dir <- link
+    link_dir[link] <- path_type_resolved(full[link]) %in% "directory"
     files <<- c(files, full[type == "file" | (link & !link_dir)])
     if (!recurse) return(invisible())
     linked <<- c(linked, full[link_dir])
@@ -169,7 +194,7 @@ index_list <- function(path, ext, recurse) {
   }
 
   if (!is.null(ext)) {
-    files <- files[tolower(as.character(fs::path_ext(files))) %in% tolower(ext)]
+    files <- files[fold_case(path_ext_bytes(files)) %in% fold_case(ext)]
   }
   sort_bytes(unique(c(path[!is_dir], files)))
 }
@@ -178,8 +203,19 @@ index_list <- function(path, ext, recurse) {
 # in a folder that cannot be searched) is not one, and stops nothing: `fs::is_link()` raises
 # there.
 index_is_link <- function(path) {
-  type <- suppressWarnings(fs::file_info(path, fail = FALSE)$type)
+  type <- suppressWarnings(fs::file_info(path_fs(path), fail = FALSE)$type)
   !is.na(type) & type == "symlink"
+}
+
+# The type of what each path leads to once every link is followed: `normalizePath()` follows
+# the whole chain (realpath) and returns the path unchanged where it cannot (a target gone or
+# unreachable, a loop), so the type of what it returns, read without following (lstat), is the
+# answer, and `"symlink"` there means a link that cannot be followed. `NA` where nothing can be
+# read. Not `fs::file_info(follow = TRUE)`, which loops without end on a link to a link (fs
+# 2.1.0, an open fs issue).
+path_type_resolved <- function(path) {
+  real <- suppressWarnings(normalizePath(path, mustWork = FALSE))
+  as.character(suppressWarnings(fs::file_info(path_fs(real), fail = FALSE)$type))
 }
 
 # Read each file in `x$path` into its row.
@@ -194,18 +230,13 @@ index_fill <- function(x) {
   target <- Sys.readlink(x$path[link])
   blank <- is.na(target) | !nzchar(target)
   target[blank] <- vapply(x$path[link][blank], function(p) {
-    tryCatch(as.character(fs::link_path(p)), error = function(e) NA_character_)
+    tryCatch(as.character(fs::link_path(path_fs(p))), error = function(e) NA_character_)
   }, character(1), USE.NAMES = FALSE)
   x$symlink[link] <- target
   # What each path leads to once every link is followed: only a regular file is read, so a
   # FIFO, which would block the read, or a device is not, whether given by path or reached
-  # through a link. `normalizePath()` follows the whole chain (realpath) and returns the path
-  # unchanged where it cannot (a target gone or unreachable, a loop), so the type of what it
-  # returns, not followed again, is the answer: a link there is one that cannot be followed.
-  # Not `fs::file_info(follow = TRUE)`, which loops without end on a link to a link (fs 2.1.0,
-  # an open fs issue).
-  real <- suppressWarnings(normalizePath(x$path, mustWork = FALSE))
-  followed <- as.character(suppressWarnings(fs::file_info(real, fail = FALSE)$type))
+  # through a link.
+  followed <- path_type_resolved(x$path)
   problems <- vector("list", n)
   na_chr <- rep(NA_character_, n)
   raw <- data.frame(
@@ -221,7 +252,8 @@ index_fill <- function(x) {
     }
     if (!is.na(followed[k]) && followed[k] != "file") {
       problems[[k]] <- paste0(
-        if (link[k]) "the symbolic link leads to a " else "it is a ", followed[k], ", not a file"
+        if (link[k]) "the symbolic link leads to a " else "it is a ",
+        gsub("_", " ", followed[k], fixed = TRUE), ", not a file"
       )
       next
     }
@@ -301,7 +333,7 @@ index_fill <- function(x) {
   x$camera <- exif_camera(raw$make, raw$model)
   for (k in seq_len(n)) {
     p <- c(problems[[k]], local$problem[k], offset$problem[k])
-    p <- p[!is.na(p)]
+    p <- text_native(p[!is.na(p)]) # the problems quote values read from the file, under any mark
     x$problem[k] <- if (length(p)) paste(p, collapse = "; ") else NA_character_
   }
   x

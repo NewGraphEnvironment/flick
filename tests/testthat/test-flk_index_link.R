@@ -138,3 +138,51 @@ test_that("an empty file and a file that is not an image are not linked", {
   # Without a media_type column, only the checksum decides.
   expect_no_warning(flk_index_link(x[c("path", "checksum")], "example", "/(?<site>site_b)/"))
 })
+
+test_that("in a C locale, a pattern written in UTF-8 places a path listed as bytes", {
+  x <- data.frame(path = as_unknown(paste0("/p/site_", e_acute, "/a.jpg")), checksum = strrep("a", 64))
+  local_c_locale()
+  expect_no_warning(y <- flk_index_link(x, "example", paste0("/(?<site>site_", e_acute, ")/")))
+  expect_identical(lapply(y$site, charToRaw), list(charToRaw(enc2utf8(paste0("site_", e_acute)))))
+})
+
+test_that("a path that is not valid UTF-8 is placed by its bytes, with no warning", {
+  x <- data.frame(path = file.path("/p/site_a", name_not_utf8()), checksum = strrep("a", 64))
+  expect_no_warning(y <- flk_index_link(x, "example", "/(?<site>site_[a-z])/(?<view>[^/]+)$"))
+  expect_identical(y$site, "site_a")
+  expect_identical(lapply(y$view, charToRaw), list(charToRaw(name_not_utf8())))
+})
+
+test_that("in a C locale, a table rule matches a path under either mark", {
+  p <- two_marks(paste0("/p/", e_acute, ".jpg"))
+  x <- data.frame(path = p$unknown, checksum = strrep("a", 64))
+  local_c_locale()
+  expect_no_warning(y <- flk_index_link(x, "example", data.frame(path = p$utf8, site = "s")))
+  expect_identical(y$site, "s")
+  dup <- data.frame(path = c(p$unknown, p$utf8), site = c("s", "t"))
+  expect_no_warning(expect_error(flk_index_link(x, "example", dup), class = "flick_error_rule"))
+})
+
+test_that("in a C locale, a non-ASCII rule read as bytes places a path listed as bytes", {
+  site <- paste0("site_", e_acute)
+  x <- data.frame(path = as_unknown(paste0("/p/", site, "/a.jpg")), checksum = strrep("a", 64))
+  rule <- as_unknown(paste0("/(?<site>", site, ")/")) # as `readLines()` or a script in C gives it
+  local_c_locale()
+  expect_no_warning(y <- flk_index_link(x, "example", rule))
+  expect_identical(lapply(y$site, charToRaw), list(charToRaw(enc2utf8(site))))
+})
+
+test_that("a rule whose error quotes `{...}` is refused, and nothing in it is evaluated", {
+  x <- data.frame(path = "/p/a.jpg", checksum = strrep("a", 64))
+  flag <- withr::local_tempfile()
+  rule <- sprintf("(?<site>a)(?{file.create('%s')})", flag)
+  cnd <- expect_error(flk_index_link(x, "example", rule), class = "flick_error_rule")
+  expect_false(file.exists(flag))
+  expect_match(conditionMessage(cnd), "file.create", fixed = TRUE)
+})
+
+test_that("a rule that is not valid UTF-8 and cannot be read is refused with its class", {
+  x <- data.frame(path = "/p/a.jpg", checksum = strrep("a", 64))
+  rule <- as_unknown(paste0("(?<site>[z-a]", rawToChar(as.raw(0xe9)), ")")) # as readLines() of a Latin-1 file
+  expect_no_warning(expect_error(flk_index_link(x, "example", rule), class = "flick_error_rule"))
+})

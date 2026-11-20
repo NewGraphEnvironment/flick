@@ -115,3 +115,16 @@ two_marks <- function(x) list(unknown = as_unknown(x), utf8 = enc2utf8(x))
 
 # One string in Latin-1, marked so: its bytes differ from UTF-8's, its text does not.
 as_latin1 <- function(x) iconv(x, "UTF-8", "latin1")
+
+# A Unix socket at `dir/name`, made by python3 and left on disk after it exits. Bound by a
+# relative name from inside `dir`, since macOS caps a socket's path near 104 bytes and a
+# temporary folder's path can be longer. Skips where it cannot be made.
+socket_make <- function(dir, name = "sock") {
+  py <- Sys.which("python3")
+  testthat::skip_if_not(nzchar(py), "python3 is not available")
+  code <- sprintf("import os, socket; os.chdir(%s); socket.socket(socket.AF_UNIX).bind(%s)", shQuote(dir, "sh"), shQuote(name, "sh"))
+  suppressWarnings(system2(py, c("-c", shQuote(code)), stdout = FALSE, stderr = FALSE))
+  path <- file.path(dir, name)
+  testthat::skip_if_not(identical(as.character(fs::file_info(path)$type), "socket"), "could not make a socket")
+  path
+}

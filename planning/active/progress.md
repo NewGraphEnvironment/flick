@@ -11,3 +11,4 @@
 - Phase 2: the index keeps a non-ASCII path's bytes in a C locale (R/encoding.R helpers; list.files() names, fs lookups on UTF-8-marked copies; ExifTool through an ASCII link); 8 C-locale tests; suite passes in UTF-8 and under LC_ALL=C
 - Phase 2 follow-ups from the plan review (G1, G2, G6c, G8, G9, O2); the gone-entry test proven to fail on the old rule
 - Phase 3: checks and flk_index_link hold text as bytes (text_native), group without collation, fold case the same in every locale; suite passes in UTF-8 (500) and under LC_ALL=C (479, 8 skips)
+- Phase 4 (#14): directories by resolved type; socket via links and block device are rows; device wording 'block device'

@@ -18,8 +18,10 @@
 #' A symbolic link to a file is read through: its row has its target's bytes, and its
 #' `symlink` says where it leads. It holds no bytes of its own, so [flk_check_duplicates()]
 #' does not count it as a copy. A link that cannot be followed to a file (its target gone or
-#' unreachable, or a FIFO) is a row with no checksum, and its `problem` says why. Only the
-#' file itself is asked: a file under a folder given as a link has no `symlink`.
+#' unreachable, or a FIFO, socket or device) is a row with no checksum, and its `problem` says
+#' why; so is a FIFO, socket or device given by path. One met while listing a folder is not a
+#' photo and is passed over. Only the file itself is asked: a file under a folder given as a
+#' link has no `symlink`.
 #'
 #' @section Time:
 #' A camera writes the time a photo was taken in its own local time, often with no offset
@@ -130,7 +132,9 @@ flk_index_read <- function(path, ext = c("jpg", "jpeg", "png", "tif", "tiff", "h
 # one pointing above itself would list the same files without end), are reported in a
 # classed warning rather than passed over. Hidden files and directories are skipped.
 index_list <- function(path, ext, recurse) {
-  is_dir <- dir.exists(path)
+  # A directory by the type of what the path leads to, not `dir.exists()`, which says yes to a
+  # socket or a block device too (#14).
+  is_dir <- path_type_resolved(path) %in% "directory"
   files <- character()
   closed <- character()
   linked <- character()
@@ -160,7 +164,8 @@ index_list <- function(path, ext, recurse) {
     full <- full[!is.na(type)]
     type <- type[!is.na(type)]
     link <- type == "symlink"
-    link_dir <- link & dir.exists(full)
+    link_dir <- link
+    link_dir[link] <- path_type_resolved(full[link]) %in% "directory"
     files <<- c(files, full[type == "file" | (link & !link_dir)])
     if (!recurse) return(invisible())
     linked <<- c(linked, full[link_dir])
@@ -243,7 +248,8 @@ index_fill <- function(x) {
     }
     if (!is.na(followed[k]) && followed[k] != "file") {
       problems[[k]] <- paste0(
-        if (link[k]) "the symbolic link leads to a " else "it is a ", followed[k], ", not a file"
+        if (link[k]) "the symbolic link leads to a " else "it is a ",
+        gsub("_", " ", followed[k], fixed = TRUE), ", not a file"
       )
       next
     }

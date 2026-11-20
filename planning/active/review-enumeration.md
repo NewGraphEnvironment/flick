@@ -48,3 +48,27 @@ cli message. Measured 2026-11-20 at the commit after 6b07513 with round 3's fixe
 
 Result: one further instance (exif_time.R:67), fixed; every other row is guarded or sees only
 text flick or R wrote. The set is terminal for this mechanism in `R/` as of this commit.
+
+## Round 4's audit, and the joins it added
+
+Round 4 re-derived the candidate set and found the grep above left out `paste()`/`paste0()`,
+which convert text when they join two values under different marks (outside a UTF-8 locale an
+"unknown" half's bytes are written as `<c3><a9>`). Its two findings, both on main before this
+branch and both fixed with `text_native()` before the join: the camera name (exif_time.R, make
+and model) and the joined `problem` text (flk_index_read.R). It also found the `%in%\(` pattern
+matches nothing; it re-derived all 36 `%in%` uses as safe.
+
+Every `paste`/`paste0`/`sprintf` call in `R/` (`grep -nE '\bpaste0?\(|sprintf\(' R/*.R`, 33
+outside comments), by what it joins:
+
+| Joins | Calls | Verdict |
+|---|---|---|
+| flick's ASCII text and one value | check.R:54/61, exif_time.R:33/48, exiftool_read.R:61/63/116/130/153/154, flk_check_duplicates.R:136-152, flk_check_views.R:91-155, flk_index_read.R:188/254 | one non-ASCII value cannot meet another mark |
+| two outside values | exif_time.R:71 (make, model) and flk_index_read.R:337 (problems) | `text_native()` first (round 4) |
+| two outside values | flk_index_read.R:144 (folder and name) | both `unknown`: the folder through `text_native()`, the name from `list.files()` |
+| two outside values | flk_index_read.R:326 (two offsets) | both validated as `+hh:mm`, so ASCII |
+| one string split and rejoined | flk_check_duplicates.R:166/168 | one mark throughout, re-marked by `text_native()` |
+
+The loop ends on this enumeration: the candidate set (encoding- or locale-sensitive calls, joins,
+and cli messages in `R/`) is listed above with a verdict per row, audited by round 4, and its
+misses fixed.

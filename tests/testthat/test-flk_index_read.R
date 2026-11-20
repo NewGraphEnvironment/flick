@@ -676,7 +676,8 @@ test_that("a value ExifTool returns as base64 is decoded", {
                  stringsAsFactors = FALSE, check.names = FALSE)
     }
   )
-  expect_identical(flk_index_read(png)$camera, "Café")
+  # Bytes compared: the literal is marked UTF-8, the row holds the same bytes as "unknown".
+  expect_identical(charToRaw(flk_index_read(png)$camera), charToRaw(enc2utf8("Caf\u00e9")))
 })
 
 test_that("a directory that can be listed but not searched is reported, not an error", {
@@ -982,4 +983,12 @@ test_that("a make the model repeats in another case is dropped in every locale",
   local_c_locale()
   expect_identical(charToRaw(flick:::exif_camera(make, model)), charToRaw(in_utf8))
   expect_identical(charToRaw(in_utf8), charToRaw(model))
+})
+
+test_that("a camera name and a problem joined from two marks keep their bytes in every locale", {
+  make <- as_unknown(paste0("Mak", e_acute)) # as the JPEG reader reads valid UTF-8
+  model <- enc2utf8(paste0("Mod", e_acute)) # as it converts Latin-1
+  in_utf8 <- flick:::exif_camera(make, model)
+  local_c_locale()
+  expect_identical(charToRaw(flick:::exif_camera(make, model)), charToRaw(in_utf8))
 })

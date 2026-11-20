@@ -60,8 +60,10 @@ exif_time_utc <- function(time_local, time_offset) {
 # Make and model as one string, as the file names them; a model that already starts with
 # its make (`Canon EOS R5` under make `Canon`) is not given the make twice.
 exif_camera <- function(make, model) {
-  make <- trimws(make)
-  model <- trimws(model)
+  # Held as bytes, so `paste()` below joins a UTF-8 half and an "unknown" one the same way in
+  # every locale (outside UTF-8 it would write the unknown half's bytes as `<c3><a9>`).
+  make <- text_native(trimws(make))
+  model <- text_native(trimws(model))
   make[!is.na(make) & !nzchar(make)] <- NA_character_
   model[!is.na(model) & !nzchar(model)] <- NA_character_
   # Folded the same in every locale, so a camera's name in the rows does not depend on it.

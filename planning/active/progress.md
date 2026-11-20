@@ -16,3 +16,4 @@
 - code-check round 1: 2 findings (empty folder with trailing slash recursed without end; unknown-marked non-ASCII rule failed in C); both fixed, tests proven to fail on the pre-fix code
 - code-check round 2: 2 findings (views/sites duplicate check before normalising; Latin-1 contains); fixed, tests proven to fail on the pre-fix code. Outside the diff: cli glue in flk_index_link's rule error, filed separately
 - code-check round 3: 2 findings (exiftool_arg absolute test without useBytes; PCRE message unescaped, inside R2's fix); enumeration (review-enumeration.md) found exif_camera's locale-dependent fold; all fixed with tests proven to fail on the pre-fix code
+- code-check round 4: fixes in 4ae3480 clean; enumeration missed paste() joins: camera name and problem text, both fixed with text_native() before the join; enumeration completed (review-enumeration.md); loop ends on it

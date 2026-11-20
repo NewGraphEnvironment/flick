@@ -172,9 +172,8 @@ link_by_table <- function(path, rule) {
   rule_path <- text_native(as.character(rule$path))
   dup <- unique(rule_path[duplicated(rule_path)])
   if (length(dup)) {
-    shown <- path_show(dup)
     cli::cli_abort(
-      c("{.arg rule} names {length(dup)} path{?s} more than once.", x = "{.path {shown}}"),
+      c("{.arg rule} names {length(dup)} path{?s} more than once.", x = "{.path {path_show(dup)}}"),
       class = c("flick_error_rule", "flick_error"), paths = dup
     )
   }

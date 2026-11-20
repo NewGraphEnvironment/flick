@@ -49,6 +49,12 @@ process (`withr::local_locale()`) rather than start a child R.
   R's contract (an `unknown` string is in the native encoding, and C has no `é`), not a defect
   of exiftoolr's, so it is not raised upstream. ExifTool reads a file through an ASCII-named
   symbolic link to it.
-- **Folding case:** `tolower()` of an `unknown` `É` leaves it in a C locale; of a copy marked
-  UTF-8 it gives `é` in a C locale as in a UTF-8 one (macOS; Linux is checked by CI).
+- **Folding case:** `tolower()` of an `unknown` `É` leaves it in a C locale. Of a copy marked
+  UTF-8 it gives `é` in a C locale on macOS (R's own case tables), but not on Linux, where
+  R calls the C library's `towlower()` and the C locale folds only ASCII (measured on CI,
+  ubuntu-24.04, 2026-11-20). So flick folds under a UTF-8 locale switched in for the call
+  (`C.UTF-8` there) and restored (`fold_case()`, `R/encoding.R`).
   `gsub(useBytes = TRUE)` and `grepl(fixed = TRUE, useBytes = TRUE)` work on any mark.
+- **Everything else measured on macOS held on Linux** (the CI run above: invalid-UTF-8 names,
+  marks, links and FIFOs in a C locale); the one test that needs a file name not valid UTF-8
+  runs only there, since macOS's file system refuses one.

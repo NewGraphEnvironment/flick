@@ -111,7 +111,7 @@ What the code does now (origin/main `f9b50dc`):
   fold (A1, measured on CI).
 - [x] `flk_index_link()` (G5): a pattern written in UTF-8 places an `unknown` path; invalid
   UTF-8 matched by bytes; table `match()`/`duplicated()` on bytes; `{.path}` keeps its class.
-- [ ] Push the branch so CI (Linux) measures the Linux-only cases (A2).
+- [x] Push the branch so CI (Linux) measures the Linux-only cases (A2). Run 44659016506: only the case fold failed (A1 confirmed); fixed by folding under a UTF-8 locale.
 
 ## Phase 4: a socket or block device is a row (#14)
 

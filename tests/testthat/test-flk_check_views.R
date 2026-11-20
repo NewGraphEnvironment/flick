@@ -200,7 +200,10 @@ test_that("in a C locale, a site and a view under two marks are one site and one
   site <- two_marks(paste0("site_", e_acute))
   view <- two_marks(paste0("amont_", e_acute))
   x <- data.frame(path = c("/p/a.jpg", "/p/b.jpg"), checksum = c("aa", "bb"))
-  links <- data.frame(checksum = c("aa", "bb"), project = "example", site = c(site$unknown, site$utf8), view = c(view$unknown, view$utf8))
+  links <- data.frame(
+    checksum = c("aa", "bb"), project = "example",
+    site = c(site$unknown, site$utf8), view = c(view$unknown, view$utf8)
+  )
   local_c_locale()
   expect_no_warning(y <- flk_check_views(x, links, views = enc2utf8(paste0("amont_", e_acute))))
   expect_identical(y$problem, "view_repeated")

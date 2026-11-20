@@ -102,10 +102,9 @@ flk_index_read <- function(path, ext = c("jpg", "jpeg", "png", "tif", "tiff", "h
   # A symbolic link that leads to no file is there, and is read into a row that says so.
   missing <- path[!file.exists(path) & !index_is_link(path)]
   if (length(missing)) {
-    shown <- path_show(missing)
     cli::cli_abort(
       c(
-        "Can't find {length(missing)} of the paths given.", x = "{.path {shown}}",
+        "Can't find {length(missing)} of the paths given.", x = "{.path {path_show(missing)}}",
         i = "The paths are in the error's {.field paths} field."
       ),
       class = c("flick_error_path", "flick_error"), paths = missing

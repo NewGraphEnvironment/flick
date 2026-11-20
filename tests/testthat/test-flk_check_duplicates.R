@@ -361,13 +361,17 @@ test_that("names fold case the same in every locale", {
   in_utf8 <- flk_check_duplicates(x)
   local_c_locale()
   y <- flk_check_duplicates(x)
+  expect_identical(Sys.getlocale("LC_CTYPE"), "C") # the fold leaves the locale as it found it
   expect_identical(y$problem, in_utf8$problem)
   expect_identical(lapply(y$key, charToRaw), lapply(in_utf8$key, charToRaw))
 })
 
 test_that("a name not valid UTF-8 is compared by its bytes, in every locale", {
   bad <- name_not_utf8()
-  x <- data.frame(path = c(file.path("/a", bad), file.path("/b", bad), "/c/F.JPG", "/d/f.jpg"), checksum = c("aa", "bb", "cc", "dd"))
+  x <- data.frame(
+    path = c(file.path("/a", bad), file.path("/b", bad), "/c/F.JPG", "/d/f.jpg"),
+    checksum = c("aa", "bb", "cc", "dd")
+  )
   expect_no_warning(y <- flk_check_duplicates(x))
   expect_identical(y$problem, c("same_name", "same_name"))
   local_c_locale()

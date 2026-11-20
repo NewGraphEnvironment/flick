@@ -122,7 +122,10 @@ as_latin1 <- function(x) iconv(x, "UTF-8", "latin1")
 socket_make <- function(dir, name = "sock") {
   py <- Sys.which("python3")
   testthat::skip_if_not(nzchar(py), "python3 is not available")
-  code <- sprintf("import os, socket; os.chdir(%s); socket.socket(socket.AF_UNIX).bind(%s)", shQuote(dir, "sh"), shQuote(name, "sh"))
+  code <- sprintf(
+    "import os, socket; os.chdir(%s); socket.socket(socket.AF_UNIX).bind(%s)",
+    shQuote(dir, "sh"), shQuote(name, "sh")
+  )
   suppressWarnings(system2(py, c("-c", shQuote(code)), stdout = FALSE, stderr = FALSE))
   path <- file.path(dir, name)
   testthat::skip_if_not(identical(as.character(fs::file_info(path)$type), "socket"), "could not make a socket")

@@ -216,3 +216,13 @@ test_that("a site that is not valid UTF-8 is checked like any other", {
   expect_no_warning(y <- flk_check_views(x, links, views = c("up", "down")))
   expect_identical(y$problem, "view_missing")
 })
+
+test_that("in a C locale, a view or site named twice under two marks is refused", {
+  v <- two_marks(paste0("d", e_acute))
+  s <- two_marks(paste0("s", e_acute))
+  x <- data.frame(path = "/p/a.jpg", checksum = "aa")
+  links <- data.frame(checksum = "aa", project = "e", site = "s", view = "up")
+  local_c_locale()
+  expect_error(flk_check_views(x, links, views = c("up", v$utf8, v$unknown)), class = "flick_error_views")
+  expect_error(flk_check_views(x, links, views = "up", sites = c(s$utf8, s$unknown)), class = "flick_error_sites")
+})

@@ -58,20 +58,22 @@ flk_check_views <- function(x, links, views, sites = NULL) {
   chk::chk_character(views)
   chk::chk_not_empty(views)
   chk::chk_not_any_na(views)
+  # Held as bytes before the duplicate checks, so one value under two marks is refused in
+  # every locale, not only where R compares the marks as equal.
+  views <- text_native(views)
   if (anyDuplicated(views)) {
     cli::cli_abort("{.arg views} names a view more than once.", class = c("flick_error_views", "flick_error"))
   }
   if (!is.null(sites)) {
     chk::chk_character(sites)
     chk::chk_not_any_na(sites)
+    sites <- text_native(sites)
     if (anyDuplicated(sites)) {
       cli::cli_abort("{.arg sites} names a site more than once.", class = c("flick_error_sites", "flick_error"))
     }
   }
 
   path <- text_native(as.character(x$path))
-  views <- text_native(views)
-  if (!is.null(sites)) sites <- text_native(sites)
   held <- check_text(x$checksum)
   sum_ <- check_text(links$checksum)
   site <- check_text(links$site)

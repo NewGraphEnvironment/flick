@@ -960,3 +960,11 @@ test_that("an empty folder, or one holding only hidden files, given with a trail
   file.create(file.path(dir, ".hidden.jpg"))
   expect_identical(nrow(flk_index_read(paste0(dir, "/"))), 0L)
 })
+
+test_that("`contains` written in Latin-1 finds a name written in UTF-8", {
+  skip_on_os("windows")
+  dir <- withr::local_tempdir()
+  name <- as_unknown(paste0("s", e_acute, ".jpg"))
+  file.copy(system.file("testdata", "photos", "site_a", "IMG_0002.JPG", package = "flick"), file.path(dir, name))
+  expect_identical(nrow(flk_index_read(dir, contains = as_latin1(e_acute))), 1L)
+})

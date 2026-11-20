@@ -23,8 +23,10 @@ locale").
 - macOS realpath of a file with two hard links named a path that does not exist (findings),
   which shaped the #15 plan: fill the resolved path only where it resolved to an existing file.
 - Wrong turn kept: a first C-locale probe of `anyDuplicated()` on two marks of one string said
-  they were equal, because the strings were made after the switch; made before it, they are not
-  (round 2's finding, reproduced only on the second try).
+  they were equal; a second, with the strings made before the switch, said they were not (round
+  2's finding). The first was put down to when the strings were made, but a later reviewer could
+  not reproduce equality under any construction, so the cause of the first reading is not known:
+  a test of it asserts the two marks differ before asserting the comparison.
 - Tests: 529 in a UTF-8 session, 508 under `LC_ALL=C`; `R CMD check` 0/0/0 in both.
 
 ## Evidence

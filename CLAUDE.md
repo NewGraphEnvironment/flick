@@ -19,6 +19,11 @@ places it among NGE's packages is NewGraphEnvironment/soul#605.
   `flk_check_views()`, which return one row per problem in a shape of flick's own, not a
   crate table (owner, 2026-11-17). Where originals and copies are stored still waits on
   NewGraphEnvironment/soul#542.
+- **Text from outside is held as its bytes before it is compared, matched or shown.** A path,
+  name or text column goes through `text_native()` (`R/encoding.R`) before `unique()`, `%in%`,
+  a regex or `paste()` of two values; fs gets `path_fs()` and is asked only types; a cli message
+  shows it through `path_show()`. Every misread in #17 was one use without its guard; the
+  measurements are in `research/encoding.md`, and C-locale tests use `local_c_locale()`.
 - **Fixtures are made, not hand-edited.** `data-raw/fixtures_make-photos.R` writes
   `inst/testdata/photos/` with magick and ExifTool, and logs ExifTool's read-back; change a
   fixture there. flick's own JPEG reader is checked against ExifTool's writes, not its own.

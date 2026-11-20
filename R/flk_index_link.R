@@ -110,10 +110,18 @@ flk_index_link <- function(x, project, rule) {
 # empty, and every group of a path the pattern does not match, is NA.
 link_by_pattern <- function(path, rule) {
   chk::chk_string(rule)
+  # The rule as its bytes, marked to match each pass below: UTF-8 for paths valid in UTF-8
+  # (a rule read in a C locale, from a script or `readLines()`, comes marked "unknown"), and
+  # "bytes" for the rest. A rule that is not valid UTF-8 matches by bytes only.
+  rule <- text_native(rule)
+  rule_utf8 <- rule
+  if (!is_ascii(rule) && validUTF8(rule)) Encoding(rule_utf8) <- "UTF-8"
+  rule_bytes <- rule
+  if (!is_ascii(rule)) Encoding(rule_bytes) <- "bytes"
   # Compile the pattern once on its own first: PCRE warns and then errors on a pattern it
   # cannot read, and neither should reach the caller as anything but this refusal.
   probe <- tryCatch(
-    regexpr(rule, "", perl = TRUE),
+    if (validUTF8(rule)) regexpr(rule_utf8, "", perl = TRUE) else regexpr(rule_bytes, "", perl = TRUE, useBytes = TRUE),
     error = function(e) e,
     warning = function(w) w
   )
@@ -137,13 +145,13 @@ link_by_pattern <- function(path, rule) {
   # A path valid in UTF-8 is matched as UTF-8 (a copy marked so), so a rule written in UTF-8
   # reads it as text in every locale; one that is not valid UTF-8 is matched by its bytes, which
   # PCRE would otherwise refuse with a warning.
-  utf8 <- !is.na(path) & validUTF8(path)
+  utf8 <- !is.na(path) & validUTF8(path) & validUTF8(rule)
   for (by_bytes in c(FALSE, TRUE)) {
     k <- which(if (by_bytes) !utf8 & !is.na(path) else utf8)
     if (!length(k)) next
     p <- path[k]
     Encoding(p) <- if (by_bytes) "bytes" else "UTF-8"
-    m <- regexpr(rule, p, perl = TRUE, useBytes = by_bytes)
+    m <- regexpr(if (by_bytes) rule_bytes else rule_utf8, p, perl = TRUE, useBytes = by_bytes)
     start <- attr(m, "capture.start")
     len <- attr(m, "capture.length")
     for (g in groups) {

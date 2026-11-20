@@ -162,3 +162,12 @@ test_that("in a C locale, a table rule matches a path under either mark", {
   dup <- data.frame(path = c(p$unknown, p$utf8), site = c("s", "t"))
   expect_no_warning(expect_error(flk_index_link(x, "example", dup), class = "flick_error_rule"))
 })
+
+test_that("in a C locale, a non-ASCII rule read as bytes places a path listed as bytes", {
+  site <- paste0("site_", e_acute)
+  x <- data.frame(path = as_unknown(paste0("/p/", site, "/a.jpg")), checksum = strrep("a", 64))
+  rule <- as_unknown(paste0("/(?<site>", site, ")/")) # as `readLines()` or a script in C gives it
+  local_c_locale()
+  expect_no_warning(y <- flk_index_link(x, "example", rule))
+  expect_identical(lapply(y$site, charToRaw), list(charToRaw(enc2utf8(site))))
+})

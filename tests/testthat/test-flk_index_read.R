@@ -953,3 +953,10 @@ test_that("a block device given by path is a row, not a folder", {
   expect_no_warning(x <- flk_index_read(as.character(devs[[1]])))
   expect_identical(x$problem, "it is a block device, not a file")
 })
+
+test_that("an empty folder, or one holding only hidden files, given with a trailing slash is no rows", {
+  dir <- withr::local_tempdir()
+  expect_identical(nrow(flk_index_read(paste0(dir, "/"))), 0L)
+  file.create(file.path(dir, ".hidden.jpg"))
+  expect_identical(nrow(flk_index_read(paste0(dir, "/"))), 0L)
+})

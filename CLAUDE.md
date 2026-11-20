@@ -536,7 +536,8 @@ Plan approval is the authorization for every mechanical step after it. Run every
 phase, commit atomically per phase, archive the PWF, push, open the PR, and report
 **once**, at the end. Do not stop between phases to report progress. **The merge is a
 separate instruction** — *to the PR* ends at the open PR, and `/gh-pr-merge` runs when the
-user invokes it or the instruction says so.
+user invokes it or the instruction says so. One exception: soul's `/coordinator` merges a PR
+that passes its every merge gate, and builds a parked plan that passes its plan gate.
 
 - **Inside it:** correcting the plan when a review disproves it (reported in the summary),
   unless the correction is itself a fork of the kind below; filing issues, opening PRs and
@@ -546,7 +547,7 @@ user invokes it or the instruction says so.
   its own gate — the merge, a change to the machine (`newgraph.md`), a push into an artifact
   a human is testing on (`code-check.md`).
 
-*8 lines of evidence for this rule are in `conventions/agent-operations.md`.*
+*9 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
 ### Before a plan exists, a question wants an answer
 
@@ -583,7 +584,7 @@ A hook (`settings/hooks/answers_log.py`) records each `AskUserQuestion`; record 
 asked in prose with its `--manual` form. `/backlog-sweep` in soul proposes a class with a run
 of approvals and no refusal as a standing authorization. The classes this section reserves
 (stored data, posting outside our repos, machine changes, merges) are never proposed, and work
-under a promoted class is still reported.
+under a promoted class is still reported. The coordinator's gated merge is not a promotion.
 
 *2 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
@@ -638,8 +639,7 @@ and issues carry no Claude line bar an `upstream-draft`'s sentence. A session li
 home: the PR body a **cloud** session opens in a **private** repo keeps the harness's footer;
 commits, local sessions and public repos carry none. The harness's attribution reminder asks
 for a `Claude-Session:` trailer and a URL, and defers to a repo's rule: this one.
-`attribution.sessionUrl: false` silences it after `/claude-settings-init`, and a SessionStart
-hook says when it has not run. A cloud session reads no user settings, so in a public repo
+A cloud session reads no user settings, so in a public repo
 only this line guards it. `/gh-pr-merge` step 3b strips a public PR body's link; trailers stay.
 
 *13 lines of evidence for this rule are in `conventions/agent-operations.md`.*
@@ -677,7 +677,7 @@ fenced block, ready to paste. Never prefix it with `!`: here it does not run, or
 **A file under `~/Downloads` may be unreadable by the agent process.** Probe with
 `ls ~/Downloads >/dev/null 2>&1 && echo readable || echo blocked`; Desktop and Documents are
 granted separately, so probe each. If blocked, ask for one copy into the repo, with absolute
-paths. Full Disk Access for the terminal app removes the block.
+paths.
 
 *13 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
@@ -1118,28 +1118,31 @@ Traps in Python: the interpreter, pytest, the HTTP stack under pystac, and MkDoc
 *Index only: each rule's heading and first sentence. The full text is soul's `conventions/code-check-python.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
 
 ### A script named after a stdlib module shadows that module when run by path
-Name a script so it cannot collide with the standard library (`enum_sites.py`, not `enum.py`): run by path, its directory is first on `sys.path`, so every `import enum` in the process, `re`'s included, gets the script.
+Name a script so it cannot collide with the standard library (`enum_sites.py`, not `enum.py`).
 
 ### Proxy variables do not take a pystac test offline: block at the socket
 To make Python tests network-proof, patch the socket layer to refuse every non-loopback lookup and connection, in `pytest_configure`, and clear the proxy variables with `NO_PROXY=*`.
 
 ### A conftest guard covers only the invocations that load it
-Put a session-wide guard in the repository's root `conftest.py`, and pin it by behaviour in a child process: pytest loads a conftest only for the paths it is given and their parents, so a guard in `tests/conftest.py` is absent from `pytest src/...`.
+Put a session-wide guard in the repository's root `conftest.py`, and pin it by behaviour in a child process.
 
 ### `mkdocs build --strict -q` passes a dead link
-Run `mkdocs build --strict` without `-q`, and set all seven `validation:` keys to `warn` in `mkdocs.yml`: `-q` raises the log level past WARNING, strict counts only the warnings it sees, and so it counts nothing.
+Run `mkdocs build --strict` without `-q`, and set all seven `validation:` keys to `warn` in `mkdocs.yml`.
 
 ### `tempfile.mkstemp` then `os.replace` leaves the target at mode 0600
 Set the temp file's mode before the rename: the target's own (`os.stat(path).st_mode & 0o7777`) when it exists, `0o666 & ~umask` when it does not.
 
 ### A line break inside an f-string's braces parses only on Python 3.12+
-Parse or test a script under its declared `requires-python` floor (`uv run --python 3.11 --script …`): PEP 701 (3.12) allows a newline inside an f-string's braces, so code that passes on 3.12 can be a SyntaxError on 3.11.
+Parse or test a script under its declared `requires-python` floor (`uv run --python 3.11 --script …`).
 
 ### Drive LibreOffice over UNO as an `soffice` macro, not with its bundled Python
 Put the script in the private profile's `user/Scripts/python/` and start it as a macro, since on macOS LibreOffice's bundled interpreter run directly is killed at once.
 
 ### `re.match` with `$` accepts a trailing newline
 Validate a whole string with `re.fullmatch()`, and write `[0-9]` for an ASCII digit.
+
+### `urllib.parse` normalises differently on different routes
+Remove dot segments yourself (RFC 3986 §5.2.4) and merge by hand before comparing a path from a URL with a key: `urljoin`, `urlsplit`, `urldefrag` and `posixpath.normpath` each normalise more, on some routes only.
 
 # Code Check — R
 Traps in R: the language and base/utils behaviour, package internals (`R CMD build`, `.Rbuildignore`, roxygen, lintr, `data-raw/`, testthat, pak), and the DBI/duckdb/arrow data layer.
@@ -1172,6 +1175,9 @@ Read an HTTP status from `curl::curl_fetch_disk()`'s `status_code`, never from `
 
 ### A URL handed to a reader goes through R's 60 s connection timeout
 Download a large remote file to a `tempfile()` with httr2 or curl and read the copy, never `jsonlite::fromJSON(url)`, `readRDS(url(u))` or `read.csv(u)`.
+
+### A raw-accept `gh::gh()` result is bytes, and a GraphQL failure arrives with HTTP 200
+Read a raw-accept `gh::gh()` result with `rawToChar(unclass(x))`, and stop on a non-NULL `$errors` after `gh::gh_gql()`.
 
 ### `on.exit()` at a script's top level never fires
 - `on.exit()` registers a handler on the *current frame*.
@@ -1308,11 +1314,17 @@ A named `FUN.VALUE` looks like it guarantees row names on the returned matrix.
 ### One very long table cell hangs paged.js, and it presents as a Chrome timeout
 A ~600-character free-text field in a `kable` cell wedged `pagedown::chrome_print` indefinitely.
 
+### `kable()` with no `format` writes a pipe table, and `kable_styling()` rebuilds it without `table.attr`
+Pass `format = "html"` to `knitr::kable()` whenever its `table.attr` must reach the page through `kableExtra::kable_styling()`, and leave `label` at its default.
+
 ### `stats::aggregate()` has three separate silent behaviours, and each fails in a different direction
 All three measured on R 4.5, all three met inside one 800-line script (drift#67).
 
 ### `stats::mad()` is already scaled to an SD
 Use `stats::mad(x)` itself as the robust standard deviation: its default `constant = 1.4826` already scales it, so multiplying by 1.4826 again inflates the SD by half.
+
+### A design matrix does not hold everything a formula says
+Refuse an `offset()` or `|` your design matrix loses (`attr(terms(f), "offset")`, `all.names(f)`), and say which covariate functions `predict()` re-evaluates.
 
 ### `deparse(body(f))` excludes formal defaults, so a body scan cannot see a default
 A guard that scans function bodies for a forbidden literal is blind to that literal in a **signature**.
@@ -1322,6 +1334,9 @@ Scan R source for non-ASCII with `tools:::.check_package_ASCII_code()`, as `R CM
 
 ### `package_version()` errors on a pre-release version string
 `package_version("3.9.0beta1")` raises rather than returning `NA`, so strip a pre-release suffix before asserting a version floor.
+
+### `chk::chk_whole_number()` passes `Inf` and near-whole doubles
+Round the value after `chk::chk_whole_number()`, before arithmetic, and refuse non-finite values separately.
 
 ### `tryCatch(warning = )` DISCARDS the value the expression produced
 A `warning =` handler is not a filter — it replaces the whole expression, so a call that **succeeded** and merely warned returns the handler's value and the result is thrown away.
@@ -1426,7 +1441,7 @@ Read the exit status off the result: `st <- attr(out, "status")`, which is `NULL
 Fit models in parallel on socket workers (`parallel::makeCluster()` with `parLapply()`), not forks.
 
 ### `clusterApply()` returns `NULL` for no tasks, not an empty list
-Guard an empty input before naming or indexing a `clusterApply()` or `clusterApplyLB()` result: given zero tasks both return `NULL`, where `parLapply()` and `lapply()` return `list()`.
+Guard an empty input before naming or indexing a `clusterApply()` or `clusterApplyLB()` result.
 
 ### `c(name = x)` keeps `x`'s own name, so a value from a named vector becomes `name.X`
 Strip the name before you label it: `c(axis = unname(v[1]))` or `c(axis = v[[1]])`.
@@ -1587,7 +1602,7 @@ After a `git add`, `git checkout <path>` reinstates the broken *staged* copy —
 Pass the flag that names the question you mean.
 
 ### A value validated with one numeric grammar and consumed with another
-Normalise a numeric string once (digits only and at most 9 of them, then `x=$((10#$x))`, then a bounded range): `test` reads base 10, `$(( ))` reads a leading zero as octal and wraps past 2^63.
+Normalise a numeric string once (digits only and at most 9 of them, then `x=$((10#$x))`, then a bounded range).
 
 ### `wait` with no argument waits for every background job in the shell
 Wait on the PIDs you started (`wait "$pid"`), because a bare `wait` also blocks on every other background job in the shell.
@@ -1689,7 +1704,7 @@ Open every block after the first with guards on what it inherits: re-set its var
 Keep apostrophes out of the message of a `"${VAR:?…}"` guard.
 
 ### An apostrophe in a comment inside a single-quoted program closes the program
-Keep apostrophes out of comments inside an `awk '…'`, `sed '…'` or `python3 -c '…'` program in a script: the shell ends the quote at the `'`, whatever the program reads as a comment.
+Keep apostrophes out of comments inside an `awk '…'`, `sed '…'` or `python3 -c '…'` program in a script.
 
 ### A `git push` can land and still report failure, so confirm the ref rather than the exit code
 After a rejected push, read the remote ref before concluding anything: `git fetch -q origin && git merge-base --is-ancestor HEAD origin/<branch>`.
@@ -1713,7 +1728,7 @@ Remove only your own registration: `git worktree remove --force "$wt"`, and on f
 Take the reason from the `!` row's third tab field, falling back to the last line that is not `Done`: `awk -F'\t' '$1 == "!" { print $3; exit }'`.
 
 ### In a Perl replacement, `$1` followed by a digit is a different group
-Write `${1}` whenever the text after a backreference starts with a digit: Perl reads `$1281399` as group 1281399, which does not exist, so the replacement is empty and the run exits 0.
+Write `${1}` whenever the text after a backreference starts with a digit.
 
 ### `for x in $(cmd | grep … || true)` hides a failing `cmd`
 Assign the command on its own line under `set -e` (`out=$(cmd)`), then filter `out` with `|| true`.
@@ -1742,7 +1757,7 @@ terra, sf, bcdata, GDAL/OGR CLIs.
 - BC longitudes are all negative, so `--bounds -124.73 49.485 -124.595 49.565` fails with `Error: No such option: -1`.
 
 ### bcdata: an empty result raises AttributeError, it does not return an empty collection
-- A bbox query matching nothing exits non-zero with `AttributeError: You are calling a geospatial method on the GeoDataFrame, but the active geometry column to use has not been set.` — geopandas complaining about an empty frame, several layers below the query.
+- A bbox query matching nothing exits non-zero with an `AttributeError` from geopandas about an unset geometry column.
 
 ### bcdata: `filter()` translates the calls inside it, so build strings, value lists and transforms before the query
 Compute any query string, value list or transformed geometry into a variable before `bcdata::filter()`, or wrap the call in `local()`.
@@ -1775,7 +1790,7 @@ The obvious way to feed WKB into a canonicalizer is a `is.raw(x)` branch that he
 `st_join(largest = TRUE)` matches by intersection area whatever `join =` says, and drops zero-area geometries, so point and line overlays cannot use it.
 
 ### sf: name validation must account for the geometry column
-- The active geometry column is a named entry in `names(x)`, but its name is **not fixed** — `"geometry"` from `sf::st_read()` of some sources, `"geom"` from a GeoPackage/PostGIS layer, `"geometry"` or `"_ogr_geometry_"` elsewhere.
+- The active geometry column is a named entry in `names(x)`, but its name is **not fixed**.
 
 ### sf: `st_intersection()` / `st_difference()` return a GEOMETRYCOLLECTION that QGIS will not draw
 - Intersecting or differencing two polygon layers yields a `GEOMETRYCOLLECTION` wherever the inputs *also* touch along a line or at a point.
@@ -1784,7 +1799,7 @@ The obvious way to feed WKB into a canonicalizer is a `is.raw(x)` branch that he
 - To hand a geographic (EPSG:4326) bounding box to a bbox-filtered query (WFS/OGC features, `?bbox=`), reproject the whole AOI **geometry** then take its bbox: `sf::st_bbox(sf::st_transform(aoi, 4326))`.
 
 ### An offset regex must be anchored to a time, or a date looks like a zone
-- Refusing or stripping a trailing UTC offset with something like `[+-][0-9]{2}(:?[0-9]{2})?$` also matches the end of a plain ISO date: `"2026-08-15"` ends in `-15`, which reads as a −15 hour zone.
+- Refusing or stripping a trailing UTC offset with something like `[+-][0-9]{2}(:?[0-9]{2})?$` also matches the end of a plain ISO date.
 
 ### A reader that accepts a UTC offset may not be applying it
 GDAL accepts a UTC offset in a GeoPackage `DATETIME` and silently drops it, returning wall-clock digits that are then read in the machine's zone, so one file gives a different instant on every machine.
@@ -1931,7 +1946,7 @@ Run it on the invalid rows only (`!st_is_valid(x)`), or keep the original geomet
 Drop Z with `sf::st_zm()` before any `st_union()` or `st_combine()` on data that may mix XY and XYZ rings and has been through `st_transform()`.
 
 ### terra: `unique()` and `freq()` on a factor return its labels, not its codes
-Read a factor raster's codes from a copy with its levels stripped (`levels(y) <- NULL`), never from `terra::unique(x)[, 1]` or `terra::freq(x)$value`, which on a factor return the active category's labels.
+Read a factor raster's codes from a copy with its levels stripped (`levels(y) <- NULL`), never from `terra::unique(x)[, 1]` or `terra::freq(x)$value`.
 
 ### A GDAL failure partway through `sf::st_read()` returns the rows read so far, with only a warning
 Treat any warning during a read whose completeness matters as a failed read: wrap it in `withCallingHandlers(st_read(...), warning = function(w) stop(...))`, retry, then stop.
@@ -1976,7 +1991,7 @@ Keep one row per licence, purpose, point of diversion, `QUANTITY_FLAG` and units
 Fetch Wayback imagery with GDAL or curl into a local raster, choosing the release by its **capture** date (from the release's `metadataLayerUrl`), never by its release date.
 
 ### A VRT composites over a source's mask band, so overlapping chips must be clipped with nodata
-Clip overlapping rasters bound for one VRT with a nodata value, not a mask band: a VRT honours a source's nodata when it composites and ignores its mask, so the source listed last overwrites its neighbour.
+Clip overlapping rasters bound for one VRT with a nodata value, not a mask band.
 
 ### Test HTTP range support by a 206, not by `Accept-Ranges`
 Trust a `Range` GET's `206`, not a HEAD's `Accept-Ranges`, and refuse a `200` (the whole object).
@@ -2003,7 +2018,7 @@ Subtract a local origin before `pdist::pdist()`: at BC Albers magnitudes it retu
 Take a segment's top from the next segment's `downstream_route_measure`, and compare measures from different sources within 1 mm.
 
 ### FWA main flow is not edge type 1000 alone
-Select main flow with `edge_type IN (1000, 1050, 1200, 1250, 1450)`, and test what the layer is for rather than that it is non-empty: 1000 is single-line stream only, so a filter built on it draws no large river.
+Select main flow with `edge_type IN (1000, 1050, 1200, 1250, 1450)`, and test what the layer is for rather than that it is non-empty.
 
 ### terra: `focal(na.rm = TRUE)` drops NA cells from the vote, so where you fill NA around a filter changes its output
 Fill NA with the value you mean (`ifel(is.na(x), 0L, x)`) **before** a `focal()` majority or min/max filter, not after it, whenever those cells should count.
@@ -2065,7 +2080,7 @@ When an ad-hoc probe reports that long-shipped code is broken, the prior belongs
 Changing the writer changes nothing already written.
 
 ### Serialization loses meaning silently
-Set `na=` and `null=` explicitly on every writer, because a serializer's default for no value is usually a valid-looking value (`"NA"`, `{}`, `'None'`) that every schema check accepts.
+Set `na=` and `null=` explicitly on every writer.
 
 ### One fact derived twice
 A count taken from one artifact and the things counted produced from another, with a guard comparing the two.
@@ -2517,12 +2532,16 @@ Repos live in one of three layers, distinguished by audience and what context th
 1. **Check for duplicates:** `gh issue list --state open --search "<keywords>"` -- search before creating.
    Read the body of every hit whose subject is adjacent before calling it unrelated: titles understate
    scope, umbrella issues most of all. If one already covers the work, edit its body instead of filing.
+   Read an adjacent thread to its end, evidence included, and add only what it lacks: to the body
+   in our repos, upstream as a comment shown first (`agent-operations.md` §4).
 2. **One issue, one concern.** Keep focused.
 3. **Find its effort.** `umbrella.sh list` (soul `skills/_shared/`, through
    `soul_published_tree`) names the open umbrellas; when the issue belongs to one's `track:*`,
    `umbrella.sh attach` it right after filing, which labels it and adds its row, and
    `umbrella.sh next` answers "what is next" on a track. The rules for public repos are in the script's header.
 4. **Show the draft before filing.** Title and body, in the conversation, for the author to read. An issue is outward-facing and permanent, so filing first and reporting it afterwards turns a proposal into something already done, and every correction from there is public history. This holds even when the issue is plainly wanted: it costs one message, and it buys the author shaping the framing rather than editing it.
+
+*3 lines of evidence for this rule are in `conventions/newgraph.md`.*
 
 SRED cross-refs go in **PR bodies only** (via `/gh-pr-push`), not in issues or commits. PRs aggregate commits and are the merge unit; per-issue and per-commit SRED tags add noise without adding traceability.
 
@@ -2884,7 +2903,7 @@ earns its place for large binaries. Logs that aren't committed to the default br
 invisible to other machines and to evidence tooling — so commit evidence logs **before**
 moving machines, or it's stranded.
 
-*10 lines of evidence for this rule are in `conventions/newgraph.md`.*
+*13 lines of evidence for this rule are in `conventions/newgraph.md`.*
 
 #### One subdirectory per campaign
 
@@ -2896,6 +2915,8 @@ archive cite a whole run by prefix instead of listing files.
 Filenames follow `yyyymmdd_noun_verb-detail_target.ext`. Where one day carries several
 runs, a sequence segment disambiguates — `20260413_01_compare_bcfishpass_baseline.txt`,
 already the pattern in `link/data-raw/logs/`.
+Parallel sessions put the run's purpose in `detail` or `target` instead
+(`…_baseline-issue-12.txt`): each checkout counts on its own, so their logs collide on merge.
 
 #### The directory carries a README, and it names the cutover date
 

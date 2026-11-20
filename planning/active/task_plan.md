@@ -152,7 +152,7 @@ the split if crate has not released.
 ## Validation
 
 - [ ] Tests pass (`devtools::test()`), in the session's UTF-8 locale and under `LC_ALL=C Rscript` (AC3)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] `lintr::lint_package()` adds no lint; `pkgdown::check_pkgdown()`; `devtools::check()`
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion

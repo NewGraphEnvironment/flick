@@ -333,7 +333,7 @@ index_fill <- function(x) {
   x$camera <- exif_camera(raw$make, raw$model)
   for (k in seq_len(n)) {
     p <- c(problems[[k]], local$problem[k], offset$problem[k])
-    p <- p[!is.na(p)]
+    p <- text_native(p[!is.na(p)]) # the problems quote values read from the file, under any mark
     x$problem[k] <- if (length(p)) paste(p, collapse = "; ") else NA_character_
   }
   x

@@ -78,18 +78,18 @@ What the code does now (origin/main `f9b50dc`):
 
 ## Phase 2: the index keeps the bytes (#17)
 
-- [ ] Tests first, in a C locale (per Phase 1): a non-ASCII link is a link (`symlink` set, not a
+- [x] Tests first, in a C locale (per Phase 1): a non-ASCII link is a link (`symlink` set, not a
   copy in `flk_check_duplicates()`); a non-ASCII FIFO is a row with a problem and does not hang;
   a non-ASCII folder is listed and `é.jpg` inside it keeps its bytes; a non-ASCII HEIC is read
   by ExifTool (skipped without it); `contains` with a UTF-8 pattern keeps matching files; a
   missing non-ASCII path aborts with class `flick_error_path`. Compare bytes (`charToRaw`).
-- [ ] `index_list()`: names from `list.files()` (bytes kept, `unknown`); types and the
+- [x] `index_list()`: names from `list.files()` (bytes kept, `unknown`); types and the
   can-it-be-opened probe from fs given a UTF-8-marked copy, through one helper used by
   `index_is_link()` and the followed type in `index_fill()` too.
-- [ ] `contains`: byte-wise match; missing-path message keeps its class.
-- [ ] ExifTool gets the path's bytes.
-- [ ] Anything Phase 1 finds cannot be made right: `flick_error_locale`, tested.
-- [ ] Roxygen of `flk_index_read()` says a non-ASCII path is read the same in every locale.
+- [x] `contains`: byte-wise match; missing-path message keeps its class.
+- [x] ExifTool gets the path's bytes.
+- [x] Anything Phase 1 finds cannot be made right: `flick_error_locale`, tested. Not needed: Phase 1 found every call can be made right; the one case left (no ASCII link can be made for ExifTool) is a row whose `problem` says to set a UTF-8 locale, not an abort.
+- [x] Roxygen of `flk_index_read()` says a non-ASCII path is read the same in every locale.
 
 ## Phase 3: the checks compare bytes (#17)
 

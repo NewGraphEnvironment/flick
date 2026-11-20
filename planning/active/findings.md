@@ -156,7 +156,18 @@ say("cli path abort class u8", tryCatch(cli::cli_abort("x {.path {u8(fl)}}", cla
 say("path.expand(fl)", hx(path.expand(fl)))
 ```
 
+## macOS realpath and hard links (2026-11-19, Phase 2)
+
+A FIFO made at one name and hard-linked to a second: `normalizePath()` of the second name on
+macOS returned the second name's folder joined to the first name's basename, a path that does
+not exist (`fs::file_info()` type `NA`). macOS's realpath answers from the inode, which a hard
+link shares. The test helper now renames instead. For #15 (Phase 5): a resolved path of a
+hard-linked file on macOS can name another link, or nothing; a row whose resolved path does not
+exist must not be joined on it.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| `system2()` in a session started with `LC_ALL=C`: "unable to translate ... to UTF-8" for a non-ASCII argument | Test helper makes the FIFO under an ASCII name and renames it |
+| FIFO by hard link read as a file | macOS realpath of a hard link names another path; helper uses rename and a symlink |

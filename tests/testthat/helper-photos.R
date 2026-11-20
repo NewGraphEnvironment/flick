@@ -78,3 +78,27 @@ csv_round_trip <- function(x, cols = c("path", "checksum", "size", "media_type",
   utils::write.csv(x[cols], f, row.names = FALSE)
   utils::read.csv(f)
 }
+
+# A FIFO at `path`, with a writer that holds it open for `seconds` and then closes, so a read
+# that wrongly opens it ends at EOF rather than blocking the test run. Skips where a FIFO
+# cannot be made.
+fifo_make <- function(path, seconds = 3, env = parent.frame()) {
+  mkfifo <- Sys.which("mkfifo")
+  testthat::skip_if_not(nzchar(mkfifo), "mkfifo is not available")
+  # Made under an ASCII name and renamed: `system2()` cannot pass a non-ASCII argument in a
+  # session started in a C locale, and `file.rename()` passes the bytes. The writer opens it
+  # through an ASCII-named symbolic link (not a hard link: macOS's realpath can answer with
+  # another hard link's name).
+  ascii <- withr::local_tempfile(.local_envir = env)
+  system2(mkfifo, shQuote(ascii))
+  testthat::skip_if_not(file.exists(ascii) && file.rename(ascii, path), "could not make a FIFO")
+  stopifnot(file.symlink(path, ascii))
+  # Opened read-write, so the writer does not wait for a reader; it exits after `seconds`.
+  system2("sh", c("-c", shQuote(sprintf("exec 3<>%s; sleep %d", shQuote(ascii), seconds))), wait = FALSE)
+  invisible(path)
+}
+
+# Run the rest of the calling test in a C locale, as a job started with no `LANG` runs.
+local_c_locale <- function(env = parent.frame()) {
+  withr::local_locale(c(LC_CTYPE = "C"), .local_envir = env)
+}

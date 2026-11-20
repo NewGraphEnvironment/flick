@@ -13,7 +13,9 @@ flk_index_read(
 }
 \arguments{
 \item{path}{Character. Directories to list, or files to read. A file given by path is read
-whatever its extension. Listing skips hidden files (names starting with \code{.}).}
+whatever its extension. Listing skips hidden files (names starting with \code{.}). A path that
+does not exist is refused with an error of class \code{flick_error_path}, whose \code{paths} field
+holds the paths.}
 
 \item{ext}{Character. The extensions that count as photos when a directory is listed,
 matched in any case. \code{NULL} lists every file.}
@@ -28,8 +30,8 @@ A \link[tibble:tibble]{tibble::tibble} conformed to crate's \code{photo_files} t
 ordered by \code{path}:
 \itemize{
 \item \code{path}: as listed from the path given, not normalised, so a relative path stays
-relative. A non-ASCII path is kept as given, so in a UTF-8 locale one from
-\code{\link[=list.files]{list.files()}} or a CSV is read like any other.
+relative. A non-ASCII path keeps its bytes and is read the same in every locale, a C
+or POSIX one (a job started with no \code{LANG}) included.
 \item \code{checksum}: SHA-256 of the file's bytes, 64 lowercase hex characters; \code{NA} if the file
 could not be read.
 \item \code{size}: bytes.

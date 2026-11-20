@@ -968,3 +968,18 @@ test_that("`contains` written in Latin-1 finds a name written in UTF-8", {
   file.copy(system.file("testdata", "photos", "site_a", "IMG_0002.JPG", package = "flick"), file.path(dir, name))
   expect_identical(nrow(flk_index_read(dir, contains = as_latin1(e_acute))), 1L)
 })
+
+test_that("an absolute path that is not valid UTF-8 is handed to ExifTool as it is", {
+  p <- file.path("/tmp", name_not_utf8())
+  expect_no_warning(arg <- flick:::exiftool_arg(p))
+  expect_identical(charToRaw(arg), charToRaw(p))
+})
+
+test_that("a make the model repeats in another case is dropped in every locale", {
+  make <- as_unknown(paste0("É", "cole")) # E-acute, as a JPEG's bytes are read
+  model <- as_unknown(paste0(e_acute, "cole Z"))
+  in_utf8 <- flick:::exif_camera(make, model)
+  local_c_locale()
+  expect_identical(charToRaw(flick:::exif_camera(make, model)), charToRaw(in_utf8))
+  expect_identical(charToRaw(in_utf8), charToRaw(model))
+})

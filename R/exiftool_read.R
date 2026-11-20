@@ -38,7 +38,7 @@ exiftool_run <- function(paths, tags) {
 # the string checked for line breaks is the string ExifTool receives.
 exiftool_arg <- function(paths) {
   p <- path.expand(paths)
-  absolute <- grepl("^(/|[A-Za-z]:[/\\\\]|\\\\\\\\)", p)
+  absolute <- grepl("^(/|[A-Za-z]:[/\\\\]|\\\\\\\\)", p, useBytes = TRUE)
   ifelse(absolute, p, file.path(getwd(), p))
 }
 

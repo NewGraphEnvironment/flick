@@ -180,3 +180,9 @@ test_that("a rule whose error quotes `{...}` is refused, and nothing in it is ev
   expect_false(file.exists(flag))
   expect_match(conditionMessage(cnd), "file.create", fixed = TRUE)
 })
+
+test_that("a rule that is not valid UTF-8 and cannot be read is refused with its class", {
+  x <- data.frame(path = "/p/a.jpg", checksum = strrep("a", 64))
+  rule <- as_unknown(paste0("(?<site>[z-a]", rawToChar(as.raw(0xe9)), ")")) # as readLines() of a Latin-1 file
+  expect_no_warning(expect_error(flk_index_link(x, "example", rule), class = "flick_error_rule"))
+})

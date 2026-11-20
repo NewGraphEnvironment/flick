@@ -912,3 +912,42 @@ test_that("an entry gone between the listing and its type does not close the fol
   expect_no_warning(x <- flk_index_read(dir))
   expect_identical(basename(x$path), "IMG_0002.JPG")
 })
+
+# A socket or a device answers yes to `dir.exists()`; what it is comes from the type of the
+# path once every link is followed (#14).
+
+test_that("a socket given by path, or reached through links, is a row that says so", {
+  skip_on_os("windows")
+  dir <- withr::local_tempdir()
+  sock <- socket_make(dir)
+  stopifnot(
+    file.symlink("sock", file.path(dir, "one.jpg")),
+    file.symlink("one.jpg", file.path(dir, "two.jpg"))
+  )
+  expect_no_warning(x <- flk_index_read(sock))
+  expect_identical(x$problem, "it is a socket, not a file")
+  expect_true(is.na(x$checksum))
+  expect_no_warning(y <- flk_index_read(dir))
+  # The socket itself, listed in the folder, is not a row; the links to it are.
+  expect_identical(basename(y$path), c("one.jpg", "two.jpg"))
+  expect_identical(y$problem, rep("the symbolic link leads to a socket, not a file", 2))
+})
+
+test_that("a link to a link to a folder is reported, not read", {
+  skip_on_os("windows")
+  dir <- withr::local_tempdir()
+  dir.create(file.path(dir, "real"))
+  file.copy(system.file("testdata", "photos", "site_a", "IMG_0002.JPG", package = "flick"), file.path(dir, "real"))
+  stopifnot(file.symlink("real", file.path(dir, "one")), file.symlink("one", file.path(dir, "two")))
+  cnd <- expect_warning(x <- flk_index_read(dir), class = "flick_unlisted")
+  expect_identical(sort(basename(cnd$paths)), c("one", "two"))
+  expect_identical(basename(x$path), "IMG_0002.JPG")
+})
+
+test_that("a block device given by path is a row, not a folder", {
+  skip_on_os("windows")
+  devs <- tryCatch(fs::dir_info("/dev", type = "block_device", fail = FALSE)$path, error = function(e) character())
+  skip_if(!length(devs), "no block device is listed")
+  expect_no_warning(x <- flk_index_read(as.character(devs[[1]])))
+  expect_identical(x$problem, "it is a block device, not a file")
+})

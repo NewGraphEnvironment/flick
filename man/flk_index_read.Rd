@@ -70,8 +70,10 @@ symbolic link to a directory, which is not followed, are reported in a warning o
 A symbolic link to a file is read through: its row has its target's bytes, and its
 \code{symlink} says where it leads. It holds no bytes of its own, so \code{\link[=flk_check_duplicates]{flk_check_duplicates()}}
 does not count it as a copy. A link that cannot be followed to a file (its target gone or
-unreachable, or a FIFO) is a row with no checksum, and its \code{problem} says why. Only the
-file itself is asked: a file under a folder given as a link has no \code{symlink}.
+unreachable, or a FIFO, socket or device) is a row with no checksum, and its \code{problem} says
+why; so is a FIFO, socket or device given by path. One met while listing a folder is not a
+photo and is passed over. Only the file itself is asked: a file under a folder given as a
+link has no \code{symlink}.
 }
 \section{Time}{
 

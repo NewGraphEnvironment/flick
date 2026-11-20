@@ -115,13 +115,13 @@ What the code does now (origin/main `f9b50dc`):
 
 ## Phase 4: a socket or block device is a row (#14)
 
-- [ ] Tests first: a Unix socket made on the fly (python3, bound by a relative name after a
+- [x] Tests first: a Unix socket made on the fly (python3, bound by a relative name after a
   `chdir`, since macOS caps a socket path near 104 bytes; skipped where it cannot be made) given
   by path, and reached through a link and a link to a link, is a row whose `problem` says socket,
   with no `flick_unlisted` warning; a socket listed in a folder gives no row and no warning; a
   link to a link to a folder is reported, not read; a block device from `/dev`, if one is found,
   is a row (AC1).
-- [ ] "Is a directory" from the type of the resolved path (`normalizePath()`, then lstat via the
+- [x] "Is a directory" from the type of the resolved path (`normalizePath()`, then lstat via the
   Phase 2 helper) for the paths given and for links found while listing, never `dir.exists()` or
   `fs::is_dir()`. Fix `index_list()`'s comment.
 

@@ -67,7 +67,8 @@ flk_index_link <- function(x, project, rule) {
   chk::chk_string(project)
   chk::chk_not_any_na(project)
 
-  path <- as.character(x$path)
+  # Held as bytes, so a path under either mark is one path in every locale.
+  path <- text_native(as.character(x$path))
   place <- if (is.character(rule)) link_by_pattern(path, rule) else link_by_table(path, rule)
 
   # Not a readable photo: no checksum, or (where the column exists) no media type.
@@ -101,7 +102,7 @@ flk_index_link <- function(x, project, rule) {
   out$site <- place$site[keep]
   out$view <- place$view[keep]
   out <- out[!duplicated(out[c("checksum", "site", "view")]), ]
-  out <- out[order(out$checksum, out$site, out$view, method = "radix"), ]
+  out <- out[order_bytes(out$checksum, out$site, out$view), ]
   flk_conform(out, "photo_links")
 }
 
@@ -109,16 +110,26 @@ flk_index_link <- function(x, project, rule) {
 # empty, and every group of a path the pattern does not match, is NA.
 link_by_pattern <- function(path, rule) {
   chk::chk_string(rule)
+  # The rule as its bytes, marked to match each pass below: UTF-8 for paths valid in UTF-8
+  # (a rule read in a C locale, from a script or `readLines()`, comes marked "unknown"), and
+  # "bytes" for the rest. A rule that is not valid UTF-8 matches by bytes only.
+  rule <- text_native(rule)
+  rule_utf8 <- rule
+  if (!is_ascii(rule) && validUTF8(rule)) Encoding(rule_utf8) <- "UTF-8"
+  rule_bytes <- rule
+  if (!is_ascii(rule)) Encoding(rule_bytes) <- "bytes"
   # Compile the pattern once on its own first: PCRE warns and then errors on a pattern it
   # cannot read, and neither should reach the caller as anything but this refusal.
   probe <- tryCatch(
-    regexpr(rule, "", perl = TRUE),
+    if (validUTF8(rule)) regexpr(rule_utf8, "", perl = TRUE) else regexpr(rule_bytes, "", perl = TRUE, useBytes = TRUE),
     error = function(e) e,
     warning = function(w) w
   )
   if (inherits(probe, "condition")) {
+    # PCRE's message quotes the rule, so it is passed as a value, never as cli text: `{...}` in
+    # it would be evaluated.
     cli::cli_abort(
-      c("{.arg rule} is not a regular expression R can read.", x = conditionMessage(probe)),
+      c("{.arg rule} is not a regular expression R can read.", x = "{path_show(conditionMessage(probe))}"),
       class = c("flick_error_rule", "flick_error")
     )
   }
@@ -132,14 +143,24 @@ link_by_pattern <- function(path, rule) {
       class = c("flick_error_rule", "flick_error")
     )
   }
-  m <- regexpr(rule, path, perl = TRUE)
-  start <- attr(m, "capture.start")
-  len <- attr(m, "capture.length")
   out <- list(site = rep(NA_character_, length(path)), view = rep(NA_character_, length(path)))
-  for (g in groups) {
-    v <- substring(path, start[, g], start[, g] + len[, g] - 1L)
-    v[m == -1L | start[, g] == -1L | len[, g] < 1L] <- NA_character_
-    out[[g]] <- v
+  # A path valid in UTF-8 is matched as UTF-8 (a copy marked so), so a rule written in UTF-8
+  # reads it as text in every locale; one that is not valid UTF-8 is matched by its bytes, which
+  # PCRE would otherwise refuse with a warning.
+  utf8 <- !is.na(path) & validUTF8(path) & validUTF8(rule)
+  for (by_bytes in c(FALSE, TRUE)) {
+    k <- which(if (by_bytes) !utf8 & !is.na(path) else utf8)
+    if (!length(k)) next
+    p <- path[k]
+    Encoding(p) <- if (by_bytes) "bytes" else "UTF-8"
+    m <- regexpr(if (by_bytes) rule_bytes else rule_utf8, p, perl = TRUE, useBytes = by_bytes)
+    start <- attr(m, "capture.start")
+    len <- attr(m, "capture.length")
+    for (g in groups) {
+      v <- substring(p, start[, g], start[, g] + len[, g] - 1L)
+      v[m == -1L | start[, g] == -1L | len[, g] < 1L] <- NA_character_
+      out[[g]][k] <- text_native(v)
+    }
   }
   out
 }
@@ -158,18 +179,18 @@ link_by_table <- function(path, rule) {
       class = c("flick_error_rule", "flick_error")
     )
   }
-  rule_path <- as.character(rule$path)
+  rule_path <- text_native(as.character(rule$path))
   dup <- unique(rule_path[duplicated(rule_path)])
   if (length(dup)) {
     cli::cli_abort(
-      c("{.arg rule} names {length(dup)} path{?s} more than once.", x = "{.path {dup}}"),
-      class = c("flick_error_rule", "flick_error")
+      c("{.arg rule} names {length(dup)} path{?s} more than once.", x = "{.path {path_show(dup)}}"),
+      class = c("flick_error_rule", "flick_error"), paths = dup
     )
   }
   i <- match(path, rule_path, incomparables = NA) # an unknown path names no row
   col <- function(name) {
     if (!name %in% names(rule)) return(rep(NA_character_, length(path)))
-    v <- as.character(rule[[name]])[i]
+    v <- text_native(as.character(rule[[name]]))[i]
     v[!is.na(v) & !nzchar(v)] <- NA_character_
     v
   }

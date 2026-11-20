@@ -676,7 +676,8 @@ test_that("a value ExifTool returns as base64 is decoded", {
                  stringsAsFactors = FALSE, check.names = FALSE)
     }
   )
-  expect_identical(flk_index_read(png)$camera, "Café")
+  # Bytes compared: the literal is marked UTF-8, the row holds the same bytes as "unknown".
+  expect_identical(charToRaw(flk_index_read(png)$camera), charToRaw(enc2utf8("Caf\u00e9")))
 })
 
 test_that("a directory that can be listed but not searched is reported, not an error", {
@@ -748,8 +749,6 @@ test_that("a folder given with a trailing slash lists a non-ASCII name it holds"
 })
 
 test_that("outside a UTF-8 locale, a non-ASCII file path comes back as given", {
-  # Only a regular file given by path: in a C locale fs cannot stat a non-ASCII name, so a
-  # link, a FIFO or a folder is not yet read correctly there (the follow-up to #13).
   # The name is passed as bytes ("unknown"), so the copy also works in a session started in C.
   dir <- withr::local_tempdir()
   path <- as_unknown(file.path(dir, paste0(e_acute, ".jpg")))
@@ -771,4 +770,225 @@ test_that("a non-ASCII HEIC path marked unknown reaches ExifTool", {
   expect_identical(heic$media_type, "image/heic")
   expect_identical(heic$camera, "Apple iPhone 15")
   expect_true(is.na(heic$problem))
+})
+
+# In a C or POSIX locale (a job started with no `LANG`), a non-ASCII name is read the same as
+# in a UTF-8 one (#17). Each path is made before the locale changes, and passed as base R
+# lists it ("unknown"), so the bytes are the name on disk.
+
+test_that("in a C locale, a non-ASCII folder is listed and its names keep their bytes", {
+  skip_on_os("windows")
+  photos <- photos_copy()
+  dir <- as_unknown(file.path(photos, paste0("site_", e_acute)))
+  dir.create(dir)
+  name <- as_unknown(paste0(e_acute, ".jpg"))
+  file.copy(file.path(photos, "site_a", "IMG_0002.JPG"), file.path(dir, name))
+  in_utf8 <- flk_index_read(photos)
+  local_c_locale()
+  expect_no_warning(x <- flk_index_read(dir))
+  expect_identical(lapply(x$path, charToRaw), list(charToRaw(file.path(dir, name))))
+  expect_false(is.na(x$checksum))
+  # The whole tree reads as it does in a UTF-8 locale.
+  expect_identical(lapply(flk_index_read(photos)$path, charToRaw), lapply(in_utf8$path, charToRaw))
+})
+
+test_that("in a C locale, a non-ASCII link is a link, not a copy", {
+  skip_on_os("windows")
+  dir <- withr::local_tempdir()
+  src <- file.path(dir, "IMG_0002.JPG")
+  file.copy(system.file("testdata", "photos", "site_a", "IMG_0002.JPG", package = "flick"), src)
+  link <- as_unknown(file.path(dir, paste0("l", e_acute, ".jpg")))
+  stopifnot(file.symlink("IMG_0002.JPG", link))
+  local_c_locale()
+  x <- flk_index_read(dir)
+  r <- x[vapply(x$path, function(p) identical(charToRaw(p), charToRaw(link)), logical(1)), ]
+  expect_identical(nrow(r), 1L)
+  expect_identical(r$symlink, "IMG_0002.JPG")
+  expect_identical(r$checksum, row_of(x, "/IMG_0002.JPG")$checksum)
+  expect_identical(nrow(flk_check_duplicates(x)), 0L)
+})
+
+test_that("in a C locale, a link with a non-ASCII target is followed", {
+  skip_on_os("windows")
+  dir <- withr::local_tempdir()
+  name <- as_unknown(paste0(e_acute, ".jpg"))
+  file.copy(system.file("testdata", "photos", "site_a", "IMG_0002.JPG", package = "flick"), file.path(dir, name))
+  stopifnot(file.symlink(name, file.path(dir, "link.jpg")))
+  local_c_locale()
+  r <- flk_index_read(file.path(dir, "link.jpg"))
+  expect_identical(charToRaw(r$symlink), charToRaw(name))
+  expect_false(is.na(r$checksum))
+  expect_true(is.na(r$problem))
+})
+
+test_that("in a C locale, a non-ASCII FIFO is not read, listed or given by path", {
+  skip_on_os("windows")
+  dir <- withr::local_tempdir()
+  fifo <- as_unknown(file.path(dir, paste0("p", e_acute, ".jpg")))
+  fifo_make(fifo)
+  local_c_locale()
+  expect_identical(nrow(flk_index_read(dir)), 0L)
+  x <- flk_index_read(fifo)
+  expect_identical(x$problem, "it is a FIFO, not a file")
+  expect_true(is.na(x$checksum))
+})
+
+test_that("in a C locale, a link to a non-ASCII folder is reported with its bytes", {
+  skip_on_os("windows")
+  dir <- withr::local_tempdir()
+  dir.create(file.path(dir, "real"))
+  link <- as_unknown(file.path(dir, paste0("l", e_acute)))
+  stopifnot(file.symlink("real", link))
+  local_c_locale()
+  cnd <- expect_warning(flk_index_read(dir), class = "flick_unlisted")
+  expect_identical(lapply(cnd$paths, charToRaw), list(charToRaw(link)))
+})
+
+test_that("in a C locale, `contains` written in UTF-8 finds a non-ASCII name", {
+  skip_on_os("windows")
+  dir <- withr::local_tempdir()
+  name <- as_unknown(paste0("site_", e_acute, ".jpg"))
+  file.copy(system.file("testdata", "photos", "site_a", "IMG_0002.JPG", package = "flick"), file.path(dir, name))
+  file.copy(system.file("testdata", "photos", "site_a", "IMG_0002.JPG", package = "flick"), file.path(dir, "other.jpg"))
+  local_c_locale()
+  x <- flk_index_read(dir, contains = e_acute)
+  expect_identical(lapply(x$path, charToRaw), list(charToRaw(file.path(dir, name))))
+})
+
+test_that("in a C locale, a missing non-ASCII path is refused with its class and no warning", {
+  dir <- withr::local_tempdir()
+  gone <- as_unknown(file.path(dir, paste0(e_acute, ".jpg")))
+  local_c_locale()
+  cnd <- expect_no_warning(expect_error(flk_index_read(gone), class = "flick_error_path"))
+  expect_identical(lapply(cnd$paths, charToRaw), list(charToRaw(gone)))
+})
+
+test_that("in a C locale, a non-ASCII HEIC reaches ExifTool", {
+  skip_on_os("windows")
+  skip_if_not(exiftool_here(), "ExifTool and exiftoolr are not installed")
+  dir <- withr::local_tempdir()
+  name <- as_unknown(paste0(e_acute, ".heic"))
+  file.copy(system.file("testdata", "photos", "site_c", "photo.heic", package = "flick"), file.path(dir, name))
+  local_c_locale()
+  x <- flk_index_read(dir)
+  expect_identical(lapply(x$path, charToRaw), list(charToRaw(file.path(dir, name))))
+  expect_identical(x$media_type, "image/heic")
+  expect_identical(x$camera, "Apple iPhone 15")
+  expect_true(is.na(x$problem))
+})
+
+test_that("in a C locale, a path marked UTF-8 is read as its bytes", {
+  skip_on_os("windows")
+  dir <- withr::local_tempdir()
+  folder <- file.path(dir, paste0("d", e_acute)) # marked UTF-8, as fs or a script gives it
+  dir.create(as_unknown(folder))
+  img <- system.file("testdata", "photos", "site_a", "IMG_0002.JPG", package = "flick")
+  file.copy(img, as_unknown(file.path(folder, "a.jpg")))
+  stopifnot(file.symlink("a.jpg", as_unknown(file.path(folder, "l.jpg"))))
+  local_c_locale()
+  expect_no_warning(x <- flk_index_read(folder))
+  expect_identical(nrow(x), 2L)
+  expect_false(anyNA(x$checksum))
+  expect_identical(row_of(x, "/l.jpg")$symlink, "a.jpg")
+  expect_identical(flk_index_read(file.path(folder, "l.jpg"))$symlink, "a.jpg")
+})
+
+test_that("a file name that is not valid UTF-8 is listed and read", {
+  skip_on_os("windows")
+  dir <- withr::local_tempdir()
+  path <- file.path(dir, name_not_utf8())
+  img <- system.file("testdata", "photos", "site_a", "IMG_0002.JPG", package = "flick")
+  made <- suppressWarnings(file.copy(img, path))
+  skip_if_not(isTRUE(made) && length(list.files(dir)) == 1L, "the file system refuses a name that is not valid UTF-8")
+  expect_no_warning(x <- flk_index_read(dir))
+  expect_identical(lapply(x$path, charToRaw), list(charToRaw(path)))
+  expect_false(is.na(x$checksum))
+  local_c_locale()
+  expect_identical(lapply(flk_index_read(dir)$path, charToRaw), list(charToRaw(path)))
+})
+
+test_that("an entry gone between the listing and its type does not close the folder", {
+  dir <- withr::local_tempdir()
+  file.copy(system.file("testdata", "photos", "site_a", "IMG_0002.JPG", package = "flick"), dir)
+  real_list <- list.files
+  local_mocked_bindings(list.files = function(...) c(real_list(...), "gone.jpg"), .package = "base")
+  expect_no_warning(x <- flk_index_read(dir))
+  expect_identical(basename(x$path), "IMG_0002.JPG")
+})
+
+# A socket or a device answers yes to `dir.exists()`; what it is comes from the type of the
+# path once every link is followed (#14).
+
+test_that("a socket given by path, or reached through links, is a row that says so", {
+  skip_on_os("windows")
+  dir <- withr::local_tempdir()
+  sock <- socket_make(dir)
+  stopifnot(
+    file.symlink("sock", file.path(dir, "one.jpg")),
+    file.symlink("one.jpg", file.path(dir, "two.jpg"))
+  )
+  expect_no_warning(x <- flk_index_read(sock))
+  expect_identical(x$problem, "it is a socket, not a file")
+  expect_true(is.na(x$checksum))
+  expect_no_warning(y <- flk_index_read(dir))
+  # The socket itself, listed in the folder, is not a row; the links to it are.
+  expect_identical(basename(y$path), c("one.jpg", "two.jpg"))
+  expect_identical(y$problem, rep("the symbolic link leads to a socket, not a file", 2))
+})
+
+test_that("a link to a link to a folder is reported, not read", {
+  skip_on_os("windows")
+  dir <- withr::local_tempdir()
+  dir.create(file.path(dir, "real"))
+  file.copy(system.file("testdata", "photos", "site_a", "IMG_0002.JPG", package = "flick"), file.path(dir, "real"))
+  stopifnot(file.symlink("real", file.path(dir, "one")), file.symlink("one", file.path(dir, "two")))
+  cnd <- expect_warning(x <- flk_index_read(dir), class = "flick_unlisted")
+  expect_identical(sort(basename(cnd$paths)), c("one", "two"))
+  expect_identical(basename(x$path), "IMG_0002.JPG")
+})
+
+test_that("a block device given by path is a row, not a folder", {
+  skip_on_os("windows")
+  devs <- tryCatch(fs::dir_info("/dev", type = "block_device", fail = FALSE)$path, error = function(e) character())
+  skip_if(!length(devs), "no block device is listed")
+  expect_no_warning(x <- flk_index_read(as.character(devs[[1]])))
+  expect_identical(x$problem, "it is a block device, not a file")
+})
+
+test_that("an empty folder, or one holding only hidden files, given with a trailing slash is no rows", {
+  dir <- withr::local_tempdir()
+  expect_identical(nrow(flk_index_read(paste0(dir, "/"))), 0L)
+  file.create(file.path(dir, ".hidden.jpg"))
+  expect_identical(nrow(flk_index_read(paste0(dir, "/"))), 0L)
+})
+
+test_that("`contains` written in Latin-1 finds a name written in UTF-8", {
+  skip_on_os("windows")
+  dir <- withr::local_tempdir()
+  name <- as_unknown(paste0("s", e_acute, ".jpg"))
+  file.copy(system.file("testdata", "photos", "site_a", "IMG_0002.JPG", package = "flick"), file.path(dir, name))
+  expect_identical(nrow(flk_index_read(dir, contains = as_latin1(e_acute))), 1L)
+})
+
+test_that("an absolute path that is not valid UTF-8 is handed to ExifTool as it is", {
+  p <- file.path("/tmp", name_not_utf8())
+  expect_no_warning(arg <- flick:::exiftool_arg(p))
+  expect_identical(charToRaw(arg), charToRaw(p))
+})
+
+test_that("a make the model repeats in another case is dropped in every locale", {
+  make <- as_unknown(paste0("É", "cole")) # E-acute, as a JPEG's bytes are read
+  model <- as_unknown(paste0(e_acute, "cole Z"))
+  in_utf8 <- flick:::exif_camera(make, model)
+  local_c_locale()
+  expect_identical(charToRaw(flick:::exif_camera(make, model)), charToRaw(in_utf8))
+  expect_identical(charToRaw(in_utf8), charToRaw(model))
+})
+
+test_that("a camera name and a problem joined from two marks keep their bytes in every locale", {
+  make <- as_unknown(paste0("Mak", e_acute)) # as the JPEG reader reads valid UTF-8
+  model <- enc2utf8(paste0("Mod", e_acute)) # as it converts Latin-1
+  in_utf8 <- flick:::exif_camera(make, model)
+  local_c_locale()
+  expect_identical(charToRaw(flick:::exif_camera(make, model)), charToRaw(in_utf8))
 })

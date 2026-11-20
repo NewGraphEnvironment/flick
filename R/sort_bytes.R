@@ -10,3 +10,14 @@ sort_bytes <- function(x, na.last = NA) {
   if (any(unknown)) Encoding(key)[unknown] <- "bytes" # `Encoding<-` refuses a zero-length value
   x[order(key, method = "radix", na.last = na.last)]
 }
+
+# The order of rows by several text keys, each compared by its bytes as `sort_bytes()` does,
+# so the order does not depend on the locale and an "unknown" non-ASCII key is not refused.
+order_bytes <- function(...) {
+  keys <- lapply(list(...), function(key) {
+    unknown <- !is.na(key) & Encoding(key) == "unknown"
+    if (any(unknown)) Encoding(key)[unknown] <- "bytes"
+    key
+  })
+  do.call(order, c(keys, method = "radix"))
+}

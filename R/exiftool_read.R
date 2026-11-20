@@ -38,8 +38,32 @@ exiftool_run <- function(paths, tags) {
 # the string checked for line breaks is the string ExifTool receives.
 exiftool_arg <- function(paths) {
   p <- path.expand(paths)
-  absolute <- grepl("^(/|[A-Za-z]:[/\\\\]|\\\\\\\\)", p)
+  absolute <- grepl("^(/|[A-Za-z]:[/\\\\]|\\\\\\\\)", p, useBytes = TRUE)
   ifelse(absolute, p, file.path(getwd(), p))
+}
+
+# What ExifTool is handed for each path: the path itself, or, off Windows, a link named
+# `<n>.<ext>` to it in a temporary folder (`dir`, removed by the caller) for a non-ASCII path
+# outside a UTF-8 locale, which exiftoolr would rewrite, and for a path that is not valid
+# UTF-8 in any locale, which ExifTool would echo back into JSON that may not parse. `failed`
+# marks a path whose link could not be made.
+exiftool_alias <- function(arg, use) {
+  out <- list(arg = arg, dir = character(), failed = logical(length(arg)))
+  if (.Platform$OS.type == "windows") return(out)
+  wide <- use & !is_ascii(arg) & (!isTRUE(l10n_info()[["UTF-8"]]) | !validUTF8(arg))
+  if (!any(wide)) return(out)
+  out$dir <- tempfile("flick-exiftool-")
+  if (!dir.create(out$dir)) {
+    out$failed <- wide
+    return(out)
+  }
+  ext <- sub("^.*\\.([A-Za-z0-9]+)$", "\\1", basename(arg), useBytes = TRUE)
+  ext <- ifelse(is_ascii(ext) & ext != basename(arg), paste0(".", ext), "")
+  for (k in which(wide)) {
+    link <- file.path(out$dir, paste0(k, ext[k]))
+    if (isTRUE(suppressWarnings(file.symlink(arg[k], link)))) out$arg[k] <- link else out$failed[k] <- TRUE
+  }
+  out
 }
 
 # A path as ExifTool reports it back in `SourceFile`, for matching. On Windows ExifTool
@@ -79,14 +103,23 @@ exiftool_meta <- function(paths, media_types = rep(NA_character_, length(paths))
   # A line break in what ExifTool is handed would split it across two lines of the
   # argument file; and exiftoolr stops the whole call for one path that is gone.
   arg <- exiftool_arg(paths)
-  unsafe <- grepl("[\r\n]", arg)
+  unsafe <- grepl("[\r\n]", arg, useBytes = TRUE)
   out$problem[unsafe] <- "the path holds a line break, so it is not passed to ExifTool"
   # exiftoolr stops the whole call for a path that is missing or is a directory.
   gone <- !unsafe & (!file.exists(paths) | dir.exists(paths))
   out$problem[gone] <- "the file is gone"
   unsafe <- unsafe | gone
+  # Outside a UTF-8 locale exiftoolr cannot pass a non-ASCII path (research/encoding.md), so
+  # ExifTool is handed an ASCII-named link to it in a temporary folder.
+  alias <- exiftool_alias(arg, !unsafe)
+  on.exit(unlink(alias$dir, recursive = TRUE), add = TRUE)
+  out$problem[alias$failed] <- paste0(
+    "the path is not ASCII and no ASCII link to it could be made, so it is not passed to ",
+    "ExifTool; in a locale that is not UTF-8 (now ", Sys.getlocale("LC_CTYPE"), "), set one"
+  )
+  unsafe <- unsafe | alias$failed
   if (all(unsafe)) return(out)
-  args <- arg[!unsafe]
+  args <- alias$arg[!unsafe]
   tags <- c(
     "DateTimeOriginal", "OffsetTimeOriginal", "CreationDate", "GPSLatitude", "GPSLongitude",
     "GPSLatitudeRef", "GPSLongitudeRef", "GPSStatus", "Make", "Model", "Orientation",
@@ -99,7 +132,10 @@ exiftool_meta <- function(paths, media_types = rep(NA_character_, length(paths))
   }
   i <- rep(NA_integer_, n)
   if (is.data.frame(res) && "SourceFile" %in% names(res)) {
-    i[!unsafe] <- match(exiftool_key(args), exiftool_key(as.character(res$SourceFile)), incomparables = NA)
+    i[!unsafe] <- match(
+      text_native(exiftool_key(args)), text_native(exiftool_key(as.character(res$SourceFile))),
+      incomparables = NA
+    )
   }
   out$problem[!unsafe & is.na(i)] <- "ExifTool returned nothing for this file"
 

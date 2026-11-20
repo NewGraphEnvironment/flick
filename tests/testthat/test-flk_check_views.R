@@ -195,3 +195,34 @@ test_that("rows read back from a CSV, under a non-ASCII folder, give the same ro
   expect_identical(y, flk_check_views(s$x, links, views = c("upstream", "downstream")))
   expect_identical(sort(y$problem), c("view_missing", "view_repeated"))
 })
+
+test_that("in a C locale, a site and a view under two marks are one site and one view", {
+  site <- two_marks(paste0("site_", e_acute))
+  view <- two_marks(paste0("amont_", e_acute))
+  x <- data.frame(path = c("/p/a.jpg", "/p/b.jpg"), checksum = c("aa", "bb"))
+  links <- data.frame(
+    checksum = c("aa", "bb"), project = "example",
+    site = c(site$unknown, site$utf8), view = c(view$unknown, view$utf8)
+  )
+  local_c_locale()
+  expect_no_warning(y <- flk_check_views(x, links, views = enc2utf8(paste0("amont_", e_acute))))
+  expect_identical(y$problem, "view_repeated")
+  expect_identical(lengths(y$paths), 2L)
+})
+
+test_that("a site that is not valid UTF-8 is checked like any other", {
+  x <- data.frame(path = "/p/a.jpg", checksum = "aa")
+  links <- data.frame(checksum = "aa", project = "example", site = name_not_utf8(), view = "up")
+  expect_no_warning(y <- flk_check_views(x, links, views = c("up", "down")))
+  expect_identical(y$problem, "view_missing")
+})
+
+test_that("in a C locale, a view or site named twice under two marks is refused", {
+  v <- two_marks(paste0("d", e_acute))
+  s <- two_marks(paste0("s", e_acute))
+  x <- data.frame(path = "/p/a.jpg", checksum = "aa")
+  links <- data.frame(checksum = "aa", project = "e", site = "s", view = "up")
+  local_c_locale()
+  expect_error(flk_check_views(x, links, views = c("up", v$utf8, v$unknown)), class = "flick_error_views")
+  expect_error(flk_check_views(x, links, views = "up", sites = c(s$utf8, s$unknown)), class = "flick_error_sites")
+})

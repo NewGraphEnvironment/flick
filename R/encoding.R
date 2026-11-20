@@ -3,7 +3,7 @@
 # Base R passes a string marked "unknown" to the system as its bytes, in any locale; fs
 # converts it from the native encoding, which in a C or POSIX locale turns a non-ASCII name
 # into the text `<c3><a9>`. A string marked UTF-8 fails the other way: base R cannot
-# translate it to C. So flick holds a path as its bytes marked "unknown", hands base R that,
+# translate it to C. So flick holds text as its bytes marked "unknown", hands base R that,
 # and hands fs a copy marked UTF-8, which fs passes through unchanged. fs is asked only what
 # type a path is and whether a folder opens; what a folder holds comes from `list.files()`,
 # since fs's listing converts the names it returns.
@@ -16,14 +16,23 @@ is_ascii <- function(x) {
   out
 }
 
-# Paths as their bytes marked "unknown", as `list.files()` gives them, so base R reads them in
-# any locale. A path marked UTF-8 (from fs, a script, or `"é"`) keeps its bytes. Off
-# Windows only: there a name is UTF-16 on disk and R's native encoding carries it.
-path_native <- function(path) {
-  if (.Platform$OS.type == "windows" || !length(path)) return(path)
-  utf8 <- !is.na(path) & Encoding(path) == "UTF-8"
-  if (any(utf8)) Encoding(path)[utf8] <- "unknown"
-  path
+# Text as its bytes marked "unknown", as `list.files()` and `read.csv()` give it, so base R
+# reads a path in any locale, and `unique()`, `match()` and `%in%` compare two copies of one
+# value by their bytes (outside a UTF-8 locale R compares a UTF-8 copy and an "unknown" one as
+# different). Text marked UTF-8 (from fs, jsonlite or a script) or "bytes" (from a
+# `useBytes = TRUE` split) keeps its bytes; Latin-1 is converted to UTF-8 first, so its
+# letters keep their meaning. Off Windows only: there a name is UTF-16 on disk and R's native
+# encoding carries it; there only "bytes" is re-marked.
+text_native <- function(x) {
+  if (!length(x)) return(x)
+  marked <- if (.Platform$OS.type == "windows") "bytes" else c("UTF-8", "bytes")
+  if (.Platform$OS.type != "windows") {
+    latin1 <- !is.na(x) & Encoding(x) == "latin1"
+    if (any(latin1)) x[latin1] <- enc2utf8(x[latin1])
+  }
+  re <- !is.na(x) & Encoding(x) %in% marked
+  if (any(re)) Encoding(x)[re] <- "unknown"
+  x
 }
 
 # The copy of `path` to hand fs: non-ASCII strings marked "unknown" re-marked UTF-8, bytes
@@ -37,12 +46,13 @@ path_fs <- function(path) {
   path
 }
 
-# Paths as a message shows them. Outside a UTF-8 locale cli cannot translate a non-ASCII path
-# and warns before the error it was asked to raise, so such a path is shown escaped
-# (`d\303\251`); the condition carries the paths themselves in a field.
+# Text as a message shows it. Outside a UTF-8 locale, and for text that is not valid UTF-8 in
+# any locale, cli cannot translate it and warns before the error it was asked to raise, so
+# such text is shown escaped (`d\303\251`); the condition carries the text itself in a field.
 path_show <- function(path) {
-  if (isTRUE(l10n_info()[["UTF-8"]])) return(path)
+  utf8 <- isTRUE(l10n_info()[["UTF-8"]])
   wide <- !is.na(path) & !is_ascii(path)
+  if (utf8) wide <- wide & !validUTF8(path)
   path[wide] <- vapply(path[wide], function(p) {
     Encoding(p) <- "bytes"
     encodeString(p)
@@ -50,34 +60,16 @@ path_show <- function(path) {
   path
 }
 
-# A key for comparing text by its bytes, whatever marks it: `unique()`, `match()`, `%in%` and
-# `split()` on two marks of one value count it twice outside a UTF-8 locale, and abort on a
-# string that is not valid in the locale. The key is only compared, never shown.
-bytes_key <- function(x) {
-  x <- as.character(x)
-  if (!length(x)) return(x)
-  wide <- !is.na(x) & Encoding(x) != "bytes" & !is_ascii(x)
-  if (any(wide)) {
-    x[wide] <- vapply(x[wide], function(s) {
-      if (Encoding(s) == "latin1") s <- enc2utf8(s)
-      Encoding(s) <- "bytes"
-      s
-    }, character(1), USE.NAMES = FALSE)
-  }
-  x
-}
-
-# Text folded to lower case as a comparison key, the same in every locale: valid UTF-8 is
-# folded as UTF-8 (`tolower()` of a copy marked UTF-8 folds `É` in a C locale as in a UTF-8
-# one), and text that is not valid UTF-8 has only its ASCII letters folded, since
-# `tolower()` aborts on it in a UTF-8 locale. A key: compared, never shown.
-fold_key <- function(x) {
-  x <- as.character(x)
+# Text folded to lower case, the same in every locale: valid UTF-8 is folded as UTF-8
+# (`tolower()` of a copy marked UTF-8 folds an upper-case e-acute in a C locale as in a UTF-8
+# one), and text that is not valid UTF-8 has only its ASCII letters folded, since `tolower()`
+# aborts on it in a UTF-8 locale. Returned as `text_native()` gives it.
+fold_case <- function(x) {
+  x <- text_native(as.character(x))
   wide <- !is.na(x) & !is_ascii(x)
   x[!wide] <- tolower(x[!wide])
   if (any(wide)) {
     x[wide] <- vapply(x[wide], function(s) {
-      if (Encoding(s) == "latin1") s <- enc2utf8(s)
       if (validUTF8(s)) {
         Encoding(s) <- "UTF-8"
         return(tolower(s))
@@ -88,12 +80,12 @@ fold_key <- function(x) {
       rawToChar(r)
     }, character(1), USE.NAMES = FALSE)
   }
-  bytes_key(x)
+  text_native(x)
 }
 
 # The extension of each path's last part, as `fs::path_ext()` gives it (the text after the
 # last `.` of a name that does not start with one), read from the bytes, so a non-ASCII name
-# is read in every locale.
+# is read in every locale and one that is not valid UTF-8 is not dropped.
 path_ext_bytes <- function(path) {
   b <- basename(path)
   has <- !is.na(b) & grepl("^.+\\.[^.]+$", b, useBytes = TRUE) & !startsWith(b, ".")
@@ -101,4 +93,15 @@ path_ext_bytes <- function(path) {
   out[has] <- sub("^.*\\.", "", b[has], useBytes = TRUE)
   out[is.na(b)] <- NA_character_
   out
+}
+
+# Indices of `x` grouped by value, compared by their bytes: `split()` builds a factor, which
+# sorts its levels in the locale's collation and can abort on text not valid in it. Groups come
+# in order of first appearance; NA is left out, as `split()` leaves it.
+group_rows <- function(x, i = seq_along(x)) {
+  v <- x[i]
+  keep <- !is.na(v)
+  i <- i[keep]
+  v <- v[keep]
+  unname(split(i, match(v, unique(v))))
 }

@@ -16,9 +16,9 @@ flk_proto_checks <- function(n = 0L) {
 }
 
 # Problem rows from parallel vectors, recycled to the length of `problem`. `paths` is a list
-# with one character vector per row; each is made unique and sorted by its bytes
-# (`sort_bytes()`, so the order does not depend on the locale and a non-ASCII path from
-# `read.csv()` is kept as given), a missing path kept last rather than dropped.
+# with one character vector per row; each is held as its bytes (`text_native()`), made unique
+# and sorted by its bytes (`sort_bytes()`), so neither depends on the locale or on how a reader
+# marked a path, a missing path kept last rather than dropped.
 check_rows <- function(check, problem, paths, detail,
                        project = NA_character_, site = NA_character_,
                        view = NA_character_, key = NA_character_) {
@@ -32,7 +32,7 @@ check_rows <- function(check, problem, paths, detail,
   out$site <- rep_len(as.character(site), n)
   out$view <- rep_len(as.character(view), n)
   out$key <- rep_len(as.character(key), n)
-  out$paths <- lapply(paths, function(p) sort_bytes(unique(as.character(p)), na.last = TRUE))
+  out$paths <- lapply(paths, function(p) sort_bytes(unique(text_native(as.character(p))), na.last = TRUE))
   out$detail <- rep_len(as.character(detail), n)
   out
 }
@@ -65,10 +65,12 @@ check_need <- function(x, cols, arg = "x") {
   invisible(x)
 }
 
-# A text column as character, with a blank (empty or only spaces) read as missing: a CSV
+# A text column as character, held as its bytes (`text_native()`, so one value under two marks
+# is one value in every locale), with a blank (empty or only spaces) read as missing: a CSV
 # round trip (`write.csv(na = "")`, `data.table::fwrite()`) brings a missing value back as "".
+# Blanks are found by bytes: `trimws()` aborts on text that is not valid in the locale.
 check_text <- function(v) {
-  v <- as.character(v)
-  v[!is.na(v) & !nzchar(trimws(v))] <- NA_character_
+  v <- text_native(as.character(v))
+  v[!is.na(v) & !nzchar(gsub("[[:space:]]", "", v, useBytes = TRUE))] <- NA_character_
   v
 }

@@ -133,7 +133,7 @@ exiftool_meta <- function(paths, media_types = rep(NA_character_, length(paths))
   i <- rep(NA_integer_, n)
   if (is.data.frame(res) && "SourceFile" %in% names(res)) {
     i[!unsafe] <- match(
-      bytes_key(exiftool_key(args)), bytes_key(exiftool_key(as.character(res$SourceFile))),
+      text_native(exiftool_key(args)), text_native(exiftool_key(as.character(res$SourceFile))),
       incomparables = NA
     )
   }

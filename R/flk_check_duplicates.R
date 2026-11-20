@@ -35,7 +35,8 @@
 #'   compared, a file that is not a photo included. Where `x` has `symlink`, a row with one
 #'   is a link, not a copy.
 #' @param ignore_case Logical. Compare names ignoring case, so `IMG_0001.JPG` and
-#'   `img_0001.jpg` are one name.
+#'   `img_0001.jpg` are one name. Case is folded the same in every locale; a name whose bytes
+#'   are not valid UTF-8 has only its ASCII letters folded.
 #'
 #' @return A [tibble::tibble] with one row per group of paths, in the shape every
 #'   `flk_check_*()` function returns, so their results bind with `rbind()`:
@@ -79,7 +80,8 @@ flk_check_duplicates <- function(x, ignore_case = TRUE) {
   check_need(x, c("path", "checksum"))
   chk::chk_flag(ignore_case)
 
-  path <- as.character(x$path)
+  # Held as bytes, so one path under two marks is one path in every locale.
+  path <- text_native(as.character(x$path))
   checksum <- check_text(x$checksum)
   keep <- !is.na(checksum)
   if ("size" %in% names(x)) keep <- keep & !(!is.na(x$size) & x$size == 0)
@@ -95,7 +97,7 @@ flk_check_duplicates <- function(x, ignore_case = TRUE) {
   checksum <- checksum[keep]
   link <- link[keep]
   name <- basename(path)
-  if (ignore_case) name <- tolower(name)
+  if (ignore_case) name <- fold_case(name)
 
   # Where each path leads, from its text alone, so one folder listed twice under two
   # spellings gives one path. Every count below is of `where`.
@@ -105,7 +107,7 @@ flk_check_duplicates <- function(x, ignore_case = TRUE) {
   # counts. With `files`, symbolic links are left out first.
   groups <- function(by, ok, files = FALSE) {
     i <- if (files) which(!link) else seq_along(path)
-    rows <- unname(split(i, by[i]))
+    rows <- group_rows(by, i)
     rows <- rows[vapply(rows, ok, logical(1))]
     count <- function(f) vapply(rows, f, integer(1))
     list(
@@ -160,8 +162,9 @@ flk_check_duplicates <- function(x, ignore_case = TRUE) {
 # A path's text with `.` segments and repeated `/` removed, keeping a leading `/` and every
 # `..`: `x/..` leads elsewhere when `x` is a link, which the text cannot show.
 path_tidy <- function(p) {
-  parts <- strsplit(p, "/", fixed = TRUE)
+  parts <- strsplit(p, "/", fixed = TRUE, useBytes = TRUE)
   out <- vapply(parts, function(s) paste(s[nzchar(s) & s != "."], collapse = "/"), character(1))
+  out <- text_native(out)
   out <- ifelse(startsWith(p, "/"), paste0("/", out), out)
   out[is.na(p)] <- NA_character_
   out

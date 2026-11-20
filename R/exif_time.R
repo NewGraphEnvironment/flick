@@ -64,7 +64,8 @@ exif_camera <- function(make, model) {
   model <- trimws(model)
   make[!is.na(make) & !nzchar(make)] <- NA_character_
   model[!is.na(model) & !nzchar(model)] <- NA_character_
-  repeats <- !is.na(make) & !is.na(model) & startsWith(tolower(model), tolower(make))
+  # Folded the same in every locale, so a camera's name in the rows does not depend on it.
+  repeats <- !is.na(make) & !is.na(model) & startsWith(fold_case(model), fold_case(make))
   out <- paste(make, model)
   out[is.na(make)] <- model[is.na(make)]
   out[is.na(model)] <- make[is.na(model)]

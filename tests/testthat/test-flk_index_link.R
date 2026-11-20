@@ -171,3 +171,12 @@ test_that("in a C locale, a non-ASCII rule read as bytes places a path listed as
   expect_no_warning(y <- flk_index_link(x, "example", rule))
   expect_identical(lapply(y$site, charToRaw), list(charToRaw(enc2utf8(site))))
 })
+
+test_that("a rule whose error quotes `{...}` is refused, and nothing in it is evaluated", {
+  x <- data.frame(path = "/p/a.jpg", checksum = strrep("a", 64))
+  flag <- withr::local_tempfile()
+  rule <- sprintf("(?<site>a)(?{file.create('%s')})", flag)
+  cnd <- expect_error(flk_index_link(x, "example", rule), class = "flick_error_rule")
+  expect_false(file.exists(flag))
+  expect_match(conditionMessage(cnd), "file.create", fixed = TRUE)
+})

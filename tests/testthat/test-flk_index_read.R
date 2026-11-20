@@ -875,3 +875,40 @@ test_that("in a C locale, a non-ASCII HEIC reaches ExifTool", {
   expect_identical(x$camera, "Apple iPhone 15")
   expect_true(is.na(x$problem))
 })
+
+test_that("in a C locale, a path marked UTF-8 is read as its bytes", {
+  skip_on_os("windows")
+  dir <- withr::local_tempdir()
+  folder <- file.path(dir, paste0("d", e_acute)) # marked UTF-8, as fs or a script gives it
+  dir.create(as_unknown(folder))
+  file.copy(system.file("testdata", "photos", "site_a", "IMG_0002.JPG", package = "flick"), as_unknown(file.path(folder, "a.jpg")))
+  stopifnot(file.symlink("a.jpg", as_unknown(file.path(folder, "l.jpg"))))
+  local_c_locale()
+  expect_no_warning(x <- flk_index_read(folder))
+  expect_identical(nrow(x), 2L)
+  expect_false(anyNA(x$checksum))
+  expect_identical(row_of(x, "/l.jpg")$symlink, "a.jpg")
+  expect_identical(flk_index_read(file.path(folder, "l.jpg"))$symlink, "a.jpg")
+})
+
+test_that("a file name that is not valid UTF-8 is listed and read", {
+  skip_on_os("windows")
+  dir <- withr::local_tempdir()
+  path <- file.path(dir, name_not_utf8())
+  made <- suppressWarnings(file.copy(system.file("testdata", "photos", "site_a", "IMG_0002.JPG", package = "flick"), path))
+  skip_if_not(isTRUE(made) && length(list.files(dir)) == 1L, "the file system refuses a name that is not valid UTF-8")
+  expect_no_warning(x <- flk_index_read(dir))
+  expect_identical(lapply(x$path, charToRaw), list(charToRaw(path)))
+  expect_false(is.na(x$checksum))
+  local_c_locale()
+  expect_identical(lapply(flk_index_read(dir)$path, charToRaw), list(charToRaw(path)))
+})
+
+test_that("an entry gone between the listing and its type does not close the folder", {
+  dir <- withr::local_tempdir()
+  file.copy(system.file("testdata", "photos", "site_a", "IMG_0002.JPG", package = "flick"), dir)
+  real_list <- list.files
+  local_mocked_bindings(list.files = function(...) c(real_list(...), "gone.jpg"), .package = "base")
+  expect_no_warning(x <- flk_index_read(dir))
+  expect_identical(basename(x$path), "IMG_0002.JPG")
+})

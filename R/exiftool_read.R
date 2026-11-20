@@ -42,13 +42,15 @@ exiftool_arg <- function(paths) {
   ifelse(absolute, p, file.path(getwd(), p))
 }
 
-# What ExifTool is handed for each path: the path itself, or, outside a UTF-8 locale off
-# Windows, for a non-ASCII path, a link named `<n>.<ext>` to it in a temporary folder (`dir`,
-# removed by the caller). `failed` marks a path whose link could not be made.
+# What ExifTool is handed for each path: the path itself, or, off Windows, a link named
+# `<n>.<ext>` to it in a temporary folder (`dir`, removed by the caller) for a non-ASCII path
+# outside a UTF-8 locale, which exiftoolr would rewrite, and for a path that is not valid
+# UTF-8 in any locale, which ExifTool would echo back into JSON that may not parse. `failed`
+# marks a path whose link could not be made.
 exiftool_alias <- function(arg, use) {
   out <- list(arg = arg, dir = character(), failed = logical(length(arg)))
-  if (isTRUE(l10n_info()[["UTF-8"]]) || .Platform$OS.type == "windows") return(out)
-  wide <- use & !is_ascii(arg)
+  if (.Platform$OS.type == "windows") return(out)
+  wide <- use & !is_ascii(arg) & (!isTRUE(l10n_info()[["UTF-8"]]) | !validUTF8(arg))
   if (!any(wide)) return(out)
   out$dir <- tempfile("flick-exiftool-")
   if (!dir.create(out$dir)) {
@@ -112,8 +114,8 @@ exiftool_meta <- function(paths, media_types = rep(NA_character_, length(paths))
   alias <- exiftool_alias(arg, !unsafe)
   on.exit(unlink(alias$dir, recursive = TRUE), add = TRUE)
   out$problem[alias$failed] <- paste0(
-    "the path is not ASCII and the locale (", Sys.getlocale("LC_CTYPE"), ") is not UTF-8, ",
-    "and no link to it could be made, so it is not passed to ExifTool; set a UTF-8 locale"
+    "the path is not ASCII and no ASCII link to it could be made, so it is not passed to ",
+    "ExifTool; in a locale that is not UTF-8 (now ", Sys.getlocale("LC_CTYPE"), "), set one"
   )
   unsafe <- unsafe | alias$failed
   if (all(unsafe)) return(out)

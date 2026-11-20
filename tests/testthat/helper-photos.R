@@ -101,4 +101,10 @@ fifo_make <- function(path, seconds = 3, env = parent.frame()) {
 # Run the rest of the calling test in a C locale, as a job started with no `LANG` runs.
 local_c_locale <- function(env = parent.frame()) {
   withr::local_locale(c(LC_CTYPE = "C"), .local_envir = env)
+  # The process's locale does not reach a child process (ExifTool), which reads the variables.
+  withr::local_envvar(c(LC_ALL = "C"), .local_envir = env)
 }
+
+# A name whose bytes are not valid UTF-8 (`f`, 0xff, `.jpg`), as Linux file systems hold.
+# macOS's file system refuses one, so a test that makes such a file skips there.
+name_not_utf8 <- function() as_unknown(rawToChar(as.raw(c(0x66, 0xff, 0x2e, 0x6a, 0x70, 0x67))))

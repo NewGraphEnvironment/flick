@@ -140,8 +140,9 @@ index_list <- function(path, ext, recurse) {
   # mount), so opening is asked of fs, which raises an error where it cannot open. The names
   # come from `list.files()`, which keeps their bytes in every locale, where fs's listing
   # converts them (research/encoding.md). Each entry's type is its own (lstat): a link is a
-  # link, found on Windows as elsewhere. An entry whose type cannot be read means a directory
-  # that can be listed but not searched (mode r--), so it is closed too. Regular files, and
+  # link, found on Windows as elsewhere. A directory that can be listed but not searched (mode
+  # r--) gives names whose types cannot be read, so one where no entry can be typed is closed
+  # too; an entry gone between the listing and its type is passed over. Regular files, and
   # links that do not lead to a directory, are files; a link to a directory is reported; a
   # FIFO, socket or device is not a photo and is not read, since reading a FIFO blocks.
   walk <- function(d) {
@@ -152,10 +153,12 @@ index_list <- function(path, ext, recurse) {
     names <- if (opened) list.files(d, all.files = FALSE, no.. = TRUE) else character()
     full <- join(d, names)
     type <- as.character(suppressWarnings(fs::file_info(path_fs(full), fail = FALSE)$type))
-    if (!opened || anyNA(type)) {
+    if (!opened || (length(type) && all(is.na(type)))) {
       closed <<- c(closed, d)
       return(invisible())
     }
+    full <- full[!is.na(type)]
+    type <- type[!is.na(type)]
     link <- type == "symlink"
     link_dir <- link & dir.exists(full)
     files <<- c(files, full[type == "file" | (link & !link_dir)])
@@ -195,6 +198,17 @@ index_is_link <- function(path) {
   !is.na(type) & type == "symlink"
 }
 
+# The type of what each path leads to once every link is followed: `normalizePath()` follows
+# the whole chain (realpath) and returns the path unchanged where it cannot (a target gone or
+# unreachable, a loop), so the type of what it returns, read without following (lstat), is the
+# answer, and `"symlink"` there means a link that cannot be followed. `NA` where nothing can be
+# read. Not `fs::file_info(follow = TRUE)`, which loops without end on a link to a link (fs
+# 2.1.0, an open fs issue).
+path_type_resolved <- function(path) {
+  real <- suppressWarnings(normalizePath(path, mustWork = FALSE))
+  as.character(suppressWarnings(fs::file_info(path_fs(real), fail = FALSE)$type))
+}
+
 # Read each file in `x$path` into its row.
 index_fill <- function(x) {
   n <- nrow(x)
@@ -212,13 +226,8 @@ index_fill <- function(x) {
   x$symlink[link] <- target
   # What each path leads to once every link is followed: only a regular file is read, so a
   # FIFO, which would block the read, or a device is not, whether given by path or reached
-  # through a link. `normalizePath()` follows the whole chain (realpath) and returns the path
-  # unchanged where it cannot (a target gone or unreachable, a loop), so the type of what it
-  # returns, not followed again, is the answer: a link there is one that cannot be followed.
-  # Not `fs::file_info(follow = TRUE)`, which loops without end on a link to a link (fs 2.1.0,
-  # an open fs issue).
-  real <- suppressWarnings(normalizePath(x$path, mustWork = FALSE))
-  followed <- as.character(suppressWarnings(fs::file_info(path_fs(real), fail = FALSE)$type))
+  # through a link.
+  followed <- path_type_resolved(x$path)
   problems <- vector("list", n)
   na_chr <- rep(NA_character_, n)
   raw <- data.frame(

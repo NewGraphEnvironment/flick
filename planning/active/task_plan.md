@@ -91,7 +91,7 @@ What the code does now (origin/main `f9b50dc`):
 - [x] Anything Phase 1 finds cannot be made right: `flick_error_locale`, tested. Not needed: Phase 1 found every call can be made right; the one case left (no ASCII link can be made for ExifTool) is a row whose `problem` says to set a UTF-8 locale, not an abort.
 - [x] Roxygen of `flk_index_read()` says a non-ASCII path is read the same in every locale.
 
-- [ ] Review follow-ups (review-17.md): test a path marked UTF-8 given in a C locale (G1); a
+- [x] Review follow-ups (review-17.md): test a path marked UTF-8 given in a C locale (G1); a
   Linux test for a file name that is not valid UTF-8 (G2, skipped where the file system refuses
   one); alias a path that is not valid UTF-8 for ExifTool too (G6c); close a folder only when no
   entry can be typed (G8); `local_c_locale()` sets `LC_ALL` for child processes (G9); the

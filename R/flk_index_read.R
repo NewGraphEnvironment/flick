@@ -113,7 +113,9 @@ flk_index_read <- function(path, ext = c("jpg", "jpeg", "png", "tif", "tiff", "h
 
   files <- index_list(path, ext, recurse)
   # Compared as bytes, so a `contains` written in UTF-8 matches a name listed in any locale.
-  if (!is.null(contains)) files <- files[grepl(contains, basename(files), fixed = TRUE, useBytes = TRUE)]
+  if (!is.null(contains)) {
+    files <- files[grepl(text_native(contains), basename(files), fixed = TRUE, useBytes = TRUE)]
+  }
 
   x <- flk_proto_files(length(files))
   x$path <- files

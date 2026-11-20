@@ -14,3 +14,4 @@
 - Phase 4 (#14): directories by resolved type; socket via links and block device are rows; device wording 'block device'
 - CI on Linux (run 44659016506): case fold in C does not fold e-acute; fold_case now switches to a UTF-8 locale for the call; lint diff vs main clean after reinstall
 - code-check round 1: 2 findings (empty folder with trailing slash recursed without end; unknown-marked non-ASCII rule failed in C); both fixed, tests proven to fail on the pre-fix code
+- code-check round 2: 2 findings (views/sites duplicate check before normalising; Latin-1 contains); fixed, tests proven to fail on the pre-fix code. Outside the diff: cli glue in flk_index_link's rule error, filed separately

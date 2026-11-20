@@ -128,9 +128,8 @@ link_by_pattern <- function(path, rule) {
   if (inherits(probe, "condition")) {
     # PCRE's message quotes the rule, so it is passed as a value, never as cli text: `{...}` in
     # it would be evaluated.
-    why <- path_show(conditionMessage(probe))
     cli::cli_abort(
-      c("{.arg rule} is not a regular expression R can read.", x = "{why}"),
+      c("{.arg rule} is not a regular expression R can read.", x = "{path_show(conditionMessage(probe))}"),
       class = c("flick_error_rule", "flick_error")
     )
   }

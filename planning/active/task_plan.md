@@ -127,6 +127,10 @@ What the code does now (origin/main `f9b50dc`):
 
 ## Phase 5: each row keeps its resolved path; duplicates join on it (#15)
 
+Moved to its own PR (review S1, 2026-11-20): crate has not released the column
+(NewGraphEnvironment/crate#78, open), so this PR closes #17 and #14 only. The boxes below stay
+unticked here and are carried in #15's body ("Plan, from the review at #17").
+
 - [ ] Tests first: a file reached through a linked folder, through `x/..`, and written relative
   and absolute is one path, not `same_bytes`; rows without the column behave as now; old rows
   (no column) bound with new ones still join (B2); the link test (`test-flk_check_duplicates.R`,
@@ -143,7 +147,7 @@ What the code does now (origin/main `f9b50dc`):
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] crate's release of the column, if it lands after the PR opens.
+- [ ] #15 (Phase 5) once crate releases the column: NewGraphEnvironment/crate#78. Carried in #15's body.
 
 Plan corrected by the plan review (review-17.md), 2026-11-20: Phase 2 follow-ups, Phase 3's
 `flk_index_link()` scope and Linux measurement, Phase 4's socket test, Phase 5's join rule and
@@ -151,10 +155,10 @@ the split if crate has not released.
 
 ## Validation
 
-- [ ] Tests pass (`devtools::test()`), in the session's UTF-8 locale and under `LC_ALL=C Rscript` (AC3)
+- [x] Tests pass (`devtools::test()`), in the session's UTF-8 locale and under `LC_ALL=C Rscript` (AC3)
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] `lintr::lint_package()` adds no lint; `pkgdown::check_pkgdown()`; `devtools::check()`
-- [ ] PWF checkboxes match landed work
+- [x] `lintr::lint_package()` adds no lint; `pkgdown::check_pkgdown()`; `devtools::check()`
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: every misread in #17's list gets a test that fails on main in a C

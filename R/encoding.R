@@ -60,26 +60,42 @@ path_show <- function(path) {
   path
 }
 
-# Text folded to lower case, the same in every locale: valid UTF-8 is folded as UTF-8
-# (`tolower()` of a copy marked UTF-8 folds an upper-case e-acute in a C locale as in a UTF-8
-# one), and text that is not valid UTF-8 has only its ASCII letters folded, since `tolower()`
-# aborts on it in a UTF-8 locale. Returned as `text_native()` gives it.
+# Text folded to lower case, the same in every locale. Valid UTF-8 is folded as UTF-8 under a
+# UTF-8 locale: outside one, Linux's `tolower()` folds only ASCII letters (macOS and Windows
+# use R's own tables), so the locale's character type is switched to a UTF-8 one for the call
+# and restored. Text that is not valid UTF-8, and all text where no UTF-8 locale can be set,
+# has only its ASCII letters folded, since `tolower()` aborts on it in a UTF-8 locale.
+# Returned as `text_native()` gives it.
 fold_case <- function(x) {
   x <- text_native(as.character(x))
   wide <- !is.na(x) & !is_ascii(x)
   x[!wide] <- tolower(x[!wide])
-  if (any(wide)) {
-    x[wide] <- vapply(x[wide], function(s) {
-      if (validUTF8(s)) {
-        Encoding(s) <- "UTF-8"
-        return(tolower(s))
+  if (!any(wide)) return(x)
+  valid <- wide & validUTF8(x)
+  if (any(valid) && !isTRUE(l10n_info()[["UTF-8"]])) {
+    old <- Sys.getlocale("LC_CTYPE")
+    on.exit(Sys.setlocale("LC_CTYPE", old), add = TRUE)
+    set <- FALSE
+    for (loc in c("C.UTF-8", "en_US.UTF-8", "UTF-8")) {
+      if (nzchar(suppressWarnings(Sys.setlocale("LC_CTYPE", loc)))) {
+        set <- isTRUE(l10n_info()[["UTF-8"]])
+        if (set) break
       }
-      r <- charToRaw(s)
-      up <- r >= as.raw(0x41) & r <= as.raw(0x5a)
-      r[up] <- as.raw(as.integer(r[up]) + 32L)
-      rawToChar(r)
-    }, character(1), USE.NAMES = FALSE)
+    }
+    if (!set) valid[] <- FALSE
   }
+  if (any(valid)) {
+    v <- x[valid]
+    Encoding(v) <- "UTF-8"
+    x[valid] <- tolower(v)
+  }
+  ascii_only <- wide & !valid
+  x[ascii_only] <- vapply(x[ascii_only], function(s) {
+    r <- charToRaw(s)
+    up <- r >= as.raw(0x41) & r <= as.raw(0x5a)
+    r[up] <- as.raw(as.integer(r[up]) + 32L)
+    rawToChar(r)
+  }, character(1), USE.NAMES = FALSE)
   text_native(x)
 }
 

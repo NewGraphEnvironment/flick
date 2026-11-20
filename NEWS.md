@@ -1,5 +1,11 @@
 # flick 0.0.0.9000 (development version)
 
+- `flk_index_read()`, the checks and `flk_index_link()` read a non-ASCII path or text value
+  the same in every locale, a C or POSIX one (a job started with no `LANG`) included: a link
+  is a link, a FIFO is not read, a folder is listed, and one value under two encodings is one
+  value. A socket or block device, given by path or reached through links, is a row that says
+  what it is rather than a folder that could not be opened. A rule's regular-expression error
+  no longer evaluates `{...}` in the rule (#17, #14).
 - `flk_index_read()` records where a symbolic link to a file leads, in a new `symlink` column
   (declared in crate's `photo_files` from crate 0.21.0, now the minimum), and a link that cannot be followed to a file is a row
   that says why. A FIFO, given by path or reached through a link, is a row that says so
@@ -8,9 +14,7 @@
   bytes (#11).
 - `flk_index_read()` and the checks read a path with a non-ASCII name as `list.files()` or
   `read.csv()` returns it, marked `unknown`, and a folder given with a trailing `/` that
-  holds one; both could abort before. The paths come back as given. This holds in a UTF-8
-  locale; in a C or POSIX locale fs cannot look up a non-ASCII name, so such a path is not
-  yet supported there (#13).
+  holds one; both could abort before. The paths come back as given.  (#13).
 - The `check` family reports what is wrong with a set of photos as rows, one per problem
   with the files it concerns, and deletes or moves nothing. `flk_check_read()` reports the
   files that were not fully read, `flk_check_duplicates()` paths with the same bytes (by

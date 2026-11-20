@@ -91,6 +91,71 @@ Relates to #11
 Planned with #17, after it: one PR for #17, #14 and #15 in that order (see #17, "Plan").
 
 
+## C-locale probe (2026-11-19, Phase 1)
+
+R 4.5.2, fs 2.1.0, cli 3.6.6, exiftoolr 0.2.10, macOS. A folder `dé/é.jpg`, a link `lé.jpg`
+to it and a FIFO `pé.jpg`; every call run under `LC_ALL=C Rscript` and after
+`Sys.setlocale("LC_CTYPE", "C")` in a UTF-8 session (same answers in both). Verdicts are in
+`research/encoding.md`, "In a C or POSIX locale". The probe script is below, as run.
+
+Design that follows:
+- names from `list.files()` (bytes kept); type and can-it-open from fs on a copy marked UTF-8;
+  base R (`normalizePath()`, `Sys.readlink()`, `file.exists()`) on the `unknown` original.
+- ExifTool: in a locale that is not UTF-8, a non-ASCII path is handed over through an ASCII
+  symbolic link in a temporary folder; where the link cannot be made, the row says why.
+- cli messages show `encodeString()` of a path; the condition carries the paths themselves.
+- comparisons on a copy marked `bytes`; case folded on a copy marked UTF-8 where valid,
+  ASCII only otherwise.
+- No upstream issue for exiftoolr: its `enc2utf8()` follows R's contract for `unknown`.
+- Tests switch `LC_CTYPE` in process.
+
+```r
+args <- commandArgs(TRUE)
+root <- args[1]; mode <- args[2]
+if (mode == "inproc") invisible(Sys.setlocale("LC_CTYPE", "C"))
+cat("mode", mode, "l10n UTF-8:", l10n_info()[["UTF-8"]], "ctype:", Sys.getlocale("LC_CTYPE"), "\n")
+u8 <- function(x) { y <- x; Encoding(y) <- ifelse(Encoding(y) == "unknown", "UTF-8", Encoding(y)); y }
+hx <- function(x) paste(vapply(x, function(s) paste(charToRaw(s), collapse=" "), ""), collapse=" | ")
+e <- rawToChar(as.raw(c(0xc3, 0xa9)))   # unknown-marked é bytes
+dir <- file.path(root, paste0("d", e))
+fl <- file.path(dir, paste0(e, ".jpg"))
+ln <- file.path(root, paste0("l", e, ".jpg"))
+fifo <- file.path(root, paste0("p", e, ".jpg"))
+say <- function(lab, expr) { r <- tryCatch(expr, error = function(err) paste("ERROR:", conditionMessage(err)), warning = function(w) paste("WARN:", conditionMessage(w))); cat(sprintf("%-42s %s\n", lab, paste(format(r), collapse = " ; "))) }
+lf <- list.files(dir, full.names = TRUE)
+say("list.files bytes", hx(lf)); say("list.files enc", Encoding(lf))
+say("list.files root", hx(list.files(root)))
+say("Sys.readlink(ln)", hx(Sys.readlink(ln)))
+say("Sys.readlink(fl) (not link)", Sys.readlink(fl))
+say("Sys.readlink(u8 ln)", hx(Sys.readlink(u8(ln))))
+say("normalizePath(ln)", hx(normalizePath(ln)))
+say("normalizePath(u8 ln)", normalizePath(u8(ln)))
+say("file.exists(fl)", file.exists(fl)); say("file.exists(u8 fl)", file.exists(u8(fl)))
+say("dir.exists(dir)", dir.exists(dir))
+say("file.size(fl)", file.size(fl))
+say("digest(fl)", substr(digest::digest(fl, algo="sha256", file=TRUE), 1, 12))
+say("readBin(fl)", length(readBin(fl, "raw", 10)))
+say("fs::file_info(ln)$type", as.character(fs::file_info(ln, fail=FALSE)$type))
+say("fs::file_info(u8 ln)$type", as.character(fs::file_info(u8(ln), fail=FALSE)$type))
+say("fs::file_info(u8 fifo)$type", as.character(fs::file_info(u8(fifo), fail=FALSE)$type))
+say("fs::file_info(u8 dir)$type", as.character(fs::file_info(u8(dir), fail=FALSE)$type))
+say("fs::file_info(u8 c(fl,ln,fifo))", as.character(fs::file_info(u8(c(fl,ln,fifo)), fail=FALSE)$type))
+say("fs::dir_info(dir)", { i <- fs::dir_info(dir); paste(hx(as.character(i$path)), as.character(i$type)) })
+say("fs::dir_info(u8 dir)", { i <- fs::dir_info(u8(dir)); paste(hx(as.character(i$path)), as.character(i$type)) })
+say("fs::dir_ls(u8 dir)", hx(as.character(fs::dir_ls(u8(dir)))))
+say("basename(u8 fl)", hx(basename(u8(fl))))
+say("basename(fl)", hx(basename(fl)))
+say("tolower(u8 'É')", hx(tolower(u8(rawToChar(as.raw(c(0xc3,0x89)))))))
+say("tolower(unknown 'É')", hx(tolower(rawToChar(as.raw(c(0xc3,0x89))))))
+say("grepl u8 pat fixed", grepl("é", basename(lf), fixed = TRUE))
+say("grepl u8 pat fixed useBytes", grepl("é", basename(lf), fixed = TRUE, useBytes = TRUE))
+say("trimws mixed", hx(trimws(c(e, u8(e)))))
+say("unique mixed", length(unique(c(e, u8(e)))))
+say("cli path abort class", tryCatch(cli::cli_abort("x {.path {fl}}", class = "myc"), error = function(err) paste(class(err)[1], conditionMessage(err))))
+say("cli path abort class u8", tryCatch(cli::cli_abort("x {.path {u8(fl)}}", class = "myc"), error = function(err) paste(class(err)[1], conditionMessage(err))))
+say("path.expand(fl)", hx(path.expand(fl)))
+```
+
 ## Errors Encountered
 
 | Error | Resolution |

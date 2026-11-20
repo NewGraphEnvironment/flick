@@ -54,27 +54,27 @@ What the code does now (origin/main `f9b50dc`):
 
 ## Phase 0: crate issue for the resolved-path column
 
-- [ ] File in NewGraphEnvironment/crate (public): "photo_files: the resolved path of each file,
+- [x] File in NewGraphEnvironment/crate (public): "photo_files: the resolved path of each file,
   so one file at two paths can be joined". Body: If we do it / If we never do; the column
   (proposed name `path_resolved`, string, optional): the path with every link followed and `.`
   and `..` removed (realpath), absolute, naming the indexing machine's folders, so it joins only
   rows indexed on one machine at one time and is stale once folders move; `NA` where the path
   cannot be resolved. Notes that it lets a consumer join a file reached through a linked folder,
   through `..`, or written relative and absolute. Public text: no private repo, host or client.
-  Name the column as crate settles it; flick uses crate's name.
+  Name the column as crate settles it; flick uses crate's name. Filed as NewGraphEnvironment/crate#78.
 
 ## Phase 1: measure the primitives in a C locale (#17)
 
-- [ ] Probe, in a C locale, each call on a non-ASCII link, FIFO, folder and file in a folder:
+- [x] Probe, in a C locale, each call on a non-ASCII link, FIFO, folder and file in a folder:
   `list.files()`, `Sys.readlink()`, `normalizePath()`, `file.exists()`, `file.size()`,
   `digest::digest(file = TRUE)`, `readBin()`, `fs::file_info()` and `fs::dir_info()` given a
   copy marked UTF-8 (bytes unchanged), cli `{.path}`, `grepl(fixed = TRUE, useBytes = TRUE)`,
   `tolower()` on bytes vs UTF-8, and how exiftoolr writes its argument file.
-- [ ] Measure whether `withr::local_locale(c(LC_CTYPE = "C"))` inside a test reproduces each
+- [x] Measure whether `withr::local_locale(c(LC_CTYPE = "C"))` inside a test reproduces each
   misread `LC_ALL=C Rscript` shows; the answer picks in-process tests or a child `Rscript`.
-- [ ] Revise `research/encoding.md` with the verdicts (Verified line, producer, issues).
-- [ ] If exiftoolr itself converts the path, that is a third-party defect: draft a fork issue
-  (`upstream-draft`, nothing posted upstream) and pass ExifTool bytes flick controls.
+- [x] Revise `research/encoding.md` with the verdicts (Verified line, producer, issues).
+- [x] If exiftoolr itself converts the path, that is a third-party defect: draft a fork issue
+  (`upstream-draft`, nothing posted upstream) and pass ExifTool bytes flick controls. Measured: exiftoolr follows R's contract for `unknown` strings, so no upstream issue; flick hands ExifTool an ASCII link (findings, "C-locale probe").
 
 ## Phase 2: the index keeps the bytes (#17)
 

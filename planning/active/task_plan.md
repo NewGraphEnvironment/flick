@@ -91,6 +91,12 @@ What the code does now (origin/main `f9b50dc`):
 - [x] Anything Phase 1 finds cannot be made right: `flick_error_locale`, tested. Not needed: Phase 1 found every call can be made right; the one case left (no ASCII link can be made for ExifTool) is a row whose `problem` says to set a UTF-8 locale, not an abort.
 - [x] Roxygen of `flk_index_read()` says a non-ASCII path is read the same in every locale.
 
+- [ ] Review follow-ups (review-17.md): test a path marked UTF-8 given in a C locale (G1); a
+  Linux test for a file name that is not valid UTF-8 (G2, skipped where the file system refuses
+  one); alias a path that is not valid UTF-8 for ExifTool too (G6c); close a folder only when no
+  entry can be typed (G8); `local_c_locale()` sets `LC_ALL` for child processes (G9); the
+  resolved-type helper (O2).
+
 ## Phase 3: the checks compare bytes (#17)
 
 - [ ] Tests first: one value held under two marks counts once in `flk_check_duplicates()` and
@@ -98,16 +104,23 @@ What the code does now (origin/main `f9b50dc`):
   UTF-8-marked path in a C locale; `ignore_case` folds the same in every locale (rule set by
   Phase 1's measurement and documented); on Linux, a name whose bytes are not valid UTF-8 does not
   abort `flk_check_duplicates()` nor warn in `flk_index_link()` (skipped elsewhere).
-- [ ] A byte-key helper beside `sort_bytes()` (a copy marked `bytes`, strings returned
-  unchanged) used for grouping, `unique()`, `%in%` and `split()` in the checks; byte-safe
-  `basename()` and `trimws()`; `regexpr(perl = TRUE)` in `flk_index_link()` made safe on invalid
-  UTF-8 without changing what a rule matches on valid text.
+- [ ] Text held as its bytes marked `unknown` (`text_native()`, latin1 converted first, G4) at
+  each check's entry, so `unique()`, `%in%` and `match()` compare bytes; grouping by `match()`,
+  not `split()` on strings; byte-safe blank test in `check_text()` and `strsplit(useBytes = TRUE)`
+  in `path_tidy()` (G3); case folded by `fold_key()`, ASCII-only where Linux's C locale does not
+  fold (A1, measured on CI).
+- [ ] `flk_index_link()` (G5): a pattern written in UTF-8 places an `unknown` path; invalid
+  UTF-8 matched by bytes; table `match()`/`duplicated()` on bytes; `{.path}` keeps its class.
+- [ ] Push the branch so CI (Linux) measures the Linux-only cases (A2).
 
 ## Phase 4: a socket or block device is a row (#14)
 
-- [ ] Tests first: a Unix socket made on the fly (python3, skipped where it cannot be made)
-  given by path and reached through a link is a row whose `problem` says socket, with no
-  `flick_unlisted` warning; a block device from `/dev`, if one is found, likewise.
+- [ ] Tests first: a Unix socket made on the fly (python3, bound by a relative name after a
+  `chdir`, since macOS caps a socket path near 104 bytes; skipped where it cannot be made) given
+  by path, and reached through a link and a link to a link, is a row whose `problem` says socket,
+  with no `flick_unlisted` warning; a socket listed in a folder gives no row and no warning; a
+  link to a link to a folder is reported, not read; a block device from `/dev`, if one is found,
+  is a row (AC1).
 - [ ] "Is a directory" from the type of the resolved path (`normalizePath()`, then lstat via the
   Phase 2 helper) for the paths given and for links found while listing, never `dir.exists()` or
   `fs::is_dir()`. Fix `index_list()`'s comment.
@@ -115,21 +128,30 @@ What the code does now (origin/main `f9b50dc`):
 ## Phase 5: each row keeps its resolved path; duplicates join on it (#15)
 
 - [ ] Tests first: a file reached through a linked folder, through `x/..`, and written relative
-  and absolute is one path, not `same_bytes`; rows without the column behave as now.
-- [ ] Add the column to `flk_proto_files()`, filled from `index_fill()`'s `normalizePath()` for
-  rows that resolve; works on crate 0.21.0 (extra column kept).
-- [ ] `flk_check_duplicates()`: `where` is the resolved path where a row has one, else
-  `path_tidy()`; rewrite the caution paragraph to what is still not joined.
-- [ ] Raise `crate (>= x.y.z)` once crate releases the column (last commit). If crate has not
-  released by PR time, the PR body names it as the merge blocker.
+  and absolute is one path, not `same_bytes`; rows without the column behave as now; old rows
+  (no column) bound with new ones still join (B2); the link test (`test-flk_check_duplicates.R`,
+  "a symbolic link to a file is not a copy of it") passes unchanged (B1); the column-name tests.
+- [ ] Add the column to `flk_proto_files()`, filled from `index_fill()`'s `normalizePath()` only
+  where the followed type is a regular file that exists (G7; macOS realpath of a hard link can
+  name nothing), `winslash = "/"`; works on crate 0.21.0 (extra column kept).
+- [ ] `flk_check_duplicates()`: two paths are one place when their `path_tidy()` text or their
+  resolved paths match (components over both keys, so the column only merges, B2); a row with
+  `symlink` is keyed by its own path, never its target's (B1); rewrite the caution paragraph.
+- [ ] Raise `crate (>= x.y.z)` once crate releases the column, checked against the released
+  crate, not main (O4). If crate has not released by the time Phases 1-4 are ready, Phase 5
+  moves to its own PR and this PR closes #17 and #14 only (S1).
 
 ## Owed at the end (reported, done after merge)
 
 - [ ] crate's release of the column, if it lands after the PR opens.
 
+Plan corrected by the plan review (review-17.md), 2026-11-20: Phase 2 follow-ups, Phase 3's
+`flk_index_link()` scope and Linux measurement, Phase 4's socket test, Phase 5's join rule and
+the split if crate has not released.
+
 ## Validation
 
-- [ ] Tests pass (`devtools::test()`), in the session's UTF-8 locale and with the C-locale tests
+- [ ] Tests pass (`devtools::test()`), in the session's UTF-8 locale and under `LC_ALL=C Rscript` (AC3)
 - [ ] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] `lintr::lint_package()` adds no lint; `pkgdown::check_pkgdown()`; `devtools::check()`
 - [ ] PWF checkboxes match landed work

@@ -1,0 +1,46 @@
+# Progress — Going public: release, README, ecosystem row and a private-reference sweep (#21)
+
+## Session 2026-11-22
+
+- Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
+- Created branch `21-going-public-release-readme-ecosystem-ro` off origin/main
+- Scaffolded PWF baseline from issue #21 with the drafted phases
+- Next: parked 2026-11-22; paste the block under ### Resume into a fresh session
+
+### Resume
+
+```
+Continue flick#21 from its parked PWF baseline. Repo ~/Projects/repo/flick, branch `21-going-public-release-readme-ecosystem-ro`,
+parked 2026-11-23 by `/planning-init flick#21 park review`, branched from origin/main at 41810ed.
+Run these in order, and stop at the first that fails; each failure means what it says:
+
+cd ~/Projects/repo/flick && git fetch -q origin
+git worktree list | grep -F '[21-going-public-release-readme-ecosystem-ro]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
+git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../flick-21 21-going-public-release-readme-ecosystem-ro and cd there
+git checkout 21-going-public-release-readme-ecosystem-ro   # fails: the branch is not on origin
+git pull --ff-only   # fails: this machine has commits origin lacks; resume where they were made
+git diff --name-only 41810ed15a50bae548683780cc6fab2088f29779 origin/main -- planning/active/task_plan.md planning/active/findings.md planning/active/progress.md CLAUDE.md .claude/visibility   # plan files that moved on main since the park
+git diff --name-only 41810ed15a50bae548683780cc6fab2088f29779 origin/main -- .Rbuildignore README.md NEWS.md DESCRIPTION _pkgdown.yml .github/workflows/pkgdown.yaml tests/testthat/test-flick-package.R   # plan files that moved on main since the park
+git diff --name-only 41810ed15a50bae548683780cc6fab2088f29779 origin/main -- dev/dev.R planning/archive/   # plan files that moved on main since the park
+git merge origin/main   # a conflict: main moved meanwhile; resolve it, commit, and go on
+
+Then read planning/active/task_plan.md, findings.md, progress.md and review-plan.md if present.
+The gate decisions, the measurements and the Plan-agent review are already folded in:
+do not re-plan and do not re-ask them.
+The Plan review ran before the park: do not run it again at this resume. This replaces
+the review planning.md item 3 runs beside Phase 1. Check only what moved: each file a
+git diff line above printed changed on origin/main since the park, so re-read it against
+the phase that edits it and correct the plan where the code moved.
+Nothing printed means the plan stands.
+One exception: anything task_plan.md lists under its "## Open decisions" heading is not
+settled. Ask me each before the phase that needs it, move it to the decisions once I
+answer, and write a fork you meet yourself under that same heading.
+Where ~/Projects/repo/<private>/skills/_shared/coordinator_lease.sh ledger holds a
+`decisions:flick#21` note, its newest one dated 2026-11-23 UTC or later holds my answers
+(a row's first column is epoch seconds: read it in UTC), joined by " | ": each is a
+decision's number, its first words and my option. Record each under the decisions and do
+not ask it. One whose words do not match its numbered decision is not an answer: ask that one.
+Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archive,
+/gh-pr-push). This message is the resume instruction that starts the run-to-PR
+mandate; the merge stays with me.
+```

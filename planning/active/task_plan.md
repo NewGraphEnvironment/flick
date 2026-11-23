@@ -102,8 +102,8 @@ The owner answered both open decisions at the plan gate and said build it (also 
       post-deploy form; private pointers to private memory outside the repo
 - [x] `check_public_render.sh --above CLAUDE.md` and `--file CLAUDE.md` clean; no `comms/`;
       `.Rbuildignore` still excludes `.claude`, `planning`, `research`, `CLAUDE.md`
-- [ ] After any merge of `origin/main` (unattended syncs push `internal` text): rebuild with
-      `--pre-public` and re-run the heading check (review G6)
+- [x] After any merge of `origin/main` (unattended syncs push `internal` text): rebuild with
+      `--pre-public` and re-run the heading check (review G6); main did not move, so no merge
 
 ## Phase 3: README and pkgdown
 
@@ -129,8 +129,8 @@ The owner answered both open decisions at the plan gate and said build it (also 
 
 - [x] `DESCRIPTION` to 0.1.0 and its Date, NEWS heading `# flick 0.1.0` with a bullet true at
       release (a pkgdown site; installable once the repo is public) (review B1, G9)
-- [ ] `devtools::test()`, `lintr::lint_package()` (no new lint), `devtools::check()` clean
-- [ ] `private_refs.sh . origin/main HEAD` and `public_leak_scan` clean over the branch
+- [x] `devtools::test()`, `lintr::lint_package()` (no new lint), `devtools::check()` clean
+- [x] `private_refs.sh . origin/main HEAD` and `public_leak_scan` clean over the branch
 
 ## Owed at the end (reported, done after merge)
 
@@ -147,9 +147,9 @@ The owner answered both open decisions at the plan gate and said build it (also 
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 Each sweep is proved by its grep returning nothing (Phase 1 and 5 for the tree, Phase 4 for

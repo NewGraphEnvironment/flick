@@ -70,3 +70,12 @@ mandate; the merge stays with me.
 
 - GitHub text swept; the bodies of #1, PR #2 and #21 rewritten; six earlier revisions listed
   for the owner in `findings.md`, with the history counts for the rewrite.
+
+## Phase 5, 2026-11-23
+
+- v0.1.0 bumped (`72cd68c`); tests 478 pass, 0 fail, 15 skip (ExifTool absent here, and one
+  filesystem refusal); lint clean; `check()` 0/0/1, the note being R unable to reach its
+  time server. Run against crate 0.21.0 in a scratch library: the user library holds crate
+  0.20.0, below flick's floor, and was not changed.
+- `/code-check branch`: three rounds; round 2 found leaks inside round 1's committed review
+  file; round 3 enumerated every tracked file, the branch's messages and the review files: clean.

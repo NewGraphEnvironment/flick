@@ -42,8 +42,9 @@ other packages were set in #3 and are kept in `research/boundary.md`.
 - **The tagline is written by hand in eight places, and they change together:** DESCRIPTION's
   Title (title case) and the start of its Description, the literal in
   `tests/testthat/test-flick-package.R` (which holds the installed Description to it), the
-  README, the opening line of this file, the GitHub About, and flick's two rows in our
-  ecosystem registry (its package-boundaries issue and its `ecosystem.yml`). `CITATION.cff`,
+  README, the opening line of this file, the GitHub About, flick's row in the
+  package-boundaries umbrella issue in our conventions repository, and flick's row in that
+  repository's ecosystem registry (`ecosystem.yml`). `CITATION.cff`,
   `man/flick-package.Rd` and the registry's README table are regenerated from those.
 - Setup steps are recorded in `dev/dev.R`; the hex sticker is `data-raw/make_hexsticker.R`.
 

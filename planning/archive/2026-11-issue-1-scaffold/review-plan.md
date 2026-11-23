@@ -175,7 +175,7 @@ None found. I read the whole plan against every hand-written file in our detecti
 
 **AC1. The deploy proof cannot fail on a pull request.**
 - Plan lines 157-158: "On the PR's SHA ... no `gh-pages` branch or Pages site exists afterwards".
-- Second-hand, not read at source: our detection package's `review-round1.md:16-17`: "the only write step in `r-pkgdown.yaml` is "Deploy to GitHub pages", gated on `inputs.deploy && github.event_name != 'pull_request'`". Our conventions repository's #551 `review-round1-flows.md:80` says the same and adds "`release` and dispatch still deploy, as before".
+- Second-hand, not read at source: our detection package's `review-round1.md:16-17`: "the only write step in `r-pkgdown.yaml` is "Deploy to GitHub pages", gated on `inputs.deploy && github.event_name != 'pull_request'`". An archive in our conventions repository `review-round1-flows.md:80` says the same and adds "`release` and dispatch still deploy, as before".
 - Inferred: a `pull_request` run skips deploy whatever `deploy` is set to, so this check passes with `deploy: true` as well. The first run that tests `deploy: false` is the push to `main` after merge, and Owed lines 131-132 check that run for green only.
 - Verified: `v1` is a moving branch (an archive in our conventions repository `README.md:3`), with a move planned about 2026-11-19 (line 46). What our detection package's review read may not be what flick's run uses.
 - Change, in three parts:

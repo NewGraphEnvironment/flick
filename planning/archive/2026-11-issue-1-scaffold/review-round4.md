@@ -63,7 +63,7 @@ All four fixes in 160d025 now match their primary sources:
    `git log -L` over the function shows `d9f6b023` (location project/archive/absent,
    "Relates to" the photo-lifecycle issue), `44ffe336` and `cc6d090c`, which give it today's signature,
    `photo_index(project_dir, archives = photo_archives(project_dir))`. The photo-lifecycle issue's body piece 1
-   reads "teach the resolver about archives. `photo_index()` (added in #282) ... should index
+   reads "teach the resolver about archives. `photo_index()` (added in the photo-manifest issue) ... should index
    configured archive roots as well". So "written for the photo-manifest issue and extended to archive roots
    by the photo-lifecycle issue's first piece" is exact. "Matches by lowercased basename today" still holds:
    `split(seq_along(paths), tolower(basename(paths)))`, and nothing has changed those lines

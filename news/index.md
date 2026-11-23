@@ -1,0 +1,64 @@
+# Changelog
+
+## flick 0.1.0
+
+- First release, and the first with a published site,
+  <https://www.newgraphenvironment.com/flick/>: the `index` and `check`
+  families below.
+- [`flk_index_read()`](https://newgraphenvironment.github.io/flick/reference/flk_index_read.md),
+  the checks and
+  [`flk_index_link()`](https://newgraphenvironment.github.io/flick/reference/flk_index_link.md)
+  read a non-ASCII path or text value the same in every locale, a C or
+  POSIX one (a job started with no `LANG`) included: a link is a link, a
+  FIFO is not read, a folder is listed, and one value under two
+  encodings is one value. A socket or block device, given by path or
+  reached through links, is a row that says what it is rather than a
+  folder that could not be opened. A rule’s regular-expression error no
+  longer evaluates `{...}` in the rule
+  ([\#17](https://github.com/NewGraphEnvironment/flick/issues/17),
+  [\#14](https://github.com/NewGraphEnvironment/flick/issues/14)).
+- [`flk_index_read()`](https://newgraphenvironment.github.io/flick/reference/flk_index_read.md)
+  records where a symbolic link to a file leads, in a new `symlink`
+  column (declared in crate’s `photo_files` from crate 0.21.0, now the
+  minimum), and a link that cannot be followed to a file is a row that
+  says why. A FIFO, given by path or reached through a link, is a row
+  that says so rather than blocking the read.
+  [`flk_check_duplicates()`](https://newgraphenvironment.github.io/flick/reference/flk_check_duplicates.md)
+  no longer counts a link as a copy of its target, and says how many
+  links share a group’s bytes
+  ([\#11](https://github.com/NewGraphEnvironment/flick/issues/11)).
+- [`flk_index_read()`](https://newgraphenvironment.github.io/flick/reference/flk_index_read.md)
+  and the checks read a path with a non-ASCII name as
+  [`list.files()`](https://rdrr.io/r/base/list.files.html) or
+  [`read.csv()`](https://rdrr.io/r/utils/read.table.html) returns it,
+  marked `unknown`, and a folder given with a trailing `/` that holds
+  one; both could abort before. The paths come back as given
+  ([\#13](https://github.com/NewGraphEnvironment/flick/issues/13)).
+- The `check` family reports what is wrong with a set of photos as rows,
+  one per problem with the files it concerns, and deletes or moves
+  nothing.
+  [`flk_check_read()`](https://newgraphenvironment.github.io/flick/reference/flk_check_read.md)
+  reports the files that were not fully read,
+  [`flk_check_duplicates()`](https://newgraphenvironment.github.io/flick/reference/flk_check_duplicates.md)
+  paths with the same bytes (by SHA-256, not by when they were taken)
+  and paths sharing a name with different bytes, and
+  [`flk_check_views()`](https://newgraphenvironment.github.io/flick/reference/flk_check_views.md)
+  the views each site is missing or has more than once, against views
+  the caller names
+  ([\#5](https://github.com/NewGraphEnvironment/flick/issues/5)).
+- Package scaffold: structure, checks, CI and citation
+  ([\#1](https://github.com/NewGraphEnvironment/flick/issues/1)).
+- [`flk_index_read()`](https://newgraphenvironment.github.io/flick/reference/flk_index_read.md)
+  reads photos on disk into one row per file: the SHA-256 of its bytes,
+  its size, the time taken with its offset (and the instant in UTC only
+  when the offset is known), position, frame size, media type, camera
+  and orientation, and what could not be read.
+  [`flk_index_link()`](https://newgraphenvironment.github.io/flick/reference/flk_index_link.md)
+  places each photo at a site and view from the caller’s rule. Both
+  return crate’s photo tables (`photo_files`, `photo_links`). JPEG is
+  read by flick; other formats through ExifTool when it is installed
+  ([\#4](https://github.com/NewGraphEnvironment/flick/issues/4)).
+- Function names follow one scheme, `flk_<family>_<detail>`, with five
+  families (`index`, `check`, `organise`, `derive`, `sheet`) and a test
+  that fails on an export outside it
+  ([\#3](https://github.com/NewGraphEnvironment/flick/issues/3)).

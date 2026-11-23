@@ -1,0 +1,33 @@
+# Package index
+
+## Index
+
+Read photos on disk and their metadata into rows.
+
+- [`flk_index_link()`](https://newgraphenvironment.github.io/flick/reference/flk_index_link.md)
+  : Link photos to the site and view a rule names
+- [`flk_index_read()`](https://newgraphenvironment.github.io/flick/reference/flk_index_read.md)
+  : Read photos on disk and their metadata into rows
+
+## Check
+
+Report what is wrong with a set of photos.
+
+- [`flk_check_duplicates()`](https://newgraphenvironment.github.io/flick/reference/flk_check_duplicates.md)
+  : Report paths with the same bytes, and paths with the same name
+- [`flk_check_read()`](https://newgraphenvironment.github.io/flick/reference/flk_check_read.md)
+  : Report the files that were not fully read
+- [`flk_check_views()`](https://newgraphenvironment.github.io/flick/reference/flk_check_views.md)
+  : Report the views each site is missing or has more than once
+
+## Organise
+
+Rename photos and sort them into folders.
+
+## Derive
+
+Write a changed copy of a photo.
+
+## Sheet
+
+Make one image from many photos.

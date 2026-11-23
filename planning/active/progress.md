@@ -50,3 +50,13 @@ mandate; the merge stays with me.
 - Resumed: nothing moved on main since the park; the owner's two decisions (ledger note dated
   2026-11-23 16:30Z, and #21's `## Decisions`) recorded in `task_plan.md`.
 - Swept the tracked files; hits and method in `findings.md`, "Phase 1".
+
+## Phase 2, 2026-11-23
+
+- `/claude-md-init --pre-public`: marker `pre-public`, tracked; conventions rebuilt from our
+  conventions repository's `origin/main@431d836d`, 570 lines of internal conventions dropped;
+  the render check reads clean below the marker, and the three internal headings count 0.
+- Above the marker rewritten to the public standard: private neighbours described in words
+  (their names kept in private memory outside the repo), the pkgdown bullet in its
+  post-deploy form, the "exempt until the flip" sentence gone. The one remaining scanner hit is
+  flick's own name.

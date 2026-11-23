@@ -43,13 +43,13 @@ None.
 
 ## Phase 2: Public-safe markers and `CLAUDE.md`
 
-- [ ] `/claude-md-init --pre-public`; commit `.claude/visibility` with `CLAUDE.md`; check
+- [x] `/claude-md-init --pre-public`; commit `.claude/visibility` with `CLAUDE.md`; check
       `git show HEAD:.claude/visibility` is `pre-public` and
       `grep -cE '^# (Always Away|New Graph Environment Conventions)$' CLAUDE.md` is 0, and the
       R&D-claim conventions heading is absent
-- [ ] Rewrite `CLAUDE.md` above the marker (Decided, above), the pkgdown bullet once in its
+- [x] Rewrite `CLAUDE.md` above the marker (Decided, above), the pkgdown bullet once in its
       post-deploy form; private pointers to private memory outside the repo
-- [ ] `check_public_render.sh --above CLAUDE.md` and `--file CLAUDE.md` clean; no `comms/`;
+- [x] `check_public_render.sh --above CLAUDE.md` and `--file CLAUDE.md` clean; no `comms/`;
       `.Rbuildignore` still excludes `.claude`, `planning`, `research`, `CLAUDE.md`
 - [ ] After any merge of `origin/main` (unattended syncs push `internal` text): rebuild with
       `--pre-public` and re-run the heading check (review G6)

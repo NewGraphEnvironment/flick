@@ -1,24 +1,24 @@
 # flick
 
-Photos and their metadata, offline: organise, clean, check. An R package, private until it is
-proven reliable, abstract and robust (owner, 2026-11-15). Prefix `flk_`; the umbrella that
-places it among NGE's packages is NewGraphEnvironment/soul#605.
+Photos and their metadata, offline: organise, clean, check. An R package, prefix `flk_`, made
+public at its first release, v0.1.0 (owner, 2026-11-23, #21). Its boundaries with New Graph's
+other packages were set in #3 and are kept in `research/boundary.md`.
 
 ## Repository Context
 
 **Repository:** NewGraphEnvironment/flick
 **Primary Language:** R
 
-- **The `index` and `check` families exist; the other three do not yet.** flick#1 built the package
-  skeleton, checks, citation and soul's registry row (soul PR #883). #3 set the names, the
+- **The `index` and `check` families exist; the other three do not yet.** #1 built the package
+  skeleton, checks, citation and flick's row in our ecosystem registry. #3 set the names, the
   families and the boundary (Working Conventions, below) and surveyed the packages flick could
   build on. Functions are written one family at a time, an issue each (#4 `index`, #5 `check`,
   #6 `organise`, #7 `derive`, #8 `sheet`). #4 wrote `flk_index_read()` and `flk_index_link()`
   against crate 0.17.0's photo tables (`photo_files`, `photo_links`, from
   NewGraphEnvironment/crate#67). #5 wrote `flk_check_read()`, `flk_check_duplicates()` and
   `flk_check_views()`, which return one row per problem in a shape of flick's own, not a
-  crate table (owner, 2026-11-17). Where originals and copies are stored still waits on
-  NewGraphEnvironment/soul#542.
+  crate table (owner, 2026-11-17). Where originals and copies are stored waits on a storage
+  convention that is not yet settled.
 - **Text from outside is held as its bytes before it is compared, matched or shown.** A path,
   name or text column goes through `text_native()` (`R/encoding.R`) before `unique()`, `%in%`,
   a regex or `paste()` of two values; fs gets `path_fs()` and is asked only types; a cli message
@@ -33,22 +33,18 @@ places it among NGE's packages is NewGraphEnvironment/soul#605.
   to flick, where each of fpr's 22 photo functions goes, and the columns flick asks of the
   photo table) and `research/dependencies.md` (the survey, measured again with
   `data-raw/dependencies_measure.R`). Read the survey before adding a dependency.
-- **The pkgdown site builds in CI and never deploys** (`deploy: false` in
-  `.github/workflows/pkgdown.yaml`, and the job carries no `contents: write`), because Pages
-  from a private repo is public. When flick goes public: set `deploy: true`, give the pkgdown
-  job `permissions: contents: write`, serve Pages from the `gh-pages` branch, flip the repo's
-  visibility, and follow soul's publication flip (`comms_peers.md`, "Publication flip
-  procedure"), whose pre-flip step applies the public-repo rule to every issue, PR and comment.
-  Apply it to every tracked file too, this file above the marker and `planning/` included, and
-  decide what to do about git history, whose commit messages and old file versions keep what the
-  files used to say. Then `/claude-md-init --public-clean`, and a `comms/` purge if the repo
-  has one by then.
+- **The pkgdown site deploys from `main` to the `gh-pages` branch** (`deploy: true` in
+  `.github/workflows/pkgdown.yaml`, whose job carries `permissions: contents: write`); Pages
+  serves `gh-pages` at `/`, never the default branch. The shared workflow removes `CLAUDE.md`
+  before the build and deploys with `clean: true`, so the site is exactly what the build made.
+  A root-level markdown file is published unless the build removes it (`pkgdown-publishing.md`,
+  below).
 - **The tagline is written by hand in eight places, and they change together:** DESCRIPTION's
   Title (title case) and the start of its Description, the literal in
   `tests/testthat/test-flick-package.R` (which holds the installed Description to it), the
-  README, the opening line of this file, the GitHub About, soul#605's flick row, and flick's
-  row in soul's `ecosystem.yml`. `CITATION.cff`, `man/flick-package.Rd` and soul's README
-  table are regenerated from those.
+  README, the opening line of this file, the GitHub About, and flick's two rows in our
+  ecosystem registry (its package-boundaries issue and its `ecosystem.yml`). `CITATION.cff`,
+  `man/flick-package.Rd` and the registry's README table are regenerated from those.
 - Setup steps are recorded in `dev/dev.R`; the hex sticker is `data-raw/make_hexsticker.R`.
 
 ## Working Conventions
@@ -81,24 +77,21 @@ no family is a question for the owner, since a new stem is a new family: add the
 with a temporary `flk_bogus_x()`), so a topic outside the five stems needs its own section or
 `@keywords internal`.
 
-### Write for the day flick goes public
+### Public text names only public things
 
-flick is private only until it is proven reliable, abstract and robust. Then everything in it
-becomes public: issues, PRs and comments with every earlier revision of their bodies, commit
-messages, NEWS, roxygen, `planning/`, and the history of every tracked file. So write new text
-to the public-repo standard now (soul `feature-workflow.md`, "Public-repo text describes the
-package, and points nowhere private"): name only public packages and flick's own issues,
-describe private neighbours in words, and leave out hosts, clients and project names (owner,
-2026-11-15). The one private pointer that rule allows is the R&D tracking line `/gh-pr-push`
-writes into PR bodies.
+Everything in flick is public: issues, PRs and comments with every earlier revision of their
+bodies, commit messages, NEWS, roxygen, `planning/`, this file, and the history of every
+tracked file. Write to the public-repo standard (`feature-workflow.md`, "Public-repo text
+describes the package, and points nowhere private", below): name only public packages and
+flick's own issues, describe private neighbours in words, and leave out hosts, local paths,
+clients and project names (owner, 2026-11-15). The one private pointer that rule allows is the
+R&D tracking line `/gh-pr-push` writes into PR bodies. `.claude/visibility` holds the value
+the convention filter reads, so internal conventions stay out of this file.
 
 **How to apply:** before filing, read the visibility of every repo the text names
-(`gh api repos/NewGraphEnvironment/<repo> --jq .visibility`); #3 was written this way. This file
-is exempt until the flip rewrites it: it is where a session learns which private neighbours
-exist, so it names them. Other text written before this rule names them too, and the flip deals
-with it (Repository Context, above): the bodies of #1 and PR #2, some commit messages, and the
-tracked files this finds, which matches "camera-trap" too and finds no host or path, so read for
-those as well:
+(`gh api repos/NewGraphEnvironment/<repo> --jq .visibility`). Before a PR, run this over the
+tree; it also matches the "camera-trap" role key in `data-raw/` and `research/`, which is not
+a hit, and it finds no host or path, so read for those as well:
 `git grep -n -iwE "$(gh repo list NewGraphEnvironment --visibility private --limit 500 --json name -q '[.[].name | select(. != "flick")] | join("|")')" -- . ':(exclude)CLAUDE.md'`
 
 ### A full refactor, not a port
@@ -122,32 +115,32 @@ flick works on photos already on disk and never touches the network (owner, 2026
 - **Fetching is bag's.** A download, an API read or a lookup over the network is a fetch, and
   flick starts once the files are on disk, whether they came from a camera, a phone or an
   online camera-trap database.
-- **Storage is trap's.** trap owns the store (`trp_backend_dir`, `trp_backend_s3`,
-  `trp_store_key`, `trp_form_photos`); soul#605 sends `ngr_s3_*` there, and
-  NewGraphEnvironment/rtj#284 proposes the move-off-Mergin lifecycle (move, verify before
-  delete, record where each photo went) go there too. Where originals and
-  resized copies live is soul#542's convention. flick holds no store and gets no storage
-  package of its own.
+- **Storage is our storage package's.** It owns the store (`trp_backend_dir`,
+  `trp_backend_s3`, `trp_store_key`, `trp_form_photos`); ngr's `ngr_s3_*` functions are to move
+  there, and the lifecycle of moving photos off a field-data server (move, verify before
+  delete, record where each photo went) is proposed to go there too. Where originals and
+  resized copies live is a storage convention still being settled. flick holds no store and
+  gets no storage package of its own.
 - **Interface: rows for crate's photo tables.** A checksum and a path or store key are the seam
-  flick intends with trap. The checksum is SHA-256 (owner, 2026-11-15, #3): crate's receipts
-  already carry it for file parts. rtj's resolver (`photo_index()`, written for rtj#282 and extended
-  to archive roots by rtj#284's first piece) matches photos by lowercased basename today, which a resized copy sharing an original's basename
-  defeats; a checksum is what separates them.
+  flick intends with the storage package. The checksum is SHA-256 (owner, 2026-11-15, #3): crate's receipts
+  already carry it for file parts. The photo resolver in our
+  trip-reporting code matches photos by lowercased basename today, which a resized copy sharing
+  an original's basename defeats; a checksum is what separates them.
 - **flick writes no matcher.** `trp_form_photos(x, cols, files)` already reports references
   with no file and files nothing refers to, from a listing with `path` and optionally `size`
-  and `checksum`. flick's index rows are that listing, under those column names (#3). trap
-  passes a source's own checksum through (the code that reads it does not say which
+  and `checksum`. flick's index rows are that listing, under those column names (#3). The
+  storage package passes a source's own checksum through (the code that reads it does not say which
   algorithm it is) and records MD5 for its
   snapshot files, so a listing's `checksum` has to say which algorithm it is before it is
   compared with flick's.
-- **Removing a photo's metadata is flick's.** `rfp_photo_metadata_rm()` does it today through
-  ExifTool; the job moves to `derive` with a forwarder (soul#605, rule 3) when that family is
-  written (#3).
-- **peek takes the detection records made from the images**; camera images and their metadata
-  are flick's (soul#605, NewGraphEnvironment/peek#7).
+- **Removing a photo's metadata is flick's.** A function in one of our private packages does
+  it today through ExifTool; the job moves to `derive`, with a forwarder left behind, when that
+  family is written (#3).
+- **Our detection package takes the detection records made from the images**; camera images
+  and their metadata are flick's.
 
 **How to apply:** a function that would fetch, upload or decide where a file is stored belongs
-in bag or trap, not here. Before writing a function, check it against `research/boundary.md`,
+in bag or the storage package, not here. Before writing a function, check it against `research/boundary.md`,
 which holds each tool's relation to flick, the job each old function did and what it got
 wrong. flick reports the duplicates a check finds and does not delete them (owner,
 2026-11-16). A `check` function reads the rows the `index` family returns and never the disk,
@@ -725,24 +718,6 @@ repro and the exact lines (a third party's: a fork stub, above), report it, and 
 bring the choice to the plan gate. Tell: you are explaining why your names are not the contract's.
 
 *17 lines of evidence for this rule are in `conventions/agent-operations.md`.*
-
-
-# Always Away
-
-Assume the user is away from the keyboard at all times. Design every operation to run unattended by default; there is no separate "remote work" or "trip prep" mode.
-
-*"Let's assume I'm always away. No special planning for remote work anymore. We are integrated thanks to claude."* (airvine, 2026-07-10)
-
-## Why
-
-The machines are always online and Claude sessions drive them. Distinguishing "user present" from "user traveling" added planning overhead with no payoff — and operations designed for co-presence silently break the moment the user steps away.
-
-## How to apply
-
-- **Unattended by default:** background loops with server-state prechecks, scheduled probes where recovery detection matters, teed logs committed per the log-tracking convention.
-- **Survive the laptop lifecycle:** `caffeinate -i` for long runs — and know its limit: it does not survive lid close. A killed wrapper can orphan child processes that keep working; check `pgrep` before declaring a run dead, and record enough state (PWF, committed logs) that any interruption is resumable.
-- **Gates are phone-answerable:** steps that genuinely need the user (QGIS desktop verification, a push into an artifact a human is testing on, content decisions — not a git push to a feature branch, which `agent-operations.md` §4 puts inside an approved plan) are explicit checkpoints answerable from a phone — never assumed co-presence, never blocking questions mid-run.
-- **Every interruption is a resume point:** commit state before long waits; a session death, sleep, or shutdown should cost a re-run at most, never lost context.
 
 
 # Cartography
@@ -2510,492 +2485,6 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
 
 
-# New Graph Environment Conventions
-
-Core patterns for professional, efficient workflows across New Graph Environment repositories.
-
-## Ecosystem Overview
-
-The repos most work routes to: compass (why), soul (how), compost (who), rtj (where), gq (look), crate (what). Every other asset, from tools to data catalogues, is a row in soul's `ecosystem.yml`, rendered in soul's README. Read it there, or with `gh api repos/NewGraphEnvironment/soul/contents/ecosystem.yml -H 'Accept: application/vnd.github.raw'`, rather than retyping a list.
-
-**Adaptive management:** Conventions evolve from real project work, not theory. When a pattern is learned or refined during project work, propagate it back to soul so all projects benefit. The `/claude-md-init` skill builds each project's `CLAUDE.md` from soul conventions.
-
-**Promoting a convention means deleting the local copy before the sync lands.** A repo-local section lives *above* the CLAUDE.md marker and the soul copy lands *below* it, so both then read as authoritative, with nothing to warn you, and drift. Two promoted out of rfp left duplicates. `apply` (`/compact-prep` step 6) refuses a sync that moves text above the marker, so once the soul copy is on soul's main, commit the deletion unpushed on the default branch and run `apply`, which pushes both (on `IN-SYNC`, push it yourself). Verify:
-
-```bash
-grep -c "^#\+ <the heading you promoted>" CLAUDE.md   # must be 1
-```
-
-**Cross-references:** [sred](https://github.com/NewGraphEnvironment/sred) tracks R&D activities across repos. Compost is the centralized communications workflow — all email drafts, contact registry, and external outreach are authored there, not in individual project repos. From any repo, draft email there with `/email-draft` and `mc`; the Gmail connector only reads.
-
-## Three-Layer Repo Architecture
-
-Repos live in one of three layers, distinguished by audience and what context they carry:
-
-| Layer | Role | Examples |
-|---|---|---|
-| **Public — tools** | Atomic, reusable, no NGE-specific context | R packages (`mc`, `crate`, `fresh`, `drift`, `flooded`, `gq`, `link`), `bcfishpass`, `fwapg`, STAC catalogs, post-publication reports |
-| **Private — coordination** | How tools compose into NGE workflows. The competitive moat. | `compost` (uses `mc`), `rfp` (uses `fresh`/`link`/etc.), `rtj` (uses `crate`, deploys), `fish_passage_template_reporting`, all proposals (never public) |
-| **Private — governance** | Strategy, values, conventions, R&D | `soul`, `logic`, `compass`, `sred` |
-
-**Rule:** tools don't know about each other or about NGE. Coordination repos know how to use tools. `mc/CLAUDE.md` does not know `compost` exists; `compost/CLAUDE.md` knows "for email use `mc`."
-
-**Publication flip:** `comms_peers.md`, "Publication flip procedure".
-
-**Per-repo classification** is recorded in `.claude/visibility`: `public`, `internal`, or `pre-public` (private, written as public: `/claude-md-init --pre-public`); with none, GitHub decides, else public. A convention marked `visibility: internal` is skipped in a public or pre-public repo.
-
-*1 line of evidence for this rule is in `conventions/newgraph.md`.*
-
-## Issue Workflow
-
-### Before Creating an Issue (non-negotiable)
-
-1. **Check for duplicates:** `gh issue list --state open --search "<keywords>"` -- search before creating.
-   Read the body of every hit whose subject is adjacent before calling it unrelated: titles understate
-   scope, umbrella issues most of all. If one already covers the work, edit its body instead of filing.
-   Read an adjacent thread to its end, evidence included, and add only what it lacks: to the body
-   in our repos, upstream as a comment shown first (`agent-operations.md` §4).
-2. **One issue, one concern.** Keep focused.
-3. **Find its effort.** `umbrella.sh list` (soul `skills/_shared/`, through
-   `soul_published_tree`) names the open umbrellas; when the issue belongs to one's `track:*`,
-   `umbrella.sh attach` it right after filing, which labels it and adds its row, and
-   `umbrella.sh next` answers "what is next" on a track. The rules for public repos are in the script's header.
-4. **Show the draft before filing.** Title and body, in the conversation, for the author to read. An issue is outward-facing and permanent, so filing first and reporting it afterwards turns a proposal into something already done, and every correction from there is public history. This holds even when the issue is plainly wanted: it costs one message, and it buys the author shaping the framing rather than editing it.
-
-*3 lines of evidence for this rule are in `conventions/newgraph.md`.*
-
-SRED cross-refs go in **PR bodies only** (via `/gh-pr-push`), not in issues or commits. PRs aggregate commits and are the merge unit; per-issue and per-commit SRED tags add noise without adding traceability.
-
-### Professional Issue Writing
-
-Write issues with clear technical focus:
-
-- **Use normal technical language** in titles and descriptions
-- **Focus on the problem and solution** approach
-- **Add tracking links at the end** (e.g., `Relates to Owner/repo#N`)
-
-#### Client-aware tone
-
-Issues, PR descriptions, and commit messages are client-visible deliverables, not internal notes.
-
-Avoid in these artifacts:
-- Framing work as unsolicited or unpaid ("not assigned by a client")
-- Self-justifying adjectives ("defensible", "rigorous") — show, don't claim
-- Internal workflow meta (PWF refs, SRED xrefs, planning context)
-- Performative effort language ("attempts were unsuccessful") — state factual current state
-
-**Integrity-preserving ≠ self-effacing.** Factual, not performatively humble.
-
-**Scope:** repo artifacts (issues, PRs, commits, reports). Does not apply to internal planning docs, CLAUDE.md, or chat.
-
-#### Check repo visibility before writing project or client identifiers
-
-The three-layer architecture says tools don't know about NGE; this is the check that enforces it.
-
-**Before creating or editing an issue, PR, or comment, confirm where it lands:**
-
-```bash
-gh repo view <owner>/<repo> --json nameWithOwner,visibility --jq '"\(.nameWithOwner): \(.visibility)"'
-```
-
-Name the destination repo: with no argument, `gh` reports the repo you stand in. If the answer is `PUBLIC`, the artifact carries no
-client or project identifiers: project slugs (`<client>_<region>_<year>`), workspace or tenant
-names, internal host names (outside a measurement whose subject is the machine), or a roster of
-engagements. Those names say who we work for and where.
-
-Report findings from internal work to a public tool repo **aggregated**. "6 of 16 projects use this layer" carries the whole
-argument; the list adds nothing and cannot be unpublished.
-
-Its sibling covers the rest of what public text must not carry: our hosts (unless the
-machine is what a measurement is about), tunnels, ports, local env files, and links to
-private repos other than the R&D tracking line (`feature-workflow.md`, "Public-repo text
-describes the package, and points nowhere private"), which also reaches sessions inside a public repo.
-
-*4 lines of evidence for this rule are in `conventions/newgraph.md`.*
-
-Two habits that make this cheap:
-
-- **Check before writing, not before posting.** Knowing the destination is
-  public shapes what you draft, so there is nothing to scrub later.
-- **Prefer editing over commenting on a young issue.** A correction comment
-  leaves the original text in the thread. `gh issue edit --body-file` replaces
-  it for a mistake of fact; a disclosure stays in the edit history, so it is
-  recreated or its revisions deleted (`feature-workflow.md`, leaked body).
-
-**Issue body structure:**
-```markdown
-## Problem
-<what's wrong or missing>
-
-## Proposed Solution
-<approach>
-
-Relates to #<local>
-```
-
-#### Infrastructure references
-
-In a private repo, use **tailnet hostnames** (`cypher`, `m1`, `openclaw`) in issue and PR bodies, not public IPs, which belong in gitignored `*.tfvars` and the Tailscale admin panel. A public IP is right only where it is the subject (reserved-IP migrations, DNS records, firewall rules); otherwise, if the value's shape matters at all, use a placeholder like `<cypher_public_ip>`. In a public repo, name no host except as the subject of a measurement (`feature-workflow.md`, "Public-repo text describes the package, and points nowhere private").
-
-Aggregation is the risk: IP, hostname, service and access path in issue bodies add up to an attack-surface map. Tailnet hostnames keep it terse.
-
-### GitHub Issue Creation - Always Use Files
-
-The `gh issue create` command with heredoc syntax fails repeatedly with EOF errors. ALWAYS use `--body-file`:
-
-```bash
-cat > /tmp/issue_body.md << 'EOF'
-## Problem
-...
-
-## Proposed Solution
-...
-EOF
-
-gh issue create --title "Brief technical title" --body-file /tmp/issue_body.md
-```
-
-## Closing Issues
-
-**DO:** Close issues via commit messages. The commit IS the closure and the documentation.
-
-```
-Fix broken DEM path in loading pipeline
-
-Update hardcoded path to use config-driven resolution.
-
-Fixes #20
-Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
-```
-
-**DON'T:** Close issues with `gh issue close`. This breaks the audit trail — there's no linked diff showing what changed. The exception is an issue closed *without* work, where there is no diff to link; see Auto-filed issues and the backlog below.
-
-- `Fixes #N` or `Closes #N` — auto-closes and links the commit to the issue
-- `Relates to #N` — partial progress, does not close
-- Always close issues when work is complete. Don't leave stale open issues.
-- **Moving an issue to the repo that now owns it is a transfer, not a close and refile.** `gh issue transfer N <owner>/<repo> --repo <owner>/<from>` carries the comments and history, redirects the old URL, and rewrites `#N` references in other issues' bodies to the new number, so there is nothing to close and no pointer comment to write. The one exception is private to public, which GitHub refuses (`code-check-shell.md`).
-
-## Auto-filed issues and the backlog
-
-Agents file issues without asking — that is the default disposition in
-`/compact-prep` for anything needing a decision. It is the right default, because an
-unread issue costs far less than an interruption. But filing without a filter turns
-the backlog into a guilt pile.
-
-Four rules keep it a queue.
-
-**Every auto-filed issue opens with what changes if we do it, and what happens if we
-never do.** A consequence, on both sides. That field lets a later pass close things in seconds: most stale issues die the moment someone has
-to state what breaks without them. Write it first, above the Problem section.
-
-**An issue closes on a stated reason, never on a clock.** Three reasons hold up: its
-premise was disproved by something measured since it was filed; it was superseded, by
-work that landed or by another issue; or its own "what happens if we never do" line,
-re-read today, is "nothing". Anything else stays open, however old. This applies to issues
-an agent filed on its own initiative: anything the user opened, or that came out of a conversation with them, closes only with their say-so.
-
-**Silence is not evidence.** Long gaps are the normal shape of this work, so elapsed time
-measures *availability*, not worth: an issue untouched for six months is as valid as one
-filed yesterday.
-
-**A recurrence promotes, it does not merely exempt.** An issue naming a failure that has
-since happened again is the strongest signal this backlog carries: it goes to the top of
-the ranked list.
-
-**Sweep in batches, decide once.** A backlog pass produces one message: proposed
-closures as a group, plus a ranked top three worth doing. One decision instead of
-twenty-eight.
-
-*8 lines of evidence for this rule are in `conventions/newgraph.md`.*
-
-### Closing with no diff is the one case for `gh issue close`
-
-Closing Issues above closes via commit, the diff that documents the change. An issue closed for
-one of the three reasons above has no diff, so `gh issue close --comment` is correct there.
-
-State the reason in the comment, the whole record of the decision:
-
-```bash
-gh issue close "$N" --comment "<premise disproved | superseded by #M | no consequence>: <what would have changed if we did it, and why that no longer holds>."
-```
-
-Name which of the three it was, and what makes it true: a closure whose comment could be
-written without reading the issue is tidying. "Nobody has looked at this" is not one of the three.
-
-### Batching pays for a shared cost, not a shared topic
-
-Grouping issues by subject buys nothing. Batching saves something only where the members
-share an expensive **setup** (one build-and-verify chain paid once, not five times), an
-**oracle** (one issue makes the rest cheap to verify), or a **prerequisite** (one issue's
-answer rescopes the others). Check which before proposing a group; if none applies, the issues are merely adjacent.
-
-An umbrella issue that only lists children is a document to maintain; the version worth
-creating carries the shared thing, and the children reference it; the prerequisite is often
-already an issue.
-
-Measurement gives three things titles do not. **The reference graph:** count which open
-issues other open issues cite; the in-degree hub is the prerequisite, and an externally
-blocked hub means its dependents cannot be batched. **Decide versus implement:** a deferred
-default or scope decision is decided *first* and built *last*, so it is two positions in a
-queue. **Stale members:** a stale issue wastes its batch, and the staleness is as often in
-the *title* as in the body.
-
-
-## Commit Quality
-
-Write clear, informative commit messages:
-
-```
-Brief description (50 chars or less)
-
-Detailed explanation of changes and impact.
-
-Fixes #<issue> (or Relates to #<issue>)
-
-Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
-```
-
-**When to commit:**
-- Logical, atomic units of work
-- Working state (tests pass)
-- Clear description of changes
-
-**What to avoid:**
-- "WIP" or "temp" commits in main branch
-- Combining unrelated changes
-- Vague messages like "fixes" or "updates"
-
-### Stage by path when a sequence of commits must stay separate
-
-`git add -A` between edits sweeps unrelated staged work into the wrong commit, silently: edit
-`NEWS.md` and `DESCRIPTION`, run `git add -A && git commit` for something else, and the release
-lands inside the feature commit. `git log --oneline` looks right; only `git show --stat` shows it.
-
-**The archive step is where it gets in.** Archiving moves several files at once (a `git mv` of
-the PWF files, a new README, a `touch .gitkeep`), so `-A` *feels* right there and nowhere
-else, but `git add planning/` covers all of it. Observed four times in one session with the
-rule written down, each at that step.
-
-```bash
-git add R/ tests/ inst/          # the work
-git commit -F msg.txt
-git add planning/                # the archive
-git commit -m "Archive planning files for #N"
-git add NEWS.md DESCRIPTION      # the release, last
-git commit -m "Release vX.Y.Z"
-```
-
-Verify before pushing — `git log --oneline` is not enough:
-
-```bash
-for c in $(git log --format=%h -3); do git show --stat --format="%s" $c | head -5; done
-```
-
-### Pass commit messages via a file, not a heredoc
-
-Same failure mode as `gh issue create` above: `git commit -m "$(cat <<'EOF' ... EOF)"` is
-unreliable in the agent Bash tool. Two heredocs in one call abort the whole compound command
-with "unexpected EOF" (so *neither* commit runs: verify with `git log`), and even a single
-heredoc has failed on apostrophes in the body. Mixing a Python heredoc and a git heredoc in
-one call is likewise fragile.
-
-**Do:** write the message to a scratch file, then `git commit -F <file>`, the counterpart to
-"Always Use Files" for issue bodies.
-
-## LLM Agent Conventions
-
-Rules learned from real project sessions. These apply across all repos.
-
-- **Install missing packages, don't workaround** — if a package is needed, ask the user to install it (e.g. `pak::pak("pkg")`). Don't write degraded fallback code to avoid the dependency. The same instinct for a *broken* dependency is `agent-operations.md` §4, "Surface upstream defects and gaps; do not work around them".
-- **An outdated first-party package is a missing one** — when an installed NGE package is behind the version a task needs, propose the upgrade at the plan gate as the machine-change table (package, installed → target, repos pinning a floor) and wait; never descope or re-implement around it. Install ours with `pak::pak("NewGraphEnvironment/<pkg>")` so the commit is recorded; `skills/_shared/check_pkg_stale.sh` lists stale installs.
-- **Work that installs a newer package, or measures across versions, ends by removing what it superseded or staged** — a same-name copy shadowing on `.libPaths()`, scratch libraries, tarballs, copied data. A machine change is stated at the plan gate first; the report lists what was removed and what was kept (cred#43, 2026-11).
-- **A first-party package's current scope is not a design constraint** — when one of our packages is the right home for a capability, the plan extends it: its own issue in that package's repo, which the consumer's issue depends on. Before a design says "X can't do Y", ask whether X should. Tell: a design paragraph listing what our package lacks, then local code. A need only one consumer has stays with it; third-party packages stay guests (`agent-operations.md` §4).
-*2 lines of evidence for this rule are in `conventions/newgraph.md`.*
-
-- **Never hardcode extractable data** — if coordinates, station names, or metadata can be pulled from an API or database at runtime, do that. Don't hardcode values that have a programmatic source.
-- **Close issues via commits, not `gh issue close`** — see Closing Issues above.
-- **Cite primary sources** — see references conventions.
-
-### State the plan before changing the machine
-
-Installing software, editing dotfiles, or otherwise modifying the workstation
-gets a stated plan **first** — then wait. A repo has git; a laptop does not.
-
-**Why:** the objection was to the change starting before the plan could be seen, not to the change.
-
-**How to apply:** a short table: source URL, install path, what it replaces (or does not), size,
-and the uninstall command.
-
-*5 lines of evidence for this rule are in `conventions/newgraph.md`.*
-
-### Reading a secret clamps the rest of the session
-
-If a session reads a live credential out of a file, expect every later system-mutating
-command to be refused, with a message naming *"earlier conversation content"* rather than the
-action itself.
-
-**How to apply:** after two refusals in a row, say it is systematic and hand the user exact
-commands: retrying phrasings spends their time and reads as trying to get around the block.
-`/permissions` does not clear it, since the check sits above permission rules; a new session
-does. Cheapest avoidance: `grep` for the key you need instead of reading a whole dotfile. If a
-secret does surface, say so at once: it is now in the transcript and in any backup made.
-
-**A context compaction does not clear it. Only a genuine restart does**, though from inside a
-session whose context was just replaced, "a new session" looks like starting fresh.
-
-**The diagnostic is the read/write asymmetry:** reads keep working (`gh pr view`, `gh issue
-list`, `git` reads, a `Write` to `/tmp`) while outward-facing writes are refused (`gh secret
-set`, `gh issue comment`, `gh issue edit`, `gh pr merge`). The exact scope is not settled, so
-**if reads succeed and outward-facing writes are refused, suspect the clamp before a
-per-command permission rule.** That turns "these two `gh` commands need an allowlist entry"
-into "the session is clamped, restart it", a diagnosis the agent can reach on its own.
-
-*10 lines of evidence for this rule are in `conventions/newgraph.md`.*
-
-### Claude logins
-
-Each Mac runs Claude under three logins (kdot README). The `Claude login:` line at session start names yours (`default`, `second`, `third`), and cloud sessions, artifacts, routines and Remote Control belong to it. "Swap `<tmux session>` to `<login>`" or "swap yourself" means `~/Projects/repo/kdot/bin/claude_swap.sh <session> <login>` (or `--self <login>`, then end the turn); "close yourself" means `/compact-prep`, then `claude_swap.sh --self --close --prepped`, then end the turn, after one line to the owner that the session is closing (a refusal: say why, leave the close to them); "start a session for `<repo>`" means `~/Projects/repo/kdot/bin/claude_launch.sh <session> <dir> <login>`. "List the sessions" means `claude_list.sh` beside it, "close `<session>`" `claude_swap.sh --close <session>` (report its `CLOSED:` line or refusal), "sweep the sessions" `/session-sweep`, "start the free moves" `/backlog-dispatch`. Report the name and URL it prints and which login's app lists it; if it refuses, say why; leave it to the owner. Never `claude -c` by hand where two logins have sessions in one repo, and name no account in repo text.
-
-Before `tmux send-keys` into a Claude pane, `tmux capture-pane -p` it and send only to an idle prompt: refuse on `Enter to select`, `Enter to confirm`, `Esc to cancel` (a dialog, where a digit picks an option) or `esc to interrupt`. Start a steerable session with `--remote-control <name>`, not `/remote-control` later.
-
-## Naming Conventions
-
-**Pattern: `noun_verb-detail`** -- noun first, verb second across all naming:
-
-| What | Example |
-|------|---------|
-| Skills | `claude-md-init`, `gh-issue-create`, `planning-update` |
-| Scripts | `stac_register-baseline.sh`, `stac_register-pypgstac.sh` |
-| Logs | `20260209_stac_register-baseline_stac-dem-bc.txt` |
-| Log format | `yyyymmdd_noun_verb-detail_target.ext` (`yyyymmdd_i<N>_…` on a feature branch) |
-
-Scripts and logs live together: `scripts/<module>/logs/`
-
-This covers **operational scripts of any language** — shell under `scripts/`, and R
-under `data-raw/` or `scripts/` that is run rather than exported. `region_run.R`,
-not `run_region.R`. Alphabetical listing then groups by the thing being operated
-on, which is what an operator scans for: they ask "what tooling exists for X?" far
-more often than "what verbs are available?".
-
-Exported package functions are **out of scope** — those follow their package's own
-prefix convention (`lnk_*`, `dft_*`), which is verb-position-agnostic.
-
-Worth checking for local contradictions when you touch a repo: a `data-raw/README.md`
-asserting verb-first outranks nothing, but it will be believed by the next reader.
-
-### Which logs to commit
-
-Logs are R&D evidence. **Split them on provenance, not on how many there are.**
-
-- **Evidence** (commit): output of an **intentional, dated run whose question you can
-  name**. One run that emits six files is one piece of evidence, not six pieces of
-  clutter. Committed to the **default branch** — git gives free versioning and
-  commit-provenance (the log sits next to the change that produced it), and committed
-  logs are discoverable cross-machine via the GitHub API without cloning.
-- **Debris** (gitignore): retries of a run you already have, aborted or offline attempts,
-  per-shard and per-watershed dumps, and iteration output nobody chose to produce. A
-  gitignored subdir (`logs/runs/`, `logs/archive/`) keeps it out of the repo.
-
-The test is **"can I say what question this run answered?"** If yes it is evidence, at
-any file count. If the honest answer is "it is what the pipeline emitted", it is debris,
-even if there is only one of them.
-
-**This replaced a count-based rule that nobody followed.** A file count was a proxy for the
-wrong thing: an intentional run that emits several files is the normal case, and the old
-binary had no category for it.
-
-Don't reach for S3 for text logs — git is the right home; external object storage only
-earns its place for large binaries. Logs that aren't committed to the default branch are
-invisible to other machines and to evidence tooling — so commit evidence logs **before**
-moving machines, or it's stranded.
-
-*13 lines of evidence for this rule are in `conventions/newgraph.md`.*
-
-#### One subdirectory per campaign
-
-A run producing several files goes in its own subdirectory named for the workload:
-`logs/<campaign>/`. `link/data-raw/logs/study_area_run/` already does this; the rule is
-documenting the practice rather than inventing one. The subdirectory is what lets an
-archive cite a whole run by prefix instead of listing files.
-
-Filenames follow `yyyymmdd_noun_verb-detail_target.ext`. Where one day carries several
-runs, a sequence segment disambiguates — `20260413_01_compare_bcfishpass_baseline.txt`,
-already the pattern in `link/data-raw/logs/`.
-A log written on a feature branch carries the branch's issue as `i<N>` right after the date
-(`20261118_i21_recovery_run_occupancy.txt`): a `detail` or `target` naming the purpose still
-collided when two branches logged one purpose on one day, and `i21` cannot
-read as the `01` sequence segment. A README's cutover line records the date it began.
-
-#### The directory carries a README, and it names the cutover date
-
-One file, written once, in each run-log directory. Three things:
-
-1. **What produced these** — the script or workload, so a reader is not reverse-engineering it from filenames.
-2. **What the filename pattern means** — each segment.
-3. **That they are retained as contemporaneous evidence of measurement runs**, not accumulated by accident. Without this line a directory called `logs` reads as debris and the next tidy-up gitignores it.
-
-Then the load-bearing line: **the date the naming convention changed in this directory.**
-
-Naming drifts, and converging retroactively is the wrong trade — renaming tracked files
-breaks the filename-to-commit link that makes a log evidence at all, and stales every
-prefix already cited in a PR or an archive README. So convergence is forward-only, and
-the cutover date is what keeps that legible:
-
-```markdown
-Naming: `yyyymmdd_noun_verb-detail_target.ext` from 2026-08-31.
-Files dated before that use `yyyymmdd_HHMMSS_<part>.ext`; they are not being renamed.
-```
-
-The test for that line is that a reader can decide which pattern a file follows **from
-its date alone**, without inspecting neighbouring files. Two patterns coexisting with a
-stated boundary is a documented history. Two coexisting silently is rot.
-
-## QGIS map themes: name one theme, and verify that the layer draws
-
-A map theme (`<visibility-preset>`) stores two things: a list of layers, each with a
-`visible` flag, and the state of each group, keyed by path, in `<checked-group-nodes>`.
-A layer draws in a theme only when it is in that list **and** every group on its path is
-checked in that theme. Promoted from rtj's `CLAUDE.md` on 2026-10-09.
-
-**How to apply:**
-
-- **Name the one theme a layer belongs in.** Write `rfp_qgs_raster_add(themes = "<theme>")`,
-  and never `"all"` for a layer that should not be everywhere. To repair a project that
-  already carries unwanted entries, remove them. `restyle = TRUE` replaces only
-  `<maplayer>` and leaves themes alone, so the add path cannot fix them.
-- **Do not rely on `visible="0"` to keep a layer off.** Mobile honours it (measured on a
-  device), yet one batch of entries showed anyway, unexplained. On desktop, switching to a
-  theme that checks the layer's group draws the entry and rewrites it to on, and a save carries
-  that to every device. Inside a theme, `visible="0"` is ordinary serialization, not a defect.
-- **Verify the layer's presence and its group path, never `visible` alone.** A layer in the
-  theme, `visible="1"` and checked in the tree can still draw nothing, because a parent group
-  is missing from that theme's `checked-group-nodes`: it is buried. `rfp_qgs_theme_unbury()`
-  reports buried layers whatever the cause and repairs them with `dry_run = FALSE`. Since rfp#358 rfp's writers
-  tick the group path for a `visible = TRUE` add in themes that record group state (`rfp_qgs_theme_layer_add()` only with
-  `check_groups = TRUE`, default `FALSE`); a `visible = FALSE` add ticks nothing, and hand edits still bury
-  layers. rtj's `stac_raster-verify.R` checks presence and `visible`, not the group path.
-- **Draw order is set by the tree, not by the call.** `position = "top"` means the top of the
-  layer's own group; where that group sits decides what draws over what.
-- **When a change lands in two projects, compare them.** What differs is the property nobody
-  specified; compare a theme that renders nothing on device against sibling projects first.
-
-*17 lines of evidence for this rule are in `conventions/newgraph.md`.*
-
-## Projects vs Milestones
-
-- **Projects** = daily cross-repo tracking (always add to relevant project)
-- **Milestones** = iteration boundaries (only for release/claim prep)
-- Don't double-track unless there's a reason
-
-| Content | Project |
-|---------|---------|
-| R&D, experiments, SRED-related | **SRED R&D Tracking (#8)** |
-| Data storage, sqlite, postgres, pipelines | **Data Architecture (#9)** |
-| Fish passage field/reporting | **Fish Passage 2025 (#6)** |
-| Restoration planning | **Aquatic Restoration Planning (#5)** |
-| QGIS, Mergin, field forms | **Collaborative GIS (#3)** |
-
-
 # pkgdown Publishing
 
 What a pkgdown deploy puts on the public internet, and the two ways that has
@@ -3956,72 +3445,6 @@ Make every README figure of the package's output from a committed script that ru
 
 ### Leave out what another file already keeps
 Leave out roadmaps, changelogs, function tables, version strings in prose, counts of published things, and internal hosts or private repos, because each is kept elsewhere and goes stale in a README.
-
-
-# SRED Conventions
-
-How SR&ED tracking integrates with New Graph Environment's development workflows.
-
-## The Claim: One Project
-
-All SRED-eligible work across NGE falls under a **single continuous project**:
-
-> **Dynamic GIS-based Data Processing and Reporting Framework**
-
-- **Field:** Software Engineering (2.02.09)
-- **Start date:** May 2022
-- **Fiscal year:** May 1 – April 30
-- **Consultant:** Boast Capital (prepares final technical report)
-
-**Do not fragment work into separate claims.** Each fiscal year's work is structured as iterations within this one project. Internal tracking (experiment numbers in `sred`) maps to iterations — Boast assembles the final narrative.
-
-## Tagging Work for SRED
-
-### PRs (single enforcement point)
-
-SRED cross-references (`Relates to NewGraphEnvironment/sred#N`) go in **PR body templates only** — not in issue bodies, commit messages, or any other surface. The `/gh-pr-push` skill is the single enforcement point. PRs aggregate commits and are the merge unit, so per-issue and per-commit SRED tags only add noise.
-
-### Time entries (rolex)
-
-Tag hours with `sred_ref` field linking to the relevant `sred` issue number.
-
-## Where the evidence lives
-
-Tagging says *which claim* work belongs to. It does not preserve the thing a claim is
-made of — the chain from an uncertainty, through a measurement, to what changed. Three
-conventions hold that, and they are the ones to reach for when a run produces a number:
-
-- **`planning.md`, "The archive README is the measurement record."** The PWF archive
-  carries `Measurement` (numbers, units, what changed because of them) and `Evidence`
-  (a log prefix). Wrong turns stay in — a diagnosis made, retracted, then confirmed by
-  measurement is what systematic investigation looks like, and it is the part a
-  sanitised summary destroys.
-- **`newgraph.md`, "Which logs to commit."** Run logs are evidence when you can name
-  the question the run answered, at any file count. They are committed to the default
-  branch, grouped one subdirectory per campaign, so the archive can cite them.
-- **`planning.md`, "`research/` — what is known, outliving the issue that found it."**
-  The verdict layer: one topic file per settled finding, revised in place so `git log`
-  is its dated history, its header naming what produced it and which issues it came
-  from. The archive is the story of one issue; this is what is known afterwards.
-
-None of the three needs a separate SRED artifact. Boast assembles the narrative from what the
-work already left behind, which is the argument for leaving it behind in a findable
-shape rather than writing a report nobody reads.
-
-## What Qualifies as SRED
-
-**Eligible (systematic investigation to overcome technological uncertainty):**
-- Building tools/functions that don't exist in standard practice
-- Prototyping new integrations between systems (GIS ↔ reporting ↔ field collection)
-- Testing whether an approach works and documenting why it did/didn't
-- Iterating on failed approaches with new hypotheses
-
-**Not eligible:**
-- Standard configuration of known tools
-- Routine bug fixes in working systems
-- Writing reports using the framework (that's service delivery)
-
-**The test:** "Did we try something we weren't sure would work, and did we learn something from the attempt?" If yes, it's likely eligible.
 
 # Writing for the Reader
 Anything an outside reader sees answers their questions in their order and carries nothing that served only its authors.

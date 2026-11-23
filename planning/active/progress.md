@@ -10,11 +10,11 @@
 ### Resume
 
 ```
-Continue flick#21 from its parked PWF baseline. Repo ~/Projects/repo/flick, branch `21-going-public-release-readme-ecosystem-ro`,
+Continue flick#21 from its parked PWF baseline. Repo <worktree>, branch `21-going-public-release-readme-ecosystem-ro`,
 parked 2026-11-23 by `/planning-init flick#21 park review`, branched from origin/main at 41810ed.
 Run these in order, and stop at the first that fails; each failure means what it says:
 
-cd ~/Projects/repo/flick && git fetch -q origin
+cd <worktree> && git fetch -q origin
 git worktree list | grep -F '[21-going-public-release-readme-ecosystem-ro]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
 git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../flick-21 21-going-public-release-readme-ecosystem-ro and cd there
 git checkout 21-going-public-release-readme-ecosystem-ro   # fails: the branch is not on origin
@@ -35,7 +35,7 @@ Nothing printed means the plan stands.
 One exception: anything task_plan.md lists under its "## Open decisions" heading is not
 settled. Ask me each before the phase that needs it, move it to the decisions once I
 answer, and write a fork you meet yourself under that same heading.
-Where ~/Projects/repo/<private>/skills/_shared/coordinator_lease.sh ledger holds a
+Where <conventions repo>/skills/_shared/coordinator_lease.sh ledger holds a
 `decisions:flick#21` note, its newest one dated 2026-11-23 UTC or later holds my answers
 (a row's first column is epoch seconds: read it in UTC), joined by " | ": each is a
 decision's number, its first words and my option. Record each under the decisions and do
@@ -44,3 +44,9 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-11-23
+
+- Resumed: nothing moved on main since the park; the owner's two decisions (ledger note dated
+  2026-11-23 16:30Z, and #21's `## Decisions`) recorded in `task_plan.md`.
+- Swept the tracked files; hits and method in `findings.md`, "Phase 1".

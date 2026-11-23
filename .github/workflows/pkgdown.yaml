@@ -24,7 +24,6 @@ jobs:
     uses: NewGraphEnvironment/flows/.github/workflows/r-pkgdown.yaml@v1
     with:
       # Build and check only. flick stays private until it is proven reliable, abstract and
-      # robust (owner, 2026-11-15), and Pages from a private repo is public ([private repo]
-      # conventions/pkgdown-publishing.md). When it goes public: set this to true, give the
+      # robust (owner, 2026-11-15), and Pages from a private repo is public. When it goes public: set this to true, give the
       # job `permissions: contents: write`, and serve Pages from the gh-pages branch.
       deploy: false

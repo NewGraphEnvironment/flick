@@ -69,7 +69,7 @@ The column that is covered but whose test cannot see the fix is `problem` (findi
   - Probe (macOS or Linux):
 
     ```r
-    pkgload::load_all("~/Projects/repo/flick-4")
+    pkgload::load_all("<worktree>")
     t <- tempfile(); src <- system.file("testdata","photos","site_a","IMG_0002.JPG", package="flick")
     dir.create(file.path(t,"root","site"), recursive=TRUE); dir.create(file.path(t,"other","site"), recursive=TRUE)
     dir.create(file.path(t,"other","deep"))

@@ -10,13 +10,13 @@
 ## Checks run
 
 - **Round 1's fix (3106b5d, CLAUDE.md above the marker)**, checked against its sources:
-  - a private issue body (fetched today): the lifecycle "**probably** belongs in `[private repo]`" and is filed in [private repo] "deliberately … Say the word and it moves". The new wording "a private issue proposes the move-off-Mergin lifecycle (move, verify before delete, record where each photo went) go there too" matches. The three named steps ("Verify before delete", "Record the move", move) are in its sketch.
-  - `photo_index()` on [private repo] origin/main (`scripts/gis/mergin_data-harvest.R`): `split(seq_along(paths), tolower(basename(paths)))`, lookup `index[[tolower(basename(ref))]]`. No checksum anywhere. "matches photos by lowercased basename today" holds.
-  - "a private issue's first piece": `photo_index()` was first written for a private issue (276135d). [private repo] PR #286, merged, rewrote it for "#282, #284": it indexes archive roots and reports `project`/`archive`/`absent`, which is #284's piece 1. The present resolver is #284's first piece as shipped, so the parenthetical holds.
+  - the photo-lifecycle issue body (fetched today): the lifecycle "**probably** belongs in our storage package" and is filed in our trip-reporting repo "deliberately … Say the word and it moves". The new wording "the photo-lifecycle issue proposes the move-off-Mergin lifecycle (move, verify before delete, record where each photo went) go there too" matches. The three named steps ("Verify before delete", "Record the move", move) are in its sketch.
+  - `photo_index()` on our trip-reporting repo origin/main (`scripts/gis/mergin_data-harvest.R`): `split(seq_along(paths), tolower(basename(paths)))`, lookup `index[[tolower(basename(ref))]]`. No checksum anywhere. "matches photos by lowercased basename today" holds.
+  - "the photo-lifecycle issue's first piece": `photo_index()` was first written for the photo-manifest issue (276135d). A pull request in our trip-reporting repo, merged, rewrote it for "#282, #284": it indexes archive roots and reports `project`/`archive`/`absent`, which is #284's piece 1. The present resolver is #284's first piece as shipped, so the parenthetical holds.
   - "a resized copy sharing an original's basename defeats" it: the index is keyed by basename alone, and the dedupe (`f[!(f %in% paths)]`) is on full paths, so an original and a `photos_resized/` copy sharing a basename collide on one key (`n_match > 1`). Holds. #284's own sketch names the same hazard.
-  - "[private repo]'s registry row ([private repo] PR #883)": PR #883 is open on branch `flick-ecosystem-row`, touching `ecosystem.yml` and `README.md`. Its row carries the tagline verbatim. An open PR as the reference was accepted in conventions.md.
-  - "The tagline is written in seven places": DESCRIPTION Title and Description, the test literal, README, GitHub About ("Photos and their metadata, offline: organise, clean, check", PRIVATE), a private issue's flick row, and the PR #883 `ecosystem.yml` row. All seven agree.
-  - a private issue's line-66 row now says the same as CLAUDE.md about the resolver (basename today, checksum as the separator). The two no longer disagree, and neither says more than [private repo]'s code.
+  - "our conventions repository's registry row (its registry pull request)": The registry pull request is open on branch `flick-ecosystem-row`, touching `ecosystem.yml` and `README.md`. Its row carries the tagline verbatim. An open PR as the reference was accepted in conventions.md.
+  - "The tagline is written in seven places": DESCRIPTION Title and Description, the test literal, README, GitHub About ("Photos and their metadata, offline: organise, clean, check", PRIVATE), the package-boundaries umbrella's flick row, and the registry pull request's `ecosystem.yml` row. All seven agree.
+  - The package-boundaries umbrella's line-66 row now says the same as CLAUDE.md about the resolver (basename today, checksum as the separator). The two no longer disagree, and neither says more than our trip-reporting repo's code.
 - **flows `v1`**: still at e2f6fd3. The `r-citation-cff.yaml` recipe drops CRAN-namesake DOIs and takes `Config/DOI` (absent here). The caller's workflow-level `contents: write` is inherited by the called job. The caller sets no concurrency group, as the shared workflow asks.
 - **Re-read of the full contents of every changed file** at HEAD:
   - `.Rbuildignore` holds `^\.git$`, `^planning$`, `^dev$`, `^data-raw$`, `^\.claude$`, `^research$`, `^CITATION\.cff$` and `^pkgdown$`, with no comment lines.
@@ -28,4 +28,4 @@
 ## Findings
 
 ## Clean
-No issues found. Round 1's fix is accurate against a private issue's body and [private repo]'s `photo_index()` on origin/main. The code, the build configuration, the workflows and the citation files are unchanged since round 1 and remain clean.
+No issues found. Round 1's fix is accurate against the photo-lifecycle issue's body and our trip-reporting repo's `photo_index()` on origin/main. The code, the build configuration, the workflows and the citation files are unchanged since round 1 and remain clean.

@@ -16,30 +16,30 @@
   - The citation recipe drops any CRAN-namesake DOI. There is no CRAN `flick` anyway (404).
   - The caller sets no concurrency group of its own, as `r-citation-cff.yaml` asks.
   - pkgdown's default `allowed-pages` covers the root pages this site produces: index, authors, LICENSE, LICENSE-text and 404. NEWS goes to `news/`, and CLAUDE.md is removed before the build.
-- Compared with [private repo] `templates/` (origin/main):
+- Compared with our conventions repository `templates/` (origin/main):
   - `R-CMD-check.yaml` is identical.
   - `make_hexsticker.R` differs only by its `# nolint` comment.
   - `pkgdown.yaml` differs only by the intended `deploy: false` and the removed `contents: write`.
 - Checked CLAUDE.md (above the marker) against the repo and the issues it names:
-  - The [private repo] exports `trp_backend_dir`, `trp_backend_s3`, `trp_store_key` and `trp_form_photos` exist in [private repo]'s NAMESPACE.
-  - a private issue's body holds the tagline row, `ngr_s3_*` → [private repo], and the next-issue and wait-on-#542 rows.
-  - a private issue holds the images/detections seam.
+  - The our storage package exports `trp_backend_dir`, `trp_backend_s3`, `trp_store_key` and `trp_form_photos` exist in our storage package's NAMESPACE.
+  - the package-boundaries umbrella's body holds the tagline row, `ngr_s3_*` → our storage package, and the next-issue and wait-on-#542 rows.
+  - our detection package's names-and-boundaries issue holds the images/detections seam.
   - The GitHub About matches the tagline.
-  - [private repo] `conventions/readme.md` and `pkgdown-publishing.md` say what the comments cite them for.
+  - our conventions repository `conventions/readme.md` and `pkgdown-publishing.md` say what the comments cite them for.
 
 ## Findings
 
-- **[severity: fragile]** CLAUDE.md, "Boundary" section: the "Storage is [private repo]'s" bullet and the "Interface" bullet state two things about a private issue that neither its body nor [private repo]'s code supports.
-  - (1) "a private issue's resolver, which matches photos by checksum". [private repo]'s resolver is `photo_index()` in `scripts/gis/mergin_data-harvest.R` (origin/main). It indexes and resolves by **lowercased basename** (`split(seq_along(paths), tolower(basename(paths)))`; lookup `index[[tolower(basename(ref))]]`), and an ambiguity is reported as `n_match > 1`. No checksum is computed anywhere in it, and a private issue's body never mentions a checksum.
-  - (2) "a private issue puts the move-off-Mergin lifecycle there". The body says the lifecycle "**probably** belongs in `[private repo]`" and that it is being filed in [private repo] "deliberately … Say the word and it moves". So nothing has put it in [private repo] yet.
-  - The claims are copied from a private issue's row ("a private issue's resolver matches photos by checksum"). Two documents agreeing here corroborate nothing, because one was written from the other.
+- **[severity: fragile]** CLAUDE.md, "Boundary" section: the "Storage is our storage package's" bullet and the "Interface" bullet state two things about the photo-lifecycle issue that neither its body nor our trip-reporting repo's code supports.
+  - (1) "the photo-lifecycle issue's resolver, which matches photos by checksum". Our trip-reporting repo's resolver is `photo_index()` in `scripts/gis/mergin_data-harvest.R` (origin/main). It indexes and resolves by **lowercased basename** (`split(seq_along(paths), tolower(basename(paths)))`; lookup `index[[tolower(basename(ref))]]`), and an ambiguity is reported as `n_match > 1`. No checksum is computed anywhere in it, and the photo-lifecycle issue's body never mentions a checksum.
+  - (2) "the photo-lifecycle issue puts the move-off-Mergin lifecycle there". The body says the lifecycle "**probably** belongs in our storage package" and that it is being filed in our trip-reporting repo "deliberately … Say the word and it moves". So nothing has put it in our storage package yet.
+  - The claims are copied from the package-boundaries umbrella's row ("the photo-lifecycle issue's resolver matches photos by checksum"). Two documents agreeing here corroborate nothing, because one was written from the other.
   - Why it matters: this is the instruction text that guides flick's interface design. The sentence makes "a checksum and a path or store key are the seam" read as a match to an existing consumer, when the consumer matches by basename. The next session's boundary survey would design the seam against a resolver that does not exist.
-  - Fix: say "checksum" as the seam flick intends, not as what [private repo]'s resolver does today; or point at the planned resolver; or fix a private issue's row as well. Write the [private repo] lifecycle as proposed ("a private issue proposes [private repo] as its home").
+  - Fix: say "checksum" as the seam flick intends, not as what our trip-reporting repo's resolver does today; or point at the planned resolver; or fix the package-boundaries umbrella's row as well. Write our storage package lifecycle as proposed ("the photo-lifecycle issue proposes our storage package as its home").
   - **Rule:** code-check.md "A guard's scope, escape hatches, and remedies"
 
 ## Notes (not findings)
 
-- CLAUDE.md says "flick#1 built … [private repo]'s registry row". [private repo] origin/main's `ecosystem.yml` has no `flick` row yet. The row exists only as an **uncommitted** edit in the worktree `~/Projects/repo/soul-flick-row` (branch `flick-ecosystem-row`, not on the remote). The sentence becomes true only once that lands. The same goes for "the tagline is written in seven places": the seventh, `ecosystem.yml`, does not exist on main yet.
-- The pkgdown URL `https://newgraphenvironment.github.io/flick/` sits in DESCRIPTION `URL`, so cffr writes it into CITATION.cff `url` and into preferred-citation `url`. It also sits in `_pkgdown.yml`. Today it redirects to `www.newgraphenvironment.com/flick/` and returns 404, because deploy is off. So "Cite this repository" carries a dead link, while `inst/CITATION` takes the first URL (GitHub). The pattern is identical in [private repo] (private, same 404) and follows from the accepted deploy-off decision, so it is not flagged.
+- CLAUDE.md says "flick#1 built … our conventions repository's registry row". Our conventions repository origin/main's `ecosystem.yml` has no `flick` row yet. The row exists only as an **uncommitted** edit in the worktree `<conventions worktree>` (branch `flick-ecosystem-row`, not on the remote). The sentence becomes true only once that lands. The same goes for "the tagline is written in seven places": the seventh, `ecosystem.yml`, does not exist on main yet.
+- The pkgdown URL `https://newgraphenvironment.github.io/flick/` sits in DESCRIPTION `URL`, so cffr writes it into CITATION.cff `url` and into preferred-citation `url`. It also sits in `_pkgdown.yml`. Today it redirects to `www.newgraphenvironment.com/flick/` and returns 404, because deploy is off. So "Cite this repository" carries a dead link, while `inst/CITATION` takes the first URL (GitHub). The pattern is identical in our detection package (private, same 404) and follows from the accepted deploy-off decision, so it is not flagged.
 
 Verdict: one finding (a factual claim in CLAUDE.md). The code, the build configuration, the workflows and the citation files are otherwise clean.

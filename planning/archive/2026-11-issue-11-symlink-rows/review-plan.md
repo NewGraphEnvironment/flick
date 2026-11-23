@@ -2,7 +2,7 @@
 
 ## Review of the #11 plan (`planning/active/task_plan.md`) against the issue and the code
 
-The work moved while I reviewed it. Phase 2 is committed (4cf529f), Phase 3 is uncommitted in the working tree, crate#76 is staged in `~/Projects/repo/crate-76`, and `planning/active/review-crate76-round1.md` exists. I reviewed the plan and what has landed so far.
+The work moved while I reviewed it. Phase 2 is committed (4cf529f), Phase 3 is uncommitted in the working tree, crate#76 is staged in `<crate worktree>`, and `planning/active/review-crate76-round1.md` exists. I reviewed the plan and what has landed so far.
 
 ### Answers to the probe questions
 
@@ -96,8 +96,8 @@ The work moved while I reviewed it. Phase 2 is committed (4cf529f), Phase 3 is u
 - Update Decision 1 to say `Sys.readlink()` (with `fs::link_path()` as the fallback on Windows) so the plan matches the code.
 
 ### Critical Files for Implementation
-- ~/Projects/repo/flick-4/R/flk_check_duplicates.R
-- ~/Projects/repo/flick-4/R/flk_index_read.R
-- ~/Projects/repo/crate-76/inst/extdata/schemas/nge/photo_files.yaml
-- ~/Projects/repo/crate-76/decisions/nge/20261118_photo_files_symlink.md
-- ~/Projects/repo/flick-4/research/boundary.md
+- <worktree>/R/flk_check_duplicates.R
+- <worktree>/R/flk_index_read.R
+- <crate worktree>/inst/extdata/schemas/nge/photo_files.yaml
+- <crate worktree>/decisions/nge/20261118_photo_files_symlink.md
+- <worktree>/research/boundary.md

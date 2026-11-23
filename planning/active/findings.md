@@ -17,3 +17,26 @@ The owner wants flick public. Before the flip, each of these holds:
 
 The flip of the repo's visibility on GitHub, and deleting leaked revisions, are the owner's.
 
+
+## Phase 1: the tracked-file sweep (2026-11-23, tree at `0758145`)
+
+Scanners: `public_leak_scan` from our conventions repository's `filter_conventions.sh`, run over
+every tracked text file but `CLAUDE.md` (`/tmp` wrapper; flick removed from its private-repo list,
+since a reference to itself points nowhere private), and the bare-name grep in `CLAUDE.md`'s
+"Write for the day flick goes public", with the live private-repo list from `gh repo list`.
+
+- **flick's own name is on the scanner's private list**, so a first run reported 171 hits,
+  every URL to flick's own repo among them. Removed from the list, 50 remained.
+- **A trailing separator in the edited list made every `private_repo` scan exit 2**, loudly, so no
+  file was reported clean on a failed scan. Fixed with `paste -sd" "`.
+- **Hits, by file:** the #1 scaffold archive (9 files, 406 tokens of four private names, plus
+  local paths); local paths in the #4, #5, #11 and #13 archives; one `name#N` in the #5 archive's
+  `findings.md`; `dev/dev.R` (6 lines), `tests/testthat/test-flick-package.R:1`,
+  `.github/workflows/pkgdown.yaml:27`; this branch's own resume block. Every "camera-trap"
+  line was checked to hold no other private name (none does).
+- **Rewrite:** a substitution table (each private repo to its description in words, each
+  cited issue to its subject, each path to a `<worktree>`-style placeholder), then the word
+  diff read for grammar and a dozen lines fixed by hand (foreign pull request numbers, a
+  sentence start, a test filename and an Rd filename carrying a private name).
+- **Re-run:** both scans return nothing outside `CLAUDE.md`, and no bare `#N` above flick's
+  own range remains.

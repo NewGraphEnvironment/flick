@@ -40,7 +40,7 @@
 - **[bug]** R/exiftool_read.R:44 — `i <- match(paths, res$SourceFile)` keys ExifTool's results
   on the path exactly as the caller wrote it. exiftoolr expands `~` before it calls ExifTool,
   so `SourceFile` comes back expanded and no row matches. Measured:
-  `flk_index_read("~/Projects/repo/flick-4/inst/testdata/photos/site_c")` gives `time_local`
+  `flk_index_read("<worktree>/inst/testdata/photos/site_c")` gives `time_local`
   NA and problem "ExifTool returned nothing for this file" for both photo.heic and photo.png.
   `exiftoolr::exif_read("~/.../photo.png")$SourceFile` is the absolute `/Users/...` path.
   Every non-JPEG under a `~` path therefore loses all its metadata, and the problem blames

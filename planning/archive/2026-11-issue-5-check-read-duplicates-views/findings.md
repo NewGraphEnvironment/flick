@@ -204,7 +204,7 @@ counts paths, joins one path written two ways from its text (`fs::path_norm()`, 
 lexical: it leaves a link and a missing path as written), and reports that as `same_path`
 (was `same_file`), only where the spellings share one checksum. A symbolic link to a file is
 a second path with its target's bytes, documented with a warning to check before deleting;
-recording links is the index's job, filed as #11 and attached to soul#605's
+recording links is the index's job, filed as #11 and attached to the package-boundaries umbrella's
 package-boundaries track. This removes round 4's findings 1 and 2, and rounds 2 and 3's
 context cases, with the read that caused them: a test now runs one row set from two working
 directories and after deleting the files, and gets one answer. Mutations: normalisation

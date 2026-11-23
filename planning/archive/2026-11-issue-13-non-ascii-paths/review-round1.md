@@ -22,4 +22,4 @@
 - Already on main, under `LC_ALL=C`: `fs::dir_info()` returns a non-ASCII entry as `<c3><a9>` with type `NA`. The walk then pushes `NA` into `closed`, and the `flick_unlisted` warning reads "0 directories could not be opened", because `sort()` drops the `NA`. Main and HEAD behave the same, so this diff did not cause it. It belongs with the follow-up already owed for byte-invalid names.
 - I re-measured the accepted tradeoff and it holds: under radix, a non-ASCII "unknown" string in a later `order()` key does not abort. I tried it after a tied first key, after a split first key, alone, and after an `NA`. `tools:::.check_packages_used_in_tests()` on HEAD reports nothing.
 
-/Users/airvine/Projects/repo/flick-4/planning/active/review-round1.md
+<worktree>/planning/active/review-round1.md

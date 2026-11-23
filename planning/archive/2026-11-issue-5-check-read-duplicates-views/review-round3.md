@@ -73,7 +73,7 @@ below sit.
   differs.
   - Probe (run here, output abridged):
     ```r
-    pkgload::load_all("/Users/airvine/Projects/repo/flick-4")
+    pkgload::load_all("<worktree>")
     src <- system.file("testdata", "photos", package = "flick")
     A <- tempfile("projA"); dir.create(A); file.copy(src, A, recursive = TRUE)
     card <- tempfile("card"); dir.create(card)
@@ -110,7 +110,7 @@ below sit.
   rows carry, though one file cannot have two checksums in one listing.
   - Probe (mocks fs's answer with the doubles it would return for ids 2^53 and 2^53 + 1):
     ```r
-    pkgload::load_all("/Users/airvine/Projects/repo/flick-4")
+    pkgload::load_all("<worktree>")
     sprintf("%.0f", c(2^53, 2^53 + 1))   # "9007199254740992" "9007199254740992"
     d <- tempfile(); dir.create(d); f <- file.path(d, c("a.jpg", "b.jpg"))
     writeLines("one", f[1]); writeLines("two", f[2])

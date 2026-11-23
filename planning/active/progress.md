@@ -60,3 +60,8 @@ mandate; the merge stays with me.
   (their names kept in private memory outside the repo), the pkgdown bullet in its
   post-deploy form, the "exempt until the flip" sentence gone. The one remaining scanner hit is
   flick's own name.
+
+## Phase 3, 2026-11-23
+
+- README to the convention's order (Learn more, Ecosystem, Data and methods added; the
+  private-install note dropped); pkgdown deploy on (`1ad2579`). Verification in `findings.md`.

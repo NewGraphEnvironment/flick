@@ -22,7 +22,7 @@
   - `pkgdown.yaml` differs only by the intended `deploy: false` and the removed `contents: write`.
 - Checked CLAUDE.md (above the marker) against the repo and the issues it names:
   - The our storage package exports `trp_backend_dir`, `trp_backend_s3`, `trp_store_key` and `trp_form_photos` exist in our storage package's NAMESPACE.
-  - the package-boundaries umbrella's body holds the tagline row, `ngr_s3_*` → our storage package, and the next-issue and wait-on-#542 rows.
+  - the package-boundaries umbrella's body holds the tagline row, `ngr_s3_*` → our storage package, and the next-issue and wait-on-the-photo-storage-convention rows.
   - our detection package's names-and-boundaries issue holds the images/detections seam.
   - The GitHub About matches the tagline.
   - our conventions repository `conventions/readme.md` and `pkgdown-publishing.md` say what the comments cite them for.

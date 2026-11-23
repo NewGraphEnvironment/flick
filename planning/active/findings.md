@@ -38,8 +38,11 @@ since a reference to itself points nowhere private), and the bare-name grep in `
   cited issue to its subject, each path to a `<worktree>`-style placeholder), then the word
   diff read for grammar and a dozen lines fixed by hand (foreign pull request numbers, a
   sentence start, a test filename and an Rd filename carrying a private name).
-- **Re-run:** both scans return nothing outside `CLAUDE.md`, and no bare `#N` above flick's
-  own range remains.
+- **Re-run:** both scans return nothing outside `CLAUDE.md`. A bare `#N` left from a private
+  repo was not caught by either scan: code-check round 1 found five in the #1 archive (the
+  sweep had removed the repo name and left its number, which then reads as a flick issue),
+  fixed, and a grep for `#N` of three or more digits, or 30 to 99, then reads only crate's
+  and flick's own.
 
 ## Phase 3: README and site (2026-11-23, at `1ad2579`)
 

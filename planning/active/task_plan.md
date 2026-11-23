@@ -16,7 +16,48 @@ deleting leaked revisions are the owner's.
 
 No plan gate in this pane: a `park review` dispatched by the coordinator, whose plan gate is at
 the resume. These are mechanism choices (a promoted class); the real forks are under
-`## Owner's decisions (2026-11-23)
+`## Open decisions`. A Plan review ran before the baseline (`review-plan.md`); what it changed
+is marked "(review)".
+
+- **Every text this branch writes is public-safe from its first commit**: these planning files,
+  commit messages and the PR body. A private neighbour is described in words, never named:
+  our conventions repository, our storage package, our trip-reporting repo, our detection
+  package, our private memory. The R&D tracking line `/gh-pr-push` writes is the one exception. (review B4, G8)
+- **The tree is scrubbed in place, `planning/archive/` included**, as `CLAUDE.md`'s flip steps
+  say. Each changed line is rewritten whole, so no `name#N` survives on it; numbers, verdicts
+  and wrong turns stay, since the archive READMEs are the measurement record. (review G5)
+- **"camera-trap media" is not a hit.** It is a role key read by `data-raw/dependencies_*.R`,
+  `dependencies_tables.py` and `research/dependencies.md`'s table markers; the CSVs, the
+  `dependencies_measure` log, `research/` and `dependencies_tables.py` are not touched. (review B2)
+- **The sweep uses our conventions repository's scanners**, not a hand grep: `public_leak_scan`
+  (in `filter_conventions.sh`, hosts and private names), `private_refs.sh . origin/main HEAD`,
+  and `check_public_render.sh --above CLAUDE.md` / `--file CLAUDE.md`. Below the marker is
+  generated text: a hit there is fixed at its source, never in place. (review B3, G4)
+- **`.claude/visibility` becomes `pre-public` through `/claude-md-init --pre-public`**, committed
+  together with `CLAUDE.md` (its step 8 commits `CLAUDE.md` alone). (review G1)
+- **`CLAUDE.md` above the marker is rewritten to the public standard here.** The sentences that
+  stop being true go: "This file is exempt until the flip rewrites it" and the pkgdown bullet's
+  "never deploys" and its "When flick goes public" steps, written once in their post-deploy form.
+  What a session needs about private neighbours moves to private memory outside the repo. (review G10, O3)
+- **The release is v0.1.0, bumped in the branch**: `DESCRIPTION` `Version: 0.1.0` and its
+  `Date`, NEWS heading `# flick 0.1.0`. `/gh-pr-merge` cuts no tag for a never-released dev
+  version, and tags a bump that landed in the merge. (review B1)
+- **README follows the README convention's full order**: Installation, example, Learn more
+  (pkgdown site and reference), Ecosystem (rendered by the registry's `render --readme
+  --member flick`), Data and methods it builds on (crate, ExifTool), Citation, License. (review S1)
+- **pkgdown deploy turns on at merge** (`deploy: true`, job `permissions: contents: write`);
+  the shared workflow removes `CLAUDE.md`, deploys `docs` to `gh-pages` with `clean: true` on
+  any non-PR event. Never dispatch it from the branch. (review A4)
+- **The ecosystem row needs no edit for visibility**: the registry reads it from GitHub.
+  `showcase`, `paragraph` and `readme: true` are the owner's PR after the flip.
+- Measured at planning (2026-11-22, `41810ed`): real hits in the tree are
+  `tests/testthat/test-flick-package.R:1`, `dev/dev.R` (6 lines),
+  `.github/workflows/pkgdown.yaml:27`, the 9 files of the #1 scaffold archive, the #5 archive
+  `findings.md:207`, and these planning files; local `/Users/` paths are in 5 archives (#1, #4,
+  #5, #11, #13). 15 of 127 commit messages name a private repo. 14 issues and 7 PRs. crate and
+  flows are public.
+
+## Owner's decisions (2026-11-23)
 
 The owner answered both open decisions at the plan gate and said build it (also in #21's
 `## Decisions`):
@@ -29,7 +70,17 @@ The owner answered both open decisions at the plan gate and said build it (also 
 
 ## Open decisions
 
-None.
+3. **Old commits stay reachable through pull-request refs** (code-check round 1, found
+   2026-11-23). GitHub keeps a read-only `refs/pull/N/head` for every merged PR (#2, #9,
+   #10, #12, #16, #18, #20, and this branch's PR), so after decision 1's rewrite and
+   force-push, every pre-rewrite commit stays reachable at `/pull/N/commits` and
+   `/commit/<sha>` once the repo is public: the 24 `internal` versions of `CLAUDE.md`, three
+   host names, the home-path lines, and the 15 messages naming a private repo. This branch's
+   own baseline commit adds local paths to that set (they are rewritten in its tip).
+   Options: **(a) recommended:** before the flip, ask GitHub Support to remove the PR refs
+   and cached views after the rewrite; (b) decision 1's option (c) instead: publish a fresh
+   repository from one root commit, keeping the full history private; (c) accept the
+   exposure. Needed before the flip, not before this PR's merge.
 
 ## Phase 1: Sweep tracked files
 

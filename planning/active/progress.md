@@ -65,3 +65,8 @@ mandate; the merge stays with me.
 
 - README to the convention's order (Learn more, Ecosystem, Data and methods added; the
   private-install note dropped); pkgdown deploy on (`1ad2579`). Verification in `findings.md`.
+
+## Phase 4, 2026-11-23
+
+- GitHub text swept; the bodies of #1, PR #2 and #21 rewritten; six earlier revisions listed
+  for the owner in `findings.md`, with the history counts for the rewrite.

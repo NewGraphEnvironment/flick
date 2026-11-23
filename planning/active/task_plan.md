@@ -56,12 +56,12 @@ None.
 
 ## Phase 3: README and pkgdown
 
-- [ ] README in the full order (Decided); drop the private-repo/`GITHUB_PAT` note; tagline untouched
-- [ ] Run the README's two chunks by hand against the installed branch and compare the output
-- [ ] `.github/workflows/pkgdown.yaml`: `deploy: true`, job `permissions: contents: write`
-- [ ] `pkgdown::check_pkgdown()`; build from `git archive HEAD` in a temp dir with `CLAUDE.md`
+- [x] README in the full order (Decided); drop the private-repo/`GITHUB_PAT` note; tagline untouched
+- [x] Run the README's two chunks by hand against the installed branch and compare the output
+- [x] `.github/workflows/pkgdown.yaml`: `deploy: true`, job `permissions: contents: write`
+- [x] `pkgdown::check_pkgdown()`; build from `git archive HEAD` in a temp dir with `CLAUDE.md`
       removed, run the shared workflow's allowed-pages loop on it, and scan `search.json`
-- [ ] `check_public_render.sh --above CLAUDE.md` again
+- [x] `check_public_render.sh --above CLAUDE.md` again
 
 ## Phase 4: GitHub text sweep
 

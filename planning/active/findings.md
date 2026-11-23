@@ -40,3 +40,19 @@ since a reference to itself points nowhere private), and the bare-name grep in `
   sentence start, a test filename and an Rd filename carrying a private name).
 - **Re-run:** both scans return nothing outside `CLAUDE.md`, and no bare `#N` above flick's
   own range remains.
+
+## Phase 3: README and site (2026-11-23, at `1ad2579`)
+
+- **README chunks, run against the branch installed to a scratch library:** the ten JPEG and
+  unreadable rows and their checks match the README exactly. This machine has neither ExifTool
+  nor exiftoolr, so `photo.heic` and `photo.png` come back with no metadata and a
+  "metadata not read: … is read through ExifTool" check row each; the README's output is the
+  one with ExifTool present, and its text already says those two rows need it. Not installed
+  here: a machine change outside this issue.
+- **Site built from `git archive HEAD`, `CLAUDE.md` removed** (as the shared workflow does):
+  `check_pkgdown()` clean; the shared workflow's allowed-pages loop, with its default list,
+  passes, and reports `CLAUDE` when a `CLAUDE.html` is planted; `search.json` and `llms.txt`
+  carry no `CLAUDE` and `public_leak_scan` finds nothing in them or `index.html`. Every link
+  on the home page is public.
+- The Ecosystem block was rendered with the registry's `render --readme --member flick`;
+  every row is public.

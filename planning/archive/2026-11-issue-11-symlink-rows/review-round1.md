@@ -98,4 +98,4 @@ is an unexecuted claim; executed over its population, the claim fails).
 - With `ignore_case`, a link keeps its `same_name` membership as documented.
 - The `same_bytes` detail counts each link once, however many ways its path is written.
 
-~/Projects/repo/flick-4/planning/active/review-round1.md
+<worktree>/planning/active/review-round1.md

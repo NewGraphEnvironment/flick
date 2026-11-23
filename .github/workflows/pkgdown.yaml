@@ -1,4 +1,4 @@
-# Build the pkgdown site and check it. Deploy is off while the repo is private (below).
+# Build the pkgdown site, check it, and deploy it from main to the gh-pages branch.
 #
 # The job is New Graph Environment's shared workflow, so a runner, a timeout or a step
 # changes in one place: https://github.com/NewGraphEnvironment/flows
@@ -19,12 +19,11 @@ permissions: read-all
 
 jobs:
   pkgdown:
-    # No `contents: write` while deploy is off: the build writes nothing, so the token
-    # stays read-only and cannot push a branch even if the deploy gate changed.
+    # The deploy pushes gh-pages, so this job alone gets `contents: write`; the shared
+    # workflow deploys only on an event that is not a pull request.
+    permissions:
+      contents: write
     uses: NewGraphEnvironment/flows/.github/workflows/r-pkgdown.yaml@v1
     with:
-      # Build and check only. flick stays private until it is proven reliable, abstract and
-      # robust (owner, 2026-11-15), and Pages from a private repo is public ([private repo]
-      # conventions/pkgdown-publishing.md). When it goes public: set this to true, give the
-      # job `permissions: contents: write`, and serve Pages from the gh-pages branch.
-      deploy: false
+      # flick is public (owner, 2026-11-23); Pages serves the gh-pages branch at its root.
+      deploy: true

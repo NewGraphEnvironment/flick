@@ -108,4 +108,4 @@ Places checked that hold:
   any other trailing text, rather than dropping it.
   - **Rule:** code-check-spatial.md "A reader that accepts a UTC offset may not be applying it"
 
-~/Projects/repo/flick-4/planning/active/review-round3.md
+<worktree>/planning/active/review-round3.md

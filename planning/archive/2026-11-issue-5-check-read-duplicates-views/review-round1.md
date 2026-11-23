@@ -38,7 +38,7 @@ and `R/flk_index_read.R`, `R/flk_index_link.R` and `R/crate.R` for context. Full
   appear as separate files in `flk_check_views()`'s `paths`. Nothing in the roxygen mentions links.
   Probe (run read-only against the repo):
   ```r
-  pkgload::load_all("~/Projects/repo/flick-4")
+  pkgload::load_all("<worktree>")
   d <- tempfile(); dir.create(d); dir.create(file.path(d, "selected"))
   file.copy(system.file("testdata", "photos", "site_a", "IMG_0002.JPG", package = "flick"),
             file.path(d, "a.jpg"))
@@ -67,7 +67,7 @@ and `R/flk_index_read.R`, `R/flk_index_link.R` and `R/crate.R` for context. Full
   `view`", and crate's `photo_links` legitimately repeats those three columns for one photo linked
   from two form records (`record_id` differs):
   ```r
-  pkgload::load_all("~/Projects/repo/flick-4")
+  pkgload::load_all("<worktree>")
   photos <- system.file("testdata", "photos", package = "flick")
   x <- flk_index_read(photos, ext = "jpg")
   rule <- data.frame(path = file.path(photos, "site_a/IMG_0001.JPG"), site = "site_a", view = "upstream")

@@ -73,7 +73,7 @@ read as a real value: `""` taken as a checksum, an id `x` contradicts taken as a
     size check would also have caught it.
   - **Probes** (scratch scripts `r4/p1.R` and `r4/p2.R`):
     ```r
-    pkgload::load_all("~/Projects/repo/flick-4")
+    pkgload::load_all("<worktree>")
     td <- tempfile(); A <- file.path(td, "A"); B <- file.path(td, "B")
     for (d in c(A, B)) for (s in c("a", "b")) dir.create(file.path(d, s), recursive = TRUE)
     writeBin(as.raw(1:10), file.path(A, "a/IMG.jpg")); writeBin(as.raw(11:30), file.path(A, "b/IMG.jpg"))

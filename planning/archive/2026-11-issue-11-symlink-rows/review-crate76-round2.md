@@ -1,6 +1,6 @@
 # Review: crate#76 `photo_files.symlink`, round 2
 
-Worktree: ~/Projects/repo/crate-76, staged diff (`git diff --cached`), 2026-11-18.
+Worktree: <crate worktree>, staged diff (`git diff --cached`), 2026-11-18.
 
 ## Checklist read
 

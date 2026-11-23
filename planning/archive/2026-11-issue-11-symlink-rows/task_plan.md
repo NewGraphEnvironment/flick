@@ -42,7 +42,7 @@ During #5's review the check read the disk at check time to tell them apart, and
 ## Phase 1: crate: `symlink` in `photo_files` (public repo: no private names)
 
 - [x] File the crate issue (draft below): crate#76; search found only crate#68 open on `photo_files`
-- [x] Branch in `~/Projects/repo/crate`: add optional `symlink` (string) to
+- [x] Branch in `<crate checkout>`: add optional `symlink` (string) to
       `inst/extdata/schemas/nge/photo_files.yaml` after `derived_from`, with notes and `'null'`
       (below), and a sentence in the table description
 - [x] Test in `tests/testthat/test-crt_photo.R`: a frame with `symlink` conforms, typed

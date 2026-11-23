@@ -1,7 +1,7 @@
 Package: flick
 Title: Photos and Their Metadata, Offline: Organise, Clean, Check
-Version: 0.0.0.9000
-Date: 2026-11-15
+Version: 0.1.0
+Date: 2026-11-23
 Authors@R: c(
     person("Allan", "Irvine", , "al@newgraphenvironment.com", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-3495-2128",

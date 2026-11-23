@@ -65,18 +65,18 @@ None.
 
 ## Phase 4: GitHub text sweep
 
-- [ ] Scan all 14 issues and 7 PRs: titles, bodies, comments, `RenamedTitleEvent` titles, for
+- [x] Scan all 14 issues and 7 PRs: titles, bodies, comments, `RenamedTitleEvent` titles, for
       private names, hosts (the two Macs' short names included), paths and client or project identifiers;
       leave the R&D tracking line in PR bodies (review G2)
-- [ ] Rewrite each current hit, this issue's body included (it names our conventions repository)
-- [ ] List each earlier revision (GraphQL `userContentEdits`) and leaked title that carries a hit,
+- [x] Rewrite each current hit, this issue's body included (it names our conventions repository)
+- [x] List each earlier revision (GraphQL `userContentEdits`) and leaked title that carries a hit,
       for the owner to delete in the web UI
-- [ ] History evidence for the history rewrite (decision 1): hosts, credentials and client identifiers in
+- [x] History evidence for the history rewrite (decision 1): hosts, credentials and client identifiers in
       `git log -p --all`, as counts
 
 ## Phase 5: Verify and open the PR
 
-- [ ] `DESCRIPTION` to 0.1.0 and its Date, NEWS heading `# flick 0.1.0` with a bullet true at
+- [x] `DESCRIPTION` to 0.1.0 and its Date, NEWS heading `# flick 0.1.0` with a bullet true at
       release (a pkgdown site; installable once the repo is public) (review B1, G9)
 - [ ] `devtools::test()`, `lintr::lint_package()` (no new lint), `devtools::check()` clean
 - [ ] `private_refs.sh . origin/main HEAD` and `public_leak_scan` clean over the branch

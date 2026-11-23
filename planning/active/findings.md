@@ -56,3 +56,30 @@ since a reference to itself points nowhere private), and the bare-name grep in `
   on the home page is public.
 - The Ecosystem block was rendered with the registry's `render --readme --member flick`;
   every row is public.
+
+## Phase 4: GitHub text (2026-11-23)
+
+Dumped every issue and PR, #1 to #21 (14 issues, 7 PRs): title, body, comments, review
+comments, every `userContentEdits` revision, `RenamedTitleEvent` titles, and each PR's commit
+messages (GraphQL, `/tmp` script). Scanned with `public_leak_scan` and the bare-name grep.
+
+- **Current text:** hits only in the bodies of #1, PR #2 and #21 (private repo names, private
+  issue and PR numbers). Each rewritten in words, re-read before the edit to confirm it had
+  not moved, and read back after. The R&D tracking line in PRs #9, #10, #12, #16, #18 and #20 is
+  the one pointer the rule allows and stays. No comment, review comment or title carries a hit;
+  no host, local path or client identifier appears anywhere.
+- **Earlier revisions carrying a private repo name, for the owner to delete** (the web UI's
+  "edited" menu on each body; the API cannot):
+
+| item | revision (`editedAt`) |
+|---|---|
+| #1 body | 2026-11-15T21:34:07Z, 2026-11-16T00:30:43Z |
+| PR #2 body | 2026-11-16T00:11:49Z, 2026-11-16T00:14:52Z |
+| #21 body | 2026-11-23T06:32:41Z, 2026-11-23T16:31:24Z |
+
+  No renamed title carries one.
+- **Git history, for the rewrite (decision 1), on `origin/main`:** 127 commits; 15 messages
+  name a private repo; all 24 committed versions of `CLAUDE.md` were built `internal` (each
+  carries the R&D-claim conventions heading); three host names (6, 3 and 3 diff lines) and 59
+  lines with a home path. No credential-shaped line and no client or project slug.
+- `diff` in this shell is a function, not the binary: `cmp` was used to compare bodies.

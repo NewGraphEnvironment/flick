@@ -13,8 +13,8 @@ source("data-raw/make_hexsticker.R")
 # 3. CI: .github/workflows/R-CMD-check.yaml copied from our shared package templates.
 
 # 4. Documentation site: _pkgdown.yml (bootstrap 5; url set because check_pkgdown() requires
-#    it), and .github/workflows/pkgdown.yaml copied from the sibling, with `deploy: false` and no
-#    `contents: write`. The repo stays private, and Pages from a private repo is public.
+#    it), and .github/workflows/pkgdown.yaml copied from the sibling. It deployed nothing while
+#    the repo was private; #21 turned the deploy on, with `contents: write` for that job.
 #    Favicons are built once and committed, so no site build fetches them again.
 pkgdown::build_favicons()
 

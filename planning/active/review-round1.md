@@ -11,8 +11,8 @@
 ## What was checked and held
 
 - `git grep -iwE` over the tree (CLAUDE.md excluded) with the live private list (80 repos, flick and
-  common-word names `mm [private repo] [private repo] [private repo] [private repo] [private repo] [private repo] [private repo] [private repo]` handled separately): no
-  private repo name; no `~`, `~/Projects`, host names. Every
+  private names that are also common words handled separately): no
+  private repo name; no home path, local project path or host name. Every
   `name#N` left is `flick#`, `crate#` or `fs#` (public). Every repo the README, CLAUDE.md and
   archives name (link, fresh, wet, flooded, drift, fly, cd, knowledge, floodplains, crate,
   stac_floodplains_bc, flows, bag, fpr, ngr, spacehakr, xciter) reads `public`.
@@ -34,7 +34,7 @@
   `/pull/N/commits` and `/commit/<sha>` once the repo is public: the 24 `internal` CLAUDE.md
   blobs (R&D-claim conventions), the three host names, the 59 home-path lines and the 15 commit
   messages findings.md counts. This branch adds one more: its baseline commit `0758145` writes
-  `~/Projects/repo/flick` and `~/Projects/repo/<private>/skills/_shared/coordinator_lease.sh` into
+  `<worktree>` and `<conventions repo>/skills/_shared/coordinator_lease.sh` into
   `planning/active/progress.md` (rewritten later, but the blob is in history, and outside the
   origin/main counts in findings.md "Phase 4"). The plan, as recorded, would report the history
   clean while it is still published. Removing PR refs and cached views needs GitHub Support, or
@@ -43,10 +43,10 @@
   - **Rule:** code-check.md "Written data outlives the fix"
 
 - **[severity: fragile]** Bare private issue numbers survive the sweep with only the repo name
-  removed: planning/archive/2026-11-issue-1-scaffold/review-round2.md:15 (`"#282, #284"`,
-  `#284's` twice), :16 (`#284's`), review-round4.md:66 (`added in #282`), review-plan.md:178
-  (`Our conventions repository's #551`). They are a private repo's issue numbers and now read as
-  flick's own #282/#284/#551 (on GitHub a bare `#N` in a rendered file view is not linked, but in
+  removed: planning/archive/2026-11-issue-1-scaffold/review-round2.md:15 (two numbers, one
+  of them twice more), :16 (one), review-round4.md:66 (one), review-plan.md:178
+  (one). They are a private repo's issue numbers and now read as
+  flick's own issue numbers (on GitHub a bare `#N` in a rendered file view is not linked, but in
   any issue/PR text copied from it it would link the wrong repo). findings.md "Phase 1" says
   "no bare `#N` above flick's own range remains", which is false for these four lines, so the
   sweep's re-run reported clean on content it does not match.
@@ -70,8 +70,8 @@
 - **[severity: fragile]** CLAUDE.md:45-46 — the tagline list now reads "flick's two rows in our
   ecosystem registry (its package-boundaries issue and its `ecosystem.yml`)". The
   package-boundaries umbrella is an issue in the conventions repository, not a row of the
-  ecosystem registry; the old text named them as two different things ("a private issue's flick row,
-  and flick's row in [private repo]'s `ecosystem.yml`"). A session changing the tagline from this list
+  ecosystem registry; the old text named them as two different things ("the package-boundaries umbrella's flick row,
+  and flick's row in our conventions repository's `ecosystem.yml`"). A session changing the tagline from this list
   looks for two registry rows, finds one, and leaves the umbrella issue's copy stale, which is the
   eighth place the list exists to keep in step.
   - **Rule:** code-check.md "A guard's scope, escape hatches, and remedies" (compression runs both ways: a rewording that adds a claim)

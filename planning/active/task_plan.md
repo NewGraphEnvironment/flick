@@ -153,12 +153,12 @@ review raised no owner forks.
 - [ ] NEWS and the version bump, by `/gh-pr-merge`
 
 ## Validation
-- [ ] Tests pass (`devtools::test()`, grep FAIL/ERROR)
-- [ ] `lintr::lint_package()`: no new lints, compared per file against `origin/main`
-- [ ] `devtools::check()` clean
-- [ ] `/code-check branch` clean (three-round floor)
-- [ ] The public-text grep from CLAUDE.md over the tree before the PR
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass (`devtools::test()`, grep FAIL/ERROR)
+- [x] `lintr::lint_package()`: no new lints, compared per file against `origin/main`
+- [x] `devtools::check()` clean
+- [x] `/code-check branch` clean (three-round floor)
+- [x] The public-text grep from CLAUDE.md over the tree before the PR
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 Verification: every issue-named case is a test that fails against the fpr behaviour it

@@ -286,3 +286,19 @@ test_that("a clock time strptime rolls over is not a date", {
   expect_identical(w$paths, c("midnight.jpg", "leap.jpg"))
   expect_match(w$why, "not a date", all = TRUE)
 })
+
+test_that("a clock time that is not valid text is reported, not an abort", {
+  skip_if_not_utf8()
+  bad <- as_unknown(rawToChar(as.raw(c(0x32, 0x30, 0x32, 0x34, 0xff))))
+  x <- visit_rows(c("bad.jpg", "fine.jpg"), NA, c(bad, "2024-06-01T03:00:00"))
+  w <- NULL
+  links <- withCallingHandlers(
+    flk_organise_visit(x, visits_two, "example", tz = "America/Vancouver"),
+    flick_untimed = function(cnd) {
+      w <<- cnd
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_identical(w$paths, "bad.jpg")
+  expect_identical(links$checksum, x$checksum[2])
+})

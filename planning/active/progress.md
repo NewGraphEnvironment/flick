@@ -65,3 +65,14 @@
   cannot go red on this case-insensitive disk (a and A are one folder here). Its test runs
   for real on CI's Linux runners.
 - A round found a defect inside a fix, so only an enumeration ends the loop.
+
+## Code-check round 3 and the enumeration, 2026-11-24
+
+- Round 3 named the mechanism: one fact derived twice, an in-memory copy (a folded name, a
+  parsed time) decided without checking against the disk or the text. Two places broken, both
+  fixed: `present` rows were not recorded by disk identity, so a second run could overwrite a
+  copy through a name the file system takes as one (now one record of every placed target, by
+  folded name and by device and inode, with its bytes); the clock column was parsed before
+  its shape was checked, so one invalid string aborted the call (now matched by bytes first).
+- Enumeration (`review-enumeration.md`): 25 places, 0 broken. This ends the loop. Suite 209
+  tests, 0 failing; lint 0.

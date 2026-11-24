@@ -266,6 +266,18 @@ test_that("a name the file system takes to be one already written this run is a 
   expect_identical(y$status, c("copied", "name_clash"))
   expect_match(y$detail[2], "file system")
   expect_identical(digest::digest(y$to[1], algo = "sha256", file = TRUE), x$checksum[1])
+  # A second run finds the first photo present, and the second still may not replace it.
+  y <- flk_organise_rename(x, s$to, folder = NULL, name = "site", overwrite = TRUE)
+  expect_identical(y$status, c("present", "name_clash"))
+  expect_identical(digest::digest(y$to[1], algo = "sha256", file = TRUE), x$checksum[1])
+  # One photo's bytes under the two spellings is placed once.
+  unlink(y$to[1])
+  twin <- file.path(s$photos, "site_b", "IMG_0001.JPG")
+  file.copy(x$path[1], twin)
+  x2 <- flk_index_read(s$photos)
+  rows <- rows_of(x2, c("/photos/site_a/IMG_0001.JPG", "site_b/IMG_0001.JPG"), site = c(composed, decomposed))
+  y <- flk_organise_rename(rows, s$to, folder = NULL, name = "site")
+  expect_identical(y$status, c("copied", "same_bytes"))
 })
 
 test_that("reorganising in place never overwrites one of the photos being placed", {

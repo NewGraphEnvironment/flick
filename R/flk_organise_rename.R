@@ -16,9 +16,10 @@
 #'   where a folder would go, is never written to or through.
 #' - **Two photos never share a name.** Different photos given one name are all refused, as
 #'   are names that differ only in case, which many file systems take as one; a name the file
-#'   system takes to be one already written in this run (by Unicode normalisation, say) is
-#'   refused when it is reached. Bytes found at two paths and given one name are copied once:
-#'   each path is tried in turn until one is placed.
+#'   system takes to be one already placed in this run (by Unicode normalisation, say) is
+#'   refused when it is reached, or is `same_bytes` when its bytes are the same. Bytes found
+#'   at two paths and given one name are copied once: each path is tried in turn until one is
+#'   placed.
 #' - **Each copy is checked.** A file is copied to a temporary name beside its target, its
 #'   SHA-256 compared with the row's checksum, and only then renamed into place, so a failed or
 #'   changed copy leaves nothing behind. A source that changed since it was indexed fails.
@@ -202,14 +203,18 @@ flk_organise_rename <- function(x, to, folder = "site", name = c("stem", "view")
   # The disk, row by row. A target that is one of the photos in `x` is never replaced.
   sources <- organise_id(text_native(as.character(x$path)))
   sources <- sources[!is.na(sources)]
-  written <- character()
-  written_from <- character()
-  placed <- character()
+  # One record of every target a photo was placed at in this call (copied, overwritten or
+  # already present): its name folded to one case, the file the disk gives for it, and its
+  # bytes. A later row is checked against both keys, so a name the file system takes as one
+  # already placed is caught whatever rule makes them one.
+  placed_key <- character()
+  placed_id <- character()
+  placed_sum <- character()
   placed_by <- character()
   made <- character()
   for (k in which(is.na(status))) {
     key <- fold_case(target[k])
-    first <- match(key, placed)
+    first <- match(key, placed_key)
     if (!is.na(first)) {
       status[k] <- "same_bytes"
       detail[k] <- paste0("the same bytes as ", placed_by[first], ", placed by that row")
@@ -218,23 +223,25 @@ flk_organise_rename <- function(x, to, folder = "site", name = c("stem", "view")
     res <- organise_place(path[k], checksum[k], target[k], to, lapply(levels, `[`, lead[k]), overwrite)
     made <- c(made, res$made)
     if (identical(res$status, "file_seen")) {
-      seen <- match(res$inode, written)
-      if (!is.na(seen)) {
-        res <- list(status = "name_clash", detail = paste0(
-          "the file system takes this name to be the one given to ", written_from[seen]
+      seen <- match(organise_id(target[k]), placed_id)
+      if (is.na(seen)) {
+        res <- organise_existing(path[k], checksum[k], target[k], overwrite, sources)
+      } else if (identical(placed_sum[seen], checksum[k])) {
+        res <- list(status = "same_bytes", detail = paste0(
+          "the same bytes as ", placed_by[seen], ", placed by that row under a name the file system takes as this one"
         ))
       } else {
-        res <- organise_existing(path[k], checksum[k], target[k], overwrite, sources)
+        res <- list(status = "name_clash", detail = paste0(
+          "the file system takes this name to be the one given to ", placed_by[seen]
+        ))
       }
     }
     status[k] <- res$status
     detail[k] <- if (is.null(res$detail)) NA_character_ else res$detail
-    if (res$status %in% c("copied", "overwritten")) {
-      written <- c(written, organise_inode(target[k]))
-      written_from <- c(written_from, path[k])
-    }
     if (res$status %in% c("copied", "overwritten", "present")) {
-      placed <- c(placed, key)
+      placed_key <- c(placed_key, key)
+      placed_id <- c(placed_id, organise_id(target[k]))
+      placed_sum <- c(placed_sum, checksum[k])
       placed_by <- c(placed_by, path[k])
     }
   }
@@ -294,8 +301,6 @@ organise_join <- function(x, links) {
 # What is at `p`, read without following a link, as fs names it, or NA for nothing.
 organise_type <- function(p) as.character(suppressWarnings(fs::file_info(path_fs(p), fail = FALSE)$type))
 
-organise_inode <- function(p) as.character(suppressWarnings(fs::file_info(path_fs(p), fail = FALSE)$inode))
-
 # The file each path leads to once links are followed, as device and inode, so two paths to one
 # file (a link, a hard link, another spelling) are one; NA where nothing is there.
 organise_id <- function(p) {
@@ -310,8 +315,8 @@ organise_id <- function(p) {
 organise_what <- function(type) if (type == "symlink") "symbolic link" else gsub("_", " ", type, fixed = TRUE)
 
 # Make each folder level under `to` that is missing, then copy unless something is at the
-# target. Returns a status, or `"file_seen"` with the file's inode where a regular file is
-# there, and the folders it made.
+# target. Returns a status, or `"file_seen"` where a regular file is there, and the folders it
+# made.
 organise_place <- function(from, checksum, target, to, levels, overwrite) {
   made <- character()
   dir <- to
@@ -332,7 +337,7 @@ organise_place <- function(from, checksum, target, to, levels, overwrite) {
   }
   type <- organise_type(target)
   if (is.na(type)) return(c(organise_copy(from, checksum, target, "copied"), list(made = made)))
-  if (type == "file") return(list(status = "file_seen", inode = organise_inode(target), made = made))
+  if (type == "file") return(list(status = "file_seen", made = made))
   list(status = "exists", detail = paste0("a ", organise_what(type), " is at the target"), made = made)
 }
 

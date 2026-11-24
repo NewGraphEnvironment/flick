@@ -84,9 +84,10 @@ else at the target, or
 where a folder would go, is never written to or through.
 \item \strong{Two photos never share a name.} Different photos given one name are all refused, as
 are names that differ only in case, which many file systems take as one; a name the file
-system takes to be one already written in this run (by Unicode normalisation, say) is
-refused when it is reached. Bytes found at two paths and given one name are copied once:
-each path is tried in turn until one is placed.
+system takes to be one already placed in this run (by Unicode normalisation, say) is
+refused when it is reached, or is \code{same_bytes} when its bytes are the same. Bytes found
+at two paths and given one name are copied once: each path is tried in turn until one is
+placed.
 \item \strong{Each copy is checked.} A file is copied to a temporary name beside its target, its
 SHA-256 compared with the row's checksum, and only then renamed into place, so a failed or
 changed copy leaves nothing behind. A source that changed since it was indexed fails.

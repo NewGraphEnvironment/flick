@@ -178,7 +178,11 @@ visit_warn <- function(paths, class, message, ...) {
 # the zone skips has none and one it passes twice has two.
 visit_clock <- function(local, tz) {
   fmt <- "%Y-%m-%dT%H:%M:%S"
-  wall <- as.numeric(as.POSIXct(local, format = fmt, tz = "UTC"))
+  # Only text written exactly so is parsed, matched by bytes: strptime on the whole column would
+  # abort on one value that is not valid in the locale.
+  wall <- rep(NA_real_, length(local))
+  shaped <- !is.na(local) & grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$", local, useBytes = TRUE)
+  wall[shaped] <- as.numeric(as.POSIXct(local[shaped], format = fmt, tz = "UTC"))
   offset_at <- function(i) {
     p <- .POSIXct(i, tz = tz)
     as.numeric(as.POSIXct(format(p, fmt, tz = tz), format = fmt, tz = "UTC")) - i
@@ -188,8 +192,7 @@ visit_clock <- function(local, tz) {
   for (k in seq_along(local)) {
     # Written exactly so, and a real date and time: strptime ignores trailing text and rolls
     # 24:00:00 or a leap second over, so the parse must read back as the text.
-    if (is.na(wall[k]) || !grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$", local[k]) ||
-          format(.POSIXct(wall[k], tz = "UTC"), fmt, tz = "UTC") != local[k]) {
+    if (is.na(wall[k]) || format(.POSIXct(wall[k], tz = "UTC"), fmt, tz = "UTC") != local[k]) {
       why[k] <- "the time taken is not a date and time written YYYY-MM-DDTHH:MM:SS"
       next
     }

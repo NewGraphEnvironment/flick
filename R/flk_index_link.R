@@ -190,7 +190,7 @@ link_by_table <- function(path, rule) {
   i <- match(path, rule_path, incomparables = NA) # an unknown path names no row
   col <- function(name) {
     if (!name %in% names(rule)) return(rep(NA_character_, length(path)))
-    v <- text_native(as.character(rule[[name]]))[i]
+    v <- text_number(rule[[name]])[i]
     v[!is.na(v) & !nzchar(v)] <- NA_character_
     v
   }

@@ -70,7 +70,20 @@ check_need <- function(x, cols, arg = "x") {
 # round trip (`write.csv(na = "")`, `data.table::fwrite()`) brings a missing value back as "".
 # Blanks are found by bytes: `trimws()` aborts on text that is not valid in the locale.
 check_text <- function(v) {
-  v <- text_native(as.character(v))
+  v <- text_number(v)
   v[!is.na(v) & !nzchar(gsub("[[:space:]]", "", v, useBytes = TRUE))] <- NA_character_
   v
+}
+
+# A column as text, held as its bytes (`text_native()`). A number is written in full:
+# `as.character()` writes a double such as 100000 as "1e+05", so a numeric site id would become
+# a folder or a stored id that matches nothing. Dates and times are left to `as.character()`.
+text_number <- function(v) {
+  if (is.double(v) && !inherits(v, c("POSIXt", "Date", "difftime"))) {
+    out <- rep(NA_character_, length(v))
+    ok <- !is.na(v)
+    out[ok] <- trimws(formatC(v[ok], digits = 15, format = "fg"))
+    return(text_native(out))
+  }
+  text_native(as.character(v))
 }

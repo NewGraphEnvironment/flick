@@ -267,3 +267,41 @@ test_that("a name the file system takes to be one already written this run is a 
   expect_match(y$detail[2], "file system")
   expect_identical(digest::digest(y$to[1], algo = "sha256", file = TRUE), x$checksum[1])
 })
+
+test_that("reorganising in place never overwrites one of the photos being placed", {
+  # Two photos' names swapped within their own folder: with overwrite = TRUE, the first copy
+  # would replace the second photo before its own row copied it.
+  s <- rename_setup()
+  x <- rows_of(s$x, c("/photos/site_a/IMG_0001.JPG", "site_a/IMG_0002.JPG"),
+               site = "site_a", new = c("IMG_0002", "IMG_0001"))
+  before <- unname(tools::md5sum(x$path))
+  y <- flk_organise_rename(x, s$photos, folder = "site", name = "new", overwrite = TRUE)
+  expect_identical(y$status, rep("exists", 2))
+  expect_match(y$detail, "one of the photos", all = TRUE)
+  expect_identical(unname(tools::md5sum(x$path)), before)
+})
+
+test_that("bytes at two paths: a later path is tried when the first is not placed", {
+  s <- rename_setup()
+  twin <- file.path(s$photos, "site_b", "IMG_0002.JPG")
+  file.copy(file.path(s$photos, "site_a", "IMG_0002.JPG"), twin)
+  x <- flk_index_read(s$photos)
+  rows <- rows_of(x, c("site_a/IMG_0002.JPG", "site_b/IMG_0002.JPG"), site = "s1")
+  # The first path changed after indexing, so its copy fails; the second is copied instead.
+  cat("more bytes", file = rows$path[1], append = TRUE)
+  y <- flk_organise_rename(rows, s$to, name = "stem")
+  expect_identical(y$status, c("failed", "copied"))
+  expect_identical(digest::digest(y$to[2], algo = "sha256", file = TRUE), rows$checksum[2])
+  # When the first is blocked by another file, the second is tried too, and is not reported
+  # as placed.
+  writeLines("someone else's file", y$to[2])
+  y <- flk_organise_rename(rows, s$to, name = "stem")
+  expect_identical(y$status, c("exists", "exists"))
+})
+
+test_that("a numeric site is a folder written in full", {
+  s <- rename_setup()
+  x <- rows_of(s$x, "site_a/IMG_0002.JPG", site = 100000)
+  y <- flk_organise_rename(x, s$to, name = "stem")
+  expect_identical(basename(dirname(y$to)), "100000")
+})

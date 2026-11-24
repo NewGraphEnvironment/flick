@@ -54,7 +54,7 @@ in their order:
 \item \code{"present"}: the target already holds these bytes;
 \item \code{"exists"}: something else is at the target, or where a folder would go;
 \item \code{"name_clash"}: different photos would be given this name, so none is;
-\item \code{"same_bytes"}: these bytes, at another path, are placed by an earlier row;
+\item \code{"same_bytes"}: these bytes, at another path, were placed by an earlier row;
 \item \code{"no_name"}: a column used for the name or folder is missing;
 \item \code{"bad_name"}: a value would reach another folder or is not portable in a file name
 (\code{/}, \verb{\\}, \verb{:*?"<>|}, a control character, \code{.} or \code{..}, or a leading or trailing
@@ -78,12 +78,15 @@ changes its case and nothing else; a file whose bytes are not what its extension
 left so, since renaming does not convert.
 \item \strong{Nothing is overwritten unless asked.} A target that already holds the same bytes is
 \code{present}, so a second run copies nothing. Another file there is \code{exists}, and is replaced
-only with \code{overwrite = TRUE}. A folder, a symbolic link or anything else at the target, or
+only with \code{overwrite = TRUE}, and never when it is one of the photos in \code{x}, so
+reorganising photos in place cannot destroy one. A folder, a symbolic link or anything
+else at the target, or
 where a folder would go, is never written to or through.
 \item \strong{Two photos never share a name.} Different photos given one name are all refused, as
 are names that differ only in case, which many file systems take as one; a name the file
 system takes to be one already written in this run (by Unicode normalisation, say) is
-refused when it is reached. Bytes found at two paths and given one name are copied once.
+refused when it is reached. Bytes found at two paths and given one name are copied once:
+each path is tried in turn until one is placed.
 \item \strong{Each copy is checked.} A file is copied to a temporary name beside its target, its
 SHA-256 compared with the row's checksum, and only then renamed into place, so a failed or
 changed copy leaves nothing behind. A source that changed since it was indexed fails.
@@ -99,14 +102,15 @@ each copy against the checksum in its row.
 photos <- system.file("testdata", "photos", package = "flick")
 x <- flk_index_read(photos, ext = c("jpg", "png"))
 
-# A table names each photo's site and view; the original IMG_0001.JPG and its resized
+# A table names each photo's site and view. The original IMG_0001.JPG and its resized
 # copy are both named for one view, so neither is given the name.
 rule <- data.frame(
-  path = x$path[grepl("IMG_000[12]|photo.png", x$path)],
+  path = file.path(photos, c(
+    "site_a/IMG_0001.JPG", "resized/site_a/IMG_0001.JPG", "site_a/IMG_0002.JPG", "site_c/photo.png"
+  )),
   site = "125000",
-  view = c("upstream", "downstream", "upstream", "outlet")
+  view = c("upstream", "upstream", "downstream", "outlet")
 )
-rule$path <- sort(rule$path, method = "radix")
 links <- suppressWarnings(flk_index_link(x, "example", rule))
 
 to <- file.path(tempdir(), "flick-organised")

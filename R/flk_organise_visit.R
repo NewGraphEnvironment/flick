@@ -96,7 +96,7 @@ flk_organise_visit <- function(x, visits, project, tz = NULL) {
     cli::cli_abort(
       c(
         "{length(bad)} visit{?s} {?has/have} no site, start or end, or {?ends/end} before {?it starts/they start}.",
-        x = "Row{?s} {bad}.",
+        x = "{cli::qty(length(bad))}Row{?s} {bad}.",
         i = "The rows are in the error's {.field rows} field."
       ),
       class = c("flick_error_visits", "flick_error"), rows = bad
@@ -186,8 +186,8 @@ visit_clock <- function(local, tz) {
   instants <- vector("list", length(local))
   why <- rep(NA_character_, length(local))
   for (k in seq_along(local)) {
-    if (is.na(wall[k])) {
-      why[k] <- "the time taken is not a date"
+    if (is.na(wall[k]) || !grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$", local[k])) {
+      why[k] <- "the time taken is not a date and time written YYYY-MM-DDTHH:MM:SS"
       next
     }
     offsets <- unique(c(offset_at(wall[k] - 86400), offset_at(wall[k]), offset_at(wall[k] + 86400)))

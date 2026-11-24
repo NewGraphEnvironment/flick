@@ -248,3 +248,31 @@ test_that("rows from the fixtures are assigned by the time each file gives", {
   expect_true(nrow(links) >= 1L)
   expect_identical(unique(links$site), "site_a")
 })
+
+test_that("several bad visits are refused together, with their rows", {
+  # cli takes a numeric substitution as the quantity for {?s}; two rows once broke the error.
+  x <- visit_rows("a.jpg", utc("2024-06-01 10:00:00"))
+  visits <- rbind(visits_two, visits_two)
+  visits$end[c(2, 3)] <- NA
+  e <- tryCatch(flk_organise_visit(x, visits, "example"), error = function(cnd) cnd)
+  expect_s3_class(e, "flick_error_visits")
+  expect_identical(e$rows, c(2L, 3L))
+  expect_match(conditionMessage(e), "Rows 2 and 3")
+})
+
+test_that("a numeric site is written in full, not in scientific notation", {
+  visits <- visits_two
+  visits$site <- c(100000, 2e6)
+  x <- visit_rows("a.jpg", utc("2024-06-01 10:00:00"))
+  expect_identical(flk_organise_visit(x, visits, "example")$site, "100000")
+})
+
+test_that("a clock time not written YYYY-MM-DDTHH:MM:SS is not a date, not a skipped time", {
+  x <- visit_rows(c("frac.jpg", "zulu.jpg"), NA, c("2024-06-01T03:00:00.50", "2024-06-01T03:00:00Z"))
+  w <- tryCatch(
+    flk_organise_visit(x, visits_two, "example", tz = "America/Vancouver"),
+    flick_untimed = function(cnd) cnd
+  )
+  expect_identical(w$paths, c("frac.jpg", "zulu.jpg"))
+  expect_match(w$why, "not a date", all = TRUE)
+})

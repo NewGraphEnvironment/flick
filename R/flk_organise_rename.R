@@ -10,12 +10,15 @@
 #'   left so, since renaming does not convert.
 #' - **Nothing is overwritten unless asked.** A target that already holds the same bytes is
 #'   `present`, so a second run copies nothing. Another file there is `exists`, and is replaced
-#'   only with `overwrite = TRUE`. A folder, a symbolic link or anything else at the target, or
+#'   only with `overwrite = TRUE`, and never when it is one of the photos in `x`, so
+#'   reorganising photos in place cannot destroy one. A folder, a symbolic link or anything
+#'   else at the target, or
 #'   where a folder would go, is never written to or through.
 #' - **Two photos never share a name.** Different photos given one name are all refused, as
 #'   are names that differ only in case, which many file systems take as one; a name the file
 #'   system takes to be one already written in this run (by Unicode normalisation, say) is
-#'   refused when it is reached. Bytes found at two paths and given one name are copied once.
+#'   refused when it is reached. Bytes found at two paths and given one name are copied once:
+#'   each path is tried in turn until one is placed.
 #' - **Each copy is checked.** A file is copied to a temporary name beside its target, its
 #'   SHA-256 compared with the row's checksum, and only then renamed into place, so a failed or
 #'   changed copy leaves nothing behind. A source that changed since it was indexed fails.
@@ -55,7 +58,7 @@
 #'     - `"present"`: the target already holds these bytes;
 #'     - `"exists"`: something else is at the target, or where a folder would go;
 #'     - `"name_clash"`: different photos would be given this name, so none is;
-#'     - `"same_bytes"`: these bytes, at another path, are placed by an earlier row;
+#'     - `"same_bytes"`: these bytes, at another path, were placed by an earlier row;
 #'     - `"no_name"`: a column used for the name or folder is missing;
 #'     - `"bad_name"`: a value would reach another folder or is not portable in a file name
 #'       (`/`, `\`, `:*?"<>|`, a control character, `.` or `..`, or a leading or trailing
@@ -69,14 +72,15 @@
 #' photos <- system.file("testdata", "photos", package = "flick")
 #' x <- flk_index_read(photos, ext = c("jpg", "png"))
 #'
-#' # A table names each photo's site and view; the original IMG_0001.JPG and its resized
+#' # A table names each photo's site and view. The original IMG_0001.JPG and its resized
 #' # copy are both named for one view, so neither is given the name.
 #' rule <- data.frame(
-#'   path = x$path[grepl("IMG_000[12]|photo.png", x$path)],
+#'   path = file.path(photos, c(
+#'     "site_a/IMG_0001.JPG", "resized/site_a/IMG_0001.JPG", "site_a/IMG_0002.JPG", "site_c/photo.png"
+#'   )),
 #'   site = "125000",
-#'   view = c("upstream", "downstream", "upstream", "outlet")
+#'   view = c("upstream", "upstream", "downstream", "outlet")
 #' )
-#' rule$path <- sort(rule$path, method = "radix")
 #' links <- suppressWarnings(flk_index_link(x, "example", rule))
 #'
 #' to <- file.path(tempdir(), "flick-organised")
@@ -187,16 +191,28 @@ flk_organise_rename <- function(x, to, folder = "site", name = c("stem", "view")
       status[g] <- "name_clash"
       detail[g] <- sprintf("%d different photos would be given this name", length(unique(checksum[g])))
     } else {
-      status[g[-1]] <- "same_bytes"
-      detail[g[-1]] <- paste0("the same bytes as ", path[g[1]], ", placed by that row")
+      # One photo's bytes at several paths: each row tries the first row's name, in turn, until
+      # one places them; the rest are then `same_bytes`.
+      target[g[-1]] <- target[g[1]]
     }
   }
 
-  # The disk, row by row.
+  # The disk, row by row. A target that is one of the photos in `x` is never replaced.
+  sources <- organise_id(text_native(as.character(x$path)))
+  sources <- sources[!is.na(sources)]
   written <- character()
   written_from <- character()
+  placed <- character()
+  placed_by <- character()
   made <- character()
   for (k in which(is.na(status))) {
+    key <- fold_case(target[k])
+    first <- match(key, placed)
+    if (!is.na(first)) {
+      status[k] <- "same_bytes"
+      detail[k] <- paste0("the same bytes as ", placed_by[first], ", placed by that row")
+      next
+    }
     res <- organise_place(path[k], checksum[k], target[k], to, lapply(levels, `[`, k), overwrite)
     made <- c(made, res$made)
     if (identical(res$status, "file_seen")) {
@@ -206,7 +222,7 @@ flk_organise_rename <- function(x, to, folder = "site", name = c("stem", "view")
           "the file system takes this name to be the one given to ", written_from[seen]
         ))
       } else {
-        res <- organise_existing(path[k], checksum[k], target[k], overwrite)
+        res <- organise_existing(path[k], checksum[k], target[k], overwrite, sources)
       }
     }
     status[k] <- res$status
@@ -214,6 +230,10 @@ flk_organise_rename <- function(x, to, folder = "site", name = c("stem", "view")
     if (res$status %in% c("copied", "overwritten")) {
       written <- c(written, organise_inode(target[k]))
       written_from <- c(written_from, path[k])
+    }
+    if (res$status %in% c("copied", "overwritten", "present")) {
+      placed <- c(placed, key)
+      placed_by <- c(placed_by, path[k])
     }
   }
   # A folder this call made and left empty is removed, deepest first.
@@ -274,6 +294,17 @@ organise_type <- function(p) as.character(suppressWarnings(fs::file_info(path_fs
 
 organise_inode <- function(p) as.character(suppressWarnings(fs::file_info(path_fs(p), fail = FALSE)$inode))
 
+# The file each path leads to once links are followed, as device and inode, so two paths to one
+# file (a link, a hard link, another spelling) are one; NA where nothing is there.
+organise_id <- function(p) {
+  if (!length(p)) return(character())
+  real <- suppressWarnings(normalizePath(p, mustWork = FALSE))
+  info <- suppressWarnings(fs::file_info(path_fs(real), fail = FALSE))
+  id <- paste(as.character(info$device_id), as.character(info$inode))
+  id[is.na(info$inode)] <- NA_character_
+  id
+}
+
 organise_what <- function(type) if (type == "symlink") "symbolic link" else gsub("_", " ", type, fixed = TRUE)
 
 # Make each folder level under `to` that is missing, then copy unless something is at the
@@ -304,11 +335,15 @@ organise_place <- function(from, checksum, target, to, levels, overwrite) {
 }
 
 # A regular file already at the target: the same bytes are present; other bytes are kept
-# unless `overwrite`.
-organise_existing <- function(from, checksum, target, overwrite) {
+# unless `overwrite`, and never replaced when the file is one of the photos in `x` (`sources`),
+# which a reorganisation in place would otherwise destroy before its own row copied it.
+organise_existing <- function(from, checksum, target, overwrite, sources) {
   there <- tryCatch(digest::digest(target, algo = "sha256", file = TRUE), error = function(e) NA_character_)
   if (identical(there, checksum)) return(list(status = "present", detail = "the target already holds these bytes"))
   if (!overwrite) return(list(status = "exists", detail = "another file is at the target"))
+  if (organise_id(target) %in% sources) {
+    return(list(status = "exists", detail = "the file at the target is one of the photos in x, so it is not replaced"))
+  }
   organise_copy(from, checksum, target, "overwritten")
 }
 

@@ -40,3 +40,15 @@
   copy. CLAUDE.md's family bullet and boundary line are updated, and so is
   `research/README.md`. The tagline is unchanged.
 - Next: validation.
+
+## Code-check round 1, 2026-11-24
+
+- Six findings, all real, all fixed: a cli plural on a numeric vector lost the visit error's
+  class; a numeric site became "1e+05" (`text_number()` now writes numbers in full, through
+  `check_text()`, which also fixes `flk_check_views()` and, through `flk_index_link()`'s table
+  rule, a defect older than this branch); `overwrite = TRUE` could replace another row's
+  source in a reorganisation in place (now refused by device and inode); `same_bytes` was
+  given before the first row touched the disk (now each path is tried in turn); a malformed
+  clock time was blamed on a clock change; the example's comment described the wrong clash.
+- Each new guard turned at least one test red when its defect was put back. Suite 205 tests, 0
+  failing; lint 0.

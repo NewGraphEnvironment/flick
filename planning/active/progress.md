@@ -31,3 +31,12 @@
   a folder that is a link, removing an empty folder, the inode clash, control characters,
   `no_name`. Each turned at least one test red.
 - Next: Phase 3, docs.
+
+## Phase 3, 2026-11-24
+
+- Completed: `pkgdown::check_pkgdown()` clean. The README has an `organise` paragraph and the
+  Learn more sentence. `research/boundary.md` gains "Organise copies, never moves or deletes",
+  names the new functions in the fpr table, and says visit reads rows and rename checks each
+  copy. CLAUDE.md's family bullet and boundary line are updated, and so is
+  `research/README.md`. The tagline is unchanged.
+- Next: validation.

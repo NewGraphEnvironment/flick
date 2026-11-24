@@ -9,7 +9,7 @@ other packages were set in #3 and are kept in `research/boundary.md`.
 **Repository:** NewGraphEnvironment/flick
 **Primary Language:** R
 
-- **The `index` and `check` families exist; the other three do not yet.** #1 built the package
+- **The `index`, `check` and `organise` families exist; `derive` and `sheet` do not yet.** #1 built the package
   skeleton, checks, citation and flick's row in our ecosystem registry. #3 set the names, the
   families and the boundary (Working Conventions, below) and surveyed the packages flick could
   build on. Functions are written one family at a time, an issue each (#4 `index`, #5 `check`,
@@ -17,8 +17,11 @@ other packages were set in #3 and are kept in `research/boundary.md`.
   against crate 0.17.0's photo tables (`photo_files`, `photo_links`, from
   NewGraphEnvironment/crate#67). #5 wrote `flk_check_read()`, `flk_check_duplicates()` and
   `flk_check_views()`, which return one row per problem in a shape of flick's own, not a
-  crate table (owner, 2026-11-17). Where originals and copies are stored waits on a storage
-  convention that is not yet settled.
+  crate table (owner, 2026-11-17). #6 wrote `flk_organise_visit()`, which links photos to the
+  site of the visit they were taken during as `photo_links` rows, and `flk_organise_rename()`,
+  which copies photos to names built from columns and returns one row per file in a shape of
+  flick's own. Where originals and copies are stored waits on a storage convention that is not
+  yet settled.
 - **Text from outside is held as its bytes before it is compared, matched or shown.** A path,
   name or text column goes through `text_native()` (`R/encoding.R`) before `unique()`, `%in%`,
   a regex or `paste()` of two values; fs gets `path_fs()` and is asked only types; a cli message
@@ -144,7 +147,7 @@ flick works on photos already on disk and never touches the network (owner, 2026
 in bag or the storage package, not here. Before writing a function, check it against `research/boundary.md`,
 which holds each tool's relation to flick, the job each old function did and what it got
 wrong. flick reports the duplicates a check finds and does not delete them (owner,
-2026-11-16). A `check` function reads the rows the `index` family returns and never the disk,
+2026-11-16), and `organise` copies a photo and never moves or deletes one (#6). A `check` function reads the rows the `index` family returns and never the disk,
 so its answer is the same wherever and whenever it runs (owner, 2026-11-17, #5;
 `research/boundary.md`, "Checks read rows, never the disk").
 

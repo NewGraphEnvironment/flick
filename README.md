@@ -82,11 +82,20 @@ paths share. `flk_check_views()` reports, for each site, the views the caller na
 missing or shown by more than one photo. Nothing is deleted or moved: what to do about each
 row is the caller's decision.
 
+The `organise` functions put photos where they belong. `flk_organise_visit()` links each
+photo to the site of the visit it was taken during, from a table of visits, and reports any
+photo taken in no visit, in visits at two sites, or with no known time. `flk_organise_rename()`
+copies photos to folders and names built from columns (the site, the view, the file's own
+name), keeping each file's extension. It overwrites nothing unless asked, never gives two
+photos one name, checks every copy against its checksum, and returns a row per file saying
+where it went or why it did not.
+
 ## Learn more
 
 The [function reference](https://www.newgraphenvironment.com/flick/reference/) groups the
 functions by what happens to a set of photos: the `index` functions read files on disk into
-rows, and the `check` functions report what is wrong with those rows.
+rows, the `check` functions report what is wrong with those rows, and the `organise`
+functions sort photos into visits and copy them into folders.
 
 ## Ecosystem
 

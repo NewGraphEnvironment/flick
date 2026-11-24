@@ -135,12 +135,12 @@ review raised no owner forks.
       and shows `present`.
 
 ## Phase 3: docs, README, research
-- [ ] `devtools::document()`. `pkgdown::check_pkgdown()` (the `Organise` section already selects
+- [x] `devtools::document()`. `pkgdown::check_pkgdown()` (the `Organise` section already selects
       `flk_organise_`). `test-names.R` passes.
-- [ ] README: one sentence on the `organise` family beside the index/check paragraph (lines 88–89),
+- [x] README: one sentence on the `organise` family beside the index/check paragraph (lines 88–89),
       and a short example of real output only if it stays short (`readme.md`: describe nothing
       unbuilt).
-- [ ] `research/boundary.md`: in the fpr table's `rename`, `folders` and sort-by-time rows, name
+- [x] `research/boundary.md`: in the fpr table's `rename`, `folders` and sort-by-time rows, name
       the new functions in "goes to", and add a short "Organise copies, never moves" line beside
       "Duplicates are reported, not deleted", saying `flk_organise_visit()` reads rows only and
       `flk_organise_rename()` reads the disk and checks each copy against the row's checksum.

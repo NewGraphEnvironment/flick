@@ -1,6 +1,6 @@
 # Where flick stops: its boundary, and where each inherited job goes
 
-**Verified:** 2026-11-18 · **Issues:** #3, #4 for the photo tables, #5 for the checks, #11 for links · **Produced by:** each package's `NAMESPACE` on its
+**Verified:** 2026-11-24 · **Issues:** #3, #4 for the photo tables, #5 for the checks, #11 for links, #6 for organise · **Produced by:** each package's `NAMESPACE` on its
 default branch, read through the GitHub API; the tool rows of our package registry; fpr's
 photo functions at `b2806d6`, and `data-raw/callers_count.py` for who calls them (log:
 `data-raw/logs/callers_count/20261116_*`) ·
@@ -106,10 +106,10 @@ directly or passed by name. A count is of the clones on one machine, as last fet
 | `qa_missing_all` | 8, 8 | sites with no photos at all | `check`: `flk_check_views(sites =)` (#5) | site ids are turned into numbers, so a site named with letters becomes `NA` | a site id that is not a number |
 | `qa2` | 0 | `qa` with a looser name match | not carried | the same job with a different pattern | covered by the pattern being an argument |
 | `remove_dupes` | 10, 76 | find repeated photos in a folder and delete them | `check` finds them, `flk_check_duplicates()` (#5); flick does not delete them (below) | two photos in one folder count as the same when taken in the same second by the same camera at the same ISO, so a burst loses frames and identical files in two folders are missed (both measured in #5); it stops with an error when no file has an ISO tag; one file is deleted per group, so three copies leave two; nothing records what was deleted; EXIF is read through a Perl program | two different photos from one second are kept; two identical files with different names are found |
-| `rename` | 10, 36 | copy the photos a form names into a folder per site, with the view added to the name | `organise` | photo columns start `photo_`; five extra slots are written out by hand; every copy is named `.JPG` whatever it is, so a png is mislabelled; copies overwrite; a failed copy prints an alert and nothing is returned; two references with one file name collide | any number of slots; the extension is kept; nothing is overwritten unless asked; each failure is a row |
-| `folders` | 15, 82 | make a folder per site | `organise`, inside the function that fills them | none worth carrying | folders are made only for sites that get a photo |
-| `sort_metadat`, `time_prep`, `interval_idx`, `sort_plan` | 6, 6 each (`interval_idx` 0) | assign photos to sites by when they were taken, from a table of visits | `index` reads the time; `organise` sorts | it reads one project's workbooks itself; the last visit is given an end of 23:00; a photo in two visits breaks it; videos are dropped silently; it needs a global object | a photo in no visit is reported unassigned; a photo in two is reported ambiguous; the time zone is stated |
-| `ext_to_change`, `change_ext`, `rename_ext` | 0 | make every extension `.JPG` | not carried as functions: `organise` keeps the extension, and a caller who wants one case asks for it | renames without converting | covered by `rename` |
+| `rename` | 10, 36 | copy the photos a form names into a folder per site, with the view added to the name | `organise`: `flk_organise_rename()` (#6) | photo columns start `photo_`; five extra slots are written out by hand; every copy is named `.JPG` whatever it is, so a png is mislabelled; copies overwrite; a failed copy prints an alert and nothing is returned; two references with one file name collide | any number of slots; the extension is kept; nothing is overwritten unless asked; each failure is a row |
+| `folders` | 15, 82 | make a folder per site | `organise`, inside `flk_organise_rename()` (#6) | none worth carrying | folders are made only for sites that get a photo |
+| `sort_metadat`, `time_prep`, `interval_idx`, `sort_plan` | 6, 6 each (`interval_idx` 0) | assign photos to sites by when they were taken, from a table of visits | `index` reads the time; `flk_organise_visit()` sorts (#6) | it reads one project's workbooks itself; the last visit is given an end of 23:00; a photo in two visits breaks it; videos are dropped silently; it needs a global object | a photo in no visit is reported unassigned; a photo in two is reported ambiguous; the time zone is stated |
+| `ext_to_change`, `change_ext`, `rename_ext` | 0 | make every extension `.JPG` | not carried as functions: `flk_organise_rename()` keeps the extension, and a caller who wants one case asks for it (`ext_case`) | renames without converting | covered by `rename` |
 | `resize_convert` | 7, 13 | write a resized jpg copy of a photo | `derive` | a fixed size that forces the shape, so a portrait photo is squashed; with no folder given it writes to the root of the disk | a portrait photo keeps its shape; a folder is required |
 | `resize_batch` | 10, 42 | resize every photo in a directory | `derive` | it does not look in subfolders; the first file that fails stops the batch, with earlier copies written and later files never tried, and there is no result per file; a copy has the original's name, which is what defeats matching by name | one unreadable file among good ones: the good ones are copied and the bad one is a row; the row for a copy carries the checksum of the photo it was made from |
 | `rotate` | 1, 1 | write a rotated copy | `derive` | finds the photo by a piece of its name | the photo is given by path |
@@ -174,6 +174,13 @@ a media table but a media table cannot stand in for flick's rows.
 2026-11-16): deleting is the one job here that destroys a file, and the old function did it
 without a record. What to do with a duplicate is the caller's decision.
 
+## Organise copies, never moves or deletes
+
+`flk_organise_rename()` copies each photo and leaves the original where it was (#6). The only
+things it removes are its own: the temporary file a copy is checked in before it is renamed
+into place, and a folder it made in the same call and left empty. Moving or deleting a photo
+is the caller's decision, as deleting a duplicate is.
+
 ## Checks read rows, never the disk
 
 The `check` family reads the rows the `index` family returns and nothing else (owner,
@@ -189,3 +196,7 @@ from a copy is the index's to record: `flk_index_read()` writes each link's targ
 as a copy (#11). Only a link at the end of a path is marked, so a file reached through a
 linked folder (one given to the index as a link) still reads as a second path with the same
 bytes, and the documentation says so.
+
+`flk_organise_visit()` reads rows only, for the same reason: its answer does not depend on where
+or when it runs (#6). `flk_organise_rename()` has to read the disk to copy, so it checks each
+copy against the checksum in its row and fails a source that has changed since it was indexed.

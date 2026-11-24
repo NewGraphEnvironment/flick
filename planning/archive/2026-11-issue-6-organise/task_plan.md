@@ -159,7 +159,7 @@ review raised no owner forks.
 - [x] `/code-check branch` clean (three-round floor)
 - [x] The public-text grep from CLAUDE.md over the tree before the PR
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 Verification: every issue-named case is a test that fails against the fpr behaviour it
 describes (a png renamed `.JPG`, an overwrite, a silent failure, a five-slot cap, the

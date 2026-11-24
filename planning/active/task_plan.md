@@ -103,7 +103,7 @@ review raised no owner forks.
       the fixtures that shows a photo assigned, one unassigned and one ambiguous.
 
 ## Phase 2: `flk_organise_rename()`, copy photos to names built from columns
-- [ ] Tests first, in `tests/testthat/test-flk_organise_rename.R`, each on a `photos_copy()`
+- [x] Tests first, in `tests/testthat/test-flk_organise_rename.R`, each on a `photos_copy()`
       fixture copy:
   - a png keeps `.png`, `png_named.jpg` keeps `.jpg`, and `ext_case = "lower"` lowers `.JPG`;
   - a second run copies nothing, every row is `present`, and a target's mtime, set to a fixed
@@ -129,7 +129,7 @@ review raised no owner forks.
   - a non-ASCII site name copies in a C locale;
   - visit links feed rename with `name = c("site", "stem")`, and a `stem` column or a column in
     both `x` and `links` is refused (review 3, 9).
-- [ ] `R/flk_organise_rename.R`, plus a zero-row prototype for the result in a family helper
+- [x] `R/flk_organise_rename.R`, plus a zero-row prototype for the result in a family helper
       (`R/organise.R`), as `R/check.R` holds the check shape. It has roxygen with a runnable
       `@examples` that copies into `tempfile()`, shows the result rows, then runs a second time
       and shows `present`.

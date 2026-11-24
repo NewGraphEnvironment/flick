@@ -11,10 +11,10 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/NewGraphEnvironment/flick/blob/main/inst/CITATION)
+[`inst/CITATION`](https://github.com/NewGraphEnvironment/flick/blob/v0.1.1/inst/CITATION)
 
 Irvine A (2026). *flick: Photos and Their Metadata, Offline: Organise,
-Clean, Check*. New Graph Environment Ltd. Version 0.1.0,
+Clean, Check*. New Graph Environment Ltd. Version 0.1.1,
 <https://github.com/NewGraphEnvironment/flick>.
 
     @Manual{flick,
@@ -22,7 +22,7 @@ Clean, Check*. New Graph Environment Ltd. Version 0.1.0,
       author = {Allan Irvine},
       organization = {New Graph Environment Ltd.},
       year = {2026},
-      version = {0.1.0},
-      note = {Version 0.1.0},
+      version = {0.1.1},
+      note = {Version 0.1.1},
       url = {https://github.com/NewGraphEnvironment/flick},
     }

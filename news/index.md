@@ -1,5 +1,29 @@
 # Changelog
 
+## flick 0.1.1
+
+- The `organise` family puts photos where they belong
+  ([\#6](https://github.com/NewGraphEnvironment/flick/issues/6)).
+  [`flk_organise_visit()`](https://newgraphenvironment.github.io/flick/reference/flk_organise_visit.md)
+  links each photo to the site of the visit it was taken during, from a
+  table of visits whose start and end are instants with a zone, and
+  reports by path any photo taken in no visit, in visits at two sites,
+  or with no known instant; a photo with no offset is read in the zone
+  the caller names.
+  [`flk_organise_rename()`](https://newgraphenvironment.github.io/flick/reference/flk_organise_rename.md)
+  copies photos to folders and names built from columns, keeping each
+  file’s own extension. It overwrites nothing unless asked and never one
+  of the photos it is placing, never gives two photos one name (by
+  bytes, by case or by the file system’s own rule), checks every copy
+  against its checksum before putting it in place, and returns one row
+  per file saying where it went or why it did not.
+- A numeric site id such as 100000 is written in full rather than as
+  `1e+05` in
+  [`flk_index_link()`](https://newgraphenvironment.github.io/flick/reference/flk_index_link.md)’s
+  table rule and
+  [`flk_check_views()`](https://newgraphenvironment.github.io/flick/reference/flk_check_views.md),
+  so it matches the id it names.
+
 ## flick 0.1.0
 
 - First release, and the first with a published site,

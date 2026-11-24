@@ -24,6 +24,11 @@ Report what is wrong with a set of photos.
 
 Rename photos and sort them into folders.
 
+- [`flk_organise_rename()`](https://newgraphenvironment.github.io/flick/reference/flk_organise_rename.md)
+  : Copy photos to folders and names built from columns
+- [`flk_organise_visit()`](https://newgraphenvironment.github.io/flick/reference/flk_organise_visit.md)
+  : Link photos to the site of the visit they were taken during
+
 ## Derive
 
 Write a changed copy of a photo.

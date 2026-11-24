@@ -112,11 +112,12 @@
 <span><span class="co">#&gt; 5 not_a_photo site_b/not_an_image.jpg                          not a recognised image or video</span></span>
 <span><span class="co">#&gt; 6 same_name   resized/site_a/IMG_0001.JPG, site_a/IMG_0001.JPG 2 paths are named img_0001.jpg, with…</span></span></code></pre></div>
 <p>Duplicates are judged by their bytes, so two different photos taken in the same second are not duplicates, and a resized copy that kept its original’s name is reported as a name two paths share. <code><a href="reference/flk_check_views.html">flk_check_views()</a></code> reports, for each site, the views the caller names that are missing or shown by more than one photo. Nothing is deleted or moved: what to do about each row is the caller’s decision.</p>
+<p>The <code>organise</code> functions put photos where they belong. <code><a href="reference/flk_organise_visit.html">flk_organise_visit()</a></code> links each photo to the site of the visit it was taken during, from a table of visits, and reports any photo taken in no visit, in visits at two sites, or with no known time. <code><a href="reference/flk_organise_rename.html">flk_organise_rename()</a></code> copies photos to folders and names built from columns (the site, the view, the file’s own name), keeping each file’s extension. It overwrites nothing unless asked, never gives two photos one name, checks every copy against its checksum, and returns a row per file saying where it went or why it did not.</p>
 </div>
 <div class="section level2">
 <h2 id="learn-more">Learn more<a class="anchor" aria-label="anchor" href="#learn-more"></a>
 </h2>
-<p>The <a href="https://www.newgraphenvironment.com/flick/reference/" class="external-link">function reference</a> groups the functions by what happens to a set of photos: the <code>index</code> functions read files on disk into rows, and the <code>check</code> functions report what is wrong with those rows.</p>
+<p>The <a href="https://www.newgraphenvironment.com/flick/reference/" class="external-link">function reference</a> groups the functions by what happens to a set of photos: the <code>index</code> functions read files on disk into rows, the <code>check</code> functions report what is wrong with those rows, and the <code>organise</code> functions sort photos into visits and copy them into folders.</p>
 </div>
 <div class="section level2">
 <h2 id="ecosystem">Ecosystem<a class="anchor" aria-label="anchor" href="#ecosystem"></a>

@@ -4,24 +4,6 @@
 # collide (research/boundary.md). Here the extension is the file's own, nothing is overwritten
 # unless asked, every file is a row saying what happened, and two photos never share a name.
 
-# A fixture copy, its index rows, and an empty folder to copy into, inside a folder of its own
-# so a test can check nothing was written beside it.
-rename_setup <- function(env = parent.frame()) {
-  photos <- photos_copy(env)
-  x <- flk_index_read(photos)
-  to <- file.path(withr::local_tempdir(.local_envir = env), "out")
-  dir.create(to)
-  list(photos = photos, x = x, to = to)
-}
-
-# Rows of `x` whose paths end with `suffixes`, in that order, with `cols` added.
-rows_of <- function(x, suffixes, ...) {
-  out <- do.call(rbind, lapply(suffixes, function(s) row_of(x, s)))
-  cols <- list(...)
-  for (n in names(cols)) out[[n]] <- rep_len(cols[[n]], nrow(out))
-  out
-}
-
 test_that("each copy keeps its own extension, and ext_case changes only its case", {
   s <- rename_setup()
   x <- rows_of(s$x, c("site_c/photo.png", "site_b/png_named.jpg", "/photos/site_a/IMG_0001.JPG"), site = "s1")

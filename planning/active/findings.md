@@ -59,3 +59,14 @@ Relates to #3
 
 | Error | Resolution |
 |-------|------------|
+| BSD `sed` on `1{/^$/d}`: "extra characters at the end of d command" while writing the baseline | `awk 'NR==1 && /^$/ {next} {print}'`; the decisions were inserted and the unpushed baseline amended |
+
+## Probes made on the plan review (2026-11-24)
+
+- `as.POSIXct("2021-06-07 08:00")` has `tzone ""`: the machine's zone (review 5, confirmed).
+- `file.copy(f, dir)` copies into `dir` and returns TRUE (review 1, confirmed).
+- `as.POSIXct("2024-07-14T10:32:05", tz = "UTC")` with no `format` gives midnight: the time is
+  dropped (review 4, confirmed; the code always passes `format`).
+- No two fixtures share bytes (`shasum`), so a `same_bytes` test makes its own copy (review 12).
+- Base R has no Unicode normaliser, and flick takes none, so names that are one file on disk by
+  normalisation are caught at write time by inode (review 2).

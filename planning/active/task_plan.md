@@ -61,9 +61,34 @@ The issue's "seven photo columns work as five do" is fpr's wide form with `photo
 takes links in long form, one row per photo, so there is no slot count. The test is seven
 photos at one site with seven views, all placed, run alongside a site with five.
 
+### Changed by the plan review (`review-6.md`, 2026-11-24)
+
+These corrections are mechanism and were folded in without going back to the owner. The
+review raised no owner forks.
+
+- Decision 3: a `POSIXct` with an empty or missing zone (`tzone ""`, which is the machine's
+  zone) is refused on visits and on `x$time`, as is a `Date`, and `POSIXlt` is converted. A
+  clock time that occurs twice in `tz` is linked when both readings give the same one site, and
+  is reported otherwise. Videos are mostly untimed by `flk_index_read()`, and the docs say so.
+- Decision 4: each file is copied to a temporary name in the target folder, checked by checksum,
+  then renamed onto the target, so a failed copy leaves no file. Folders are made just before a
+  copy, and an empty folder made this run is removed if its copy fails. Removing its own
+  temporary file and its own empty folder is the only removal rename does.
+- Decision 5: a computed `stem` (the source's name without its extension) can be named. The
+  default is `name = c("stem", "view")` under `folder = "site"`, which is fpr's layout (the view
+  added to the file's own name). A missing part stays `no_name`. A `stem` column in `x` or
+  `links` is refused, and so is any column in both `x` and `links` other than `checksum`.
+- Decision 7: what is at the target decides, read without following links. Anything but
+  nothing or a regular file is `exists` and is never overwritten. The clash key is the target
+  folded with `fold_case()`, and a target that exists and is a file this run wrote (by inode)
+  is a `name_clash`, which covers case-insensitive and normalising file systems. Status order:
+  `unreadable`, `no_name`, `bad_name`, `name_clash`, `same_bytes`, then the disk. `bad_name`
+  also refuses leading or trailing spaces, control characters and `:*?"<>|`. `ext_case =
+  "upper"` raises ASCII letters only, by bytes.
+
 
 ## Phase 1: `flk_organise_visit()`, assign photos to visits by time
-- [ ] Tests first, in `tests/testthat/test-flk_organise_visit.R`: a photo between two visits is
+- [x] Tests first, in `tests/testthat/test-flk_organise_visit.R`: a photo between two visits is
       unassigned, not given to the nearer one (`flick_unassigned` carries its path); a photo in
       visits at two sites is `flick_ambiguous` and unlinked; one in two overlapping visits of one
       site is linked once; a photo exactly at `start` and one exactly at `end` are both in; a
@@ -72,7 +97,7 @@ photos at one site with seven views, all placed, run alongside a site with five.
       character `start` is refused; an NA `end` and an end before its start are refused, naming
       the visits; a non-ASCII site id survives in a C locale (`local_c_locale()`); an empty
       result keeps `photo_links` columns.
-- [ ] `R/flk_organise_visit.R`: `flk_organise_visit(x, visits, project, tz = NULL)`. It reads
+- [x] `R/flk_organise_visit.R`: `flk_organise_visit(x, visits, project, tz = NULL)`. It reads
       rows only (`path`, `checksum`, `time`, `time_local`, and `media_type` when present) and is
       conformed by `flk_conform(, "photo_links")`. It has roxygen with a runnable `@examples` on
       the fixtures that shows a photo assigned, one unassigned and one ambiguous.
@@ -81,21 +106,29 @@ photos at one site with seven views, all placed, run alongside a site with five.
 - [ ] Tests first, in `tests/testthat/test-flk_organise_rename.R`, each on a `photos_copy()`
       fixture copy:
   - a png keeps `.png`, `png_named.jpg` keeps `.jpg`, and `ext_case = "lower"` lowers `.JPG`;
-  - a second run copies nothing, every row is `present`, and the files' mtimes have not changed;
+  - a second run copies nothing, every row is `present`, and a target's mtime, set to a fixed
+    value after the first run, survives the second (review 10);
   - with `overwrite = FALSE` a different file at the target is `exists` and left intact, and
     with `overwrite = TRUE` it is `overwritten`;
   - a copy that fails is a `failed` row (target folder made read-only; skip on Windows and as
-    root), and the other rows still copy;
+    root), and the other rows still copy; a source changed after indexing is `failed` (checksum
+    differs) with no file left at the target (review 11);
+  - a directory at the target, and a symbolic link at the target, are `exists` and untouched
+    even with `overwrite = TRUE` (review 1);
+  - two sites differing only in case are `name_clash` (review 2);
   - seven photos with seven views at one site all copy, alongside a site with five;
   - two different photos mapped to one name are both `name_clash` and neither is copied;
-  - one photo's bytes at two paths copy once, and the second row is `same_bytes`;
+  - one photo's bytes at two paths (a copy the test makes) copy once, and the second row is
+    `same_bytes`;
   - an NA or blank site is `no_name`, and a site with `/` or `..` is `bad_name`, with nothing
     written outside `to`;
   - an unreadable row is `unreadable`;
   - no folder is made for a site whose only photo did not copy;
   - `links =` joins on checksum, and a checksum not in `x` is refused;
   - `folder = NULL` places files flat;
-  - a non-ASCII site name copies in a C locale.
+  - a non-ASCII site name copies in a C locale;
+  - visit links feed rename with `name = c("site", "stem")`, and a `stem` column or a column in
+    both `x` and `links` is refused (review 3, 9).
 - [ ] `R/flk_organise_rename.R`, plus a zero-row prototype for the result in a family helper
       (`R/organise.R`), as `R/check.R` holds the check shape. It has roxygen with a runnable
       `@examples` that copies into `tempfile()`, shows the result rows, then runs a second time
@@ -109,8 +142,11 @@ photos at one site with seven views, all placed, run alongside a site with five.
       unbuilt).
 - [ ] `research/boundary.md`: in the fpr table's `rename`, `folders` and sort-by-time rows, name
       the new functions in "goes to", and add a short "Organise copies, never moves" line beside
-      "Duplicates are reported, not deleted". CLAUDE.md's opening bullet ("The `index` and
-      `check` families exist") is revised to name `organise` and the next issues.
+      "Duplicates are reported, not deleted", saying `flk_organise_visit()` reads rows only and
+      `flk_organise_rename()` reads the disk and checks each copy against the row's checksum.
+      CLAUDE.md's opening bullet ("The `index` and `check` families exist") is revised to name
+      `organise` and the next issues, and its boundary "How to apply" gains "organise copies,
+      never moves or deletes".
 
 ## Owed at the end (reported, done after merge)
 

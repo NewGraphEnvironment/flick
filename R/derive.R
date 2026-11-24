@@ -1,0 +1,265 @@
+# The `derive` family's shared harness: one photo's row in, one changed copy out, written into
+# the folder the caller names under the photo's own name, and read back before it is placed.
+#
+# A copy is made from the photo's bytes, never its path: the file is read once, its SHA-256
+# checked against the row, and the bytes handed to magick or, for ExifTool, written to a temporary
+# file with an ASCII name, so no relative or non-ASCII path reaches either library
+# (research/exiftool.md, research/encoding.md). The copy is staged in the session's temporary
+# folder, read back with `flk_index_read()` and checked, then placed by the `organise` family's
+# harness (`organise_place()`, `organise_existing()`): copied beside its target under a temporary
+# name, its checksum checked, renamed into place, nothing overwritten unless asked and never a
+# photo in `x`.
+
+# The rows every `derive` function returns: crate's `photo_files` row of each copy, as read back
+# from the copy, with `derived_from` the checksum of the photo it was made from, and three columns
+# of flick's own: `from`, the photo's path; `status`; `detail`.
+flk_proto_derive <- function(n = 0L) {
+  out <- flk_proto_files(n)
+  out$from <- character(n)
+  out$status <- character(n)
+  out$detail <- rep(NA_character_, n)
+  out
+}
+
+# Whether a package is installed, alone, so a test can stand in for it.
+pkg_available <- function(pkg) requireNamespace(pkg, quietly = TRUE)
+
+# Refuse a call whose package is not installed, naming what to install.
+derive_need <- function(pkg, why) {
+  if (!pkg_available(pkg)) {
+    cli::cli_abort(
+      c(
+        "{why} needs the {.pkg {pkg}} package.",
+        i = "Install it with {.code install.packages(\"{pkg}\")}."
+      ),
+      class = c("flick_error_missing", "flick_error"), package = pkg
+    )
+  }
+  invisible(TRUE)
+}
+
+# Refuse a missing or unusable `to`, which the old resize would have written to the root of the
+# disk. Returns `to` held as its bytes, any trailing `/` removed.
+derive_to <- function(to, given) {
+  if (!given) {
+    cli::cli_abort(
+      c(
+        "{.arg to} is missing: a copy is written only into a folder the caller names.",
+        i = "Give an existing folder."
+      ),
+      class = c("flick_error_to", "flick_error")
+    )
+  }
+  chk::chk_string(to)
+  chk::chk_not_any_na(to)
+  to <- text_native(to)
+  if (!path_type_resolved(to) %in% "directory") {
+    cli::cli_abort(
+      c("{.arg to} must be an existing folder.", x = "{.path {path_show(to)}}"),
+      class = c("flick_error_to", "flick_error"), paths = to
+    )
+  }
+  if (nchar(to, type = "bytes") > 1L) to <- sub("/+$", "", to, useBytes = TRUE)
+  to
+}
+
+# A photo magick or ExifTool could not read: the row is `unreadable`, not `failed`.
+derive_unreadable <- function(why) {
+  stop(structure(
+    class = c("flick_derive_unreadable", "error", "condition"), list(message = why, call = NULL)
+  ))
+}
+
+# The photo's bytes as magick holds them, or `unreadable` with magick's reason.
+derive_image <- function(bytes) {
+  tryCatch(
+    magick::image_read(bytes),
+    error = function(e) derive_unreadable(paste0("magick could not read it: ", conditionMessage(e)))
+  )
+}
+
+# The image as it is meant to be viewed: rotated as its EXIF orientation asks, the tag then 1, so
+# a copy stays upright in any format, one that holds no orientation included.
+derive_upright <- function(img) magick::image_orient(img)
+
+# magick's name for an output format, checked; `NULL` keeps each photo's own.
+derive_format <- function(format) {
+  if (is.null(format)) return(NULL)
+  chk::chk_string(format)
+  f <- tolower(format)
+  if (f == "jpg") f <- "jpeg"
+  if (f == "tif") f <- "tiff"
+  if (!f %in% c("jpeg", "png", "tiff", "webp")) {
+    cli::cli_abort(
+      "{.arg format} must be one of {.val {c('jpeg', 'png', 'tiff', 'webp')}}, not {.val {format}}.",
+      class = c("flick_error_format", "flick_error")
+    )
+  }
+  f
+}
+
+# The extension a copy in `format` is given.
+derive_ext <- function(format) {
+  switch(format, jpeg = "jpg", tiff = "tif", format)
+}
+
+derive_quality <- function(quality) {
+  if (is.null(quality)) return(NULL)
+  chk::chk_whole_number(quality)
+  chk::chk_range(quality, c(1, 100))
+  as.integer(round(quality))
+}
+
+# The media type a copy in `format` reads back as.
+derive_media_type <- function(format) {
+  switch(format, jpeg = "image/jpeg", png = "image/png", tiff = "image/tiff", webp = "image/webp", NA_character_)
+}
+
+# Make one copy of each photo in `x` and place it in `to` under the photo's own name.
+#
+# - `ext`: `NULL` to keep each photo's extension as its name has it, or the extension every copy
+#   is given (a format conversion).
+# - `make(bytes, k)`: the copy of row `k`'s photo, from its bytes, as a list with `bytes` (raw)
+#   and `verify`, a function of the copy's read-back row returning `NULL` or why the copy is not
+#   what was asked. It signals `derive_unreadable()` for a photo it cannot read; any other error
+#   is a `failed` row with its message.
+derive_rows <- function(x, to, overwrite, make, ext = NULL) {
+  check_need(x, c("path", "checksum"))
+  chk::chk_flag(overwrite)
+
+  n <- nrow(x)
+  out <- flk_proto_derive(n)
+  if (!n) return(flk_conform(out, "photo_files"))
+  path <- text_native(as.character(x$path))
+  checksum <- check_text(x$checksum)
+  out$from <- path
+  out$derived_from <- checksum
+  status <- rep(NA_character_, n)
+  detail <- rep(NA_character_, n)
+  back <- vector("list", n)
+
+  unreadable <- is.na(path) | is.na(checksum)
+  status[unreadable] <- "unreadable"
+  detail[unreadable] <- "not a readable photo: it has no path or no checksum"
+  if ("media_type" %in% names(x)) {
+    type <- check_text(x$media_type)
+    hit <- is.na(status) & is.na(type)
+    status[hit] <- "unreadable"
+    detail[hit] <- "not a readable photo: it has no media type"
+    hit <- is.na(status) & !startsWith(type, "image/")
+    status[hit] <- "unreadable"
+    detail[hit] <- paste0("not an image: ", type[hit])
+  }
+
+  # The copy's name is the photo's own, its extension changed only by a conversion.
+  base <- basename(path)
+  own <- path_ext_bytes(path)
+  stem <- ifelse(!is.na(own) & nzchar(own), sub("\\.[^.]+$", "", base, useBytes = TRUE), base)
+  file <- if (is.null(ext)) base else paste0(stem, ".", ext)
+  target <- rep(NA_character_, n)
+  ok <- is.na(status)
+  target[ok] <- text_native(file.path(to, file))[ok]
+
+  # One name, by its letters in any case: different photos refused, one photo's bytes at two
+  # paths made once.
+  lead <- seq_len(n)
+  for (g in group_rows(fold_case(target), which(ok))) {
+    if (length(g) < 2L) next
+    if (length(unique(checksum[g])) > 1L) {
+      status[g] <- "name_clash"
+      detail[g] <- sprintf("%d different photos would be given this name", length(unique(checksum[g])))
+    } else {
+      lead[g[-1]] <- g[1]
+      status[g[-1]] <- "same_bytes"
+      detail[g[-1]] <- paste0("the same bytes as ", path[g[1]], ", made by that row")
+    }
+  }
+
+  sources <- organise_id(path)
+  sources <- sources[!is.na(sources)]
+  stage <- tempfile("flick-derive-")
+  if (!dir.create(stage)) {
+    cli::cli_abort("A temporary folder to stage the copies in could not be made.", class = "flick_error")
+  }
+  on.exit(unlink(stage, recursive = TRUE), add = TRUE)
+  placed_id <- character()
+  placed_sum <- character()
+  placed_by <- character()
+
+  for (k in which(is.na(status))) {
+    res <- derive_one(path[k], checksum[k], target[k], to, k, make, stage, overwrite, sources)
+    sum <- res$sum
+    read <- res$back
+    if (identical(res$status, "file_seen")) {
+      # A file the file system takes to be one this call already placed (by Unicode
+      # normalisation, say).
+      seen <- match(organise_id(target[k]), placed_id)
+      if (is.na(seen)) {
+        res <- organise_existing(res$staged, sum, target[k], overwrite, sources)
+      } else if (identical(placed_sum[seen], sum)) {
+        res <- list(status = "same_bytes", detail = paste0(
+          "the same bytes as the copy of ", placed_by[seen], ", placed under a name the file system takes as this one"
+        ))
+      } else {
+        res <- list(status = "name_clash", detail = paste0(
+          "the file system takes this name to be the one given to the copy of ", placed_by[seen]
+        ))
+      }
+    }
+    status[k] <- res$status
+    detail[k] <- if (is.null(res$detail)) NA_character_ else res$detail
+    if (res$status %in% c("copied", "overwritten", "present")) {
+      back[[k]] <- read
+      placed_id <- c(placed_id, organise_id(target[k]))
+      placed_sum <- c(placed_sum, sum)
+      placed_by <- c(placed_by, path[k])
+    }
+  }
+  # A row whose bytes another row made carries that copy's row.
+  for (k in which(status %in% "same_bytes" & lead != seq_len(n))) {
+    back[[k]] <- back[[lead[k]]]
+    if (is.null(back[[k]])) {
+      status[k] <- status[lead[k]]
+      detail[k] <- paste0("the copy of the same bytes from ", path[lead[k]], " was not made: ", detail[lead[k]])
+    }
+  }
+
+  cols <- setdiff(names(flk_proto_files()), c("path", "derived_from"))
+  for (k in which(!vapply(back, is.null, logical(1)))) {
+    for (col in cols) out[[col]][k] <- back[[k]][[col]]
+  }
+  out$path <- target
+  out$status <- status
+  out$detail <- detail
+  flk_conform(out, "photo_files")
+}
+
+# One row: read the photo, check it is the one indexed, make the copy, stage and read it back,
+# check it, and place it. Returns a status and detail, with the staged copy, its checksum and its
+# read-back row; or `"file_seen"` where a regular file is at the target.
+derive_one <- function(from, checksum, target, to, k, make, stage, overwrite, sources) {
+  bytes <- tryCatch(
+    readBin(from, "raw", file.size(from)),
+    error = function(e) NULL, warning = function(w) NULL
+  )
+  if (is.null(bytes)) return(list(status = "failed", detail = "the photo could not be read"))
+  if (!identical(digest::digest(bytes, algo = "sha256", serialize = FALSE), checksum)) {
+    return(list(status = "failed", detail = "the photo changed since it was indexed: its checksum is not the row's"))
+  }
+  made <- tryCatch(make(bytes, k), flick_derive_unreadable = function(e) e, error = function(e) e)
+  if (inherits(made, "flick_derive_unreadable")) {
+    return(list(status = "unreadable", detail = conditionMessage(made)))
+  }
+  if (inherits(made, "error")) {
+    return(list(status = "failed", detail = paste0("the copy could not be made: ", conditionMessage(made))))
+  }
+  # Named by the row alone: what the copy is, its readers tell from its bytes.
+  staged <- file.path(stage, paste0(k, ".img"))
+  writeBin(made$bytes, staged)
+  sum <- digest::digest(made$bytes, algo = "sha256", serialize = FALSE)
+  back <- suppressWarnings(flk_index_read(staged))
+  why <- if (!identical(back$checksum, sum)) "the copy read back is not the bytes made" else made$verify(back)
+  if (!is.null(why)) return(list(status = "failed", detail = why))
+  res <- organise_place(staged, sum, target, to, list(), overwrite)
+  c(res, list(staged = staged, sum = sum, back = back))
+}

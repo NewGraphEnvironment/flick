@@ -74,15 +74,16 @@ on has shipped.
 
 ## Phase 1: Shared harness and dependencies
 
-- [ ] `DESCRIPTION`: magick to Suggests; `R/derive.R`: `derive_need()` (classed abort naming
-      what to install), `derive_target()` (the original's stem + the output ext,
-      clash grouping by `fold_case()`), `derive_rows()` (validate `x` with `check_need()`, `to`
-      an existing folder via `path_type_resolved()`, run a per-row writer under `tryCatch` so one
-      bad photo is a row, place, read back, assemble rows)
-- [ ] Generalise `organise_copy()` in `R/flk_organise_rename.R` into a place-bytes helper used
-      by both families (temp beside target, verify, rename); `flk_organise_rename` tests stay green
-- [ ] `flk_proto_derive()` in `R/derive.R`: `flk_proto_files()` plus `from`, `status`, `detail`
-- [ ] Refusals tested first: no `to` (the old resize wrote to `/`), `to` not a folder, `x` without
+- [x] `DESCRIPTION`: magick to Suggests; `R/derive.R`: `derive_need()` (classed abort naming
+      what to install), the target as the original's own name (its extension changed only by a
+      conversion), clash grouping by `fold_case()`, `derive_rows()` (validate `x` with
+      `check_need()`, run a per-row `make` so one bad photo is a row, stage, read back, place,
+      assemble rows); `derive_to()` refuses a missing or unusable `to`
+- [x] ~~Generalise `organise_copy()`~~ Corrected while building: each copy is staged in
+      `tempdir()` and placed by `organise_place()` / `organise_existing()` as they stand, so the
+      `organise` code is unchanged and its harness is reused whole
+- [x] `flk_proto_derive()` in `R/derive.R`: `flk_proto_files()` plus `from`, `status`, `detail`
+- [x] Refusals tested first (`tests/testthat/test-derive.R`, with a stand-in `make`): no `to` (the old resize wrote to `/`), `to` not a folder, `x` without
       `path`/`checksum`, magick missing (mocked)
 
 ## Phase 2: `flk_derive_resize()`

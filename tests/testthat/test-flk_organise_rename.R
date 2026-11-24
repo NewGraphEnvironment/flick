@@ -305,3 +305,19 @@ test_that("a numeric site is a folder written in full", {
   y <- flk_organise_rename(x, s$to, name = "stem")
   expect_identical(basename(dirname(y$to)), "100000")
 })
+
+test_that("a later path of the same bytes uses the first path's folders, not its own", {
+  # Names grouped in any case: the second row's folder is spelled "A", the first's "a". On a
+  # case-sensitive disk, checking "A" and copying into "a" would write through a link at "a".
+  skip_on_os("windows")
+  s <- rename_setup()
+  twin <- file.path(s$photos, "site_b", "IMG_0002.JPG")
+  file.copy(file.path(s$photos, "site_a", "IMG_0002.JPG"), twin)
+  x <- flk_index_read(s$photos)
+  rows <- rows_of(x, c("site_a/IMG_0002.JPG", "site_b/IMG_0002.JPG"), site = c("a", "A"))
+  elsewhere <- withr::local_tempdir()
+  file.symlink(elsewhere, file.path(s$to, "a"))
+  y <- flk_organise_rename(rows, s$to, name = "stem")
+  expect_identical(y$status, c("exists", "exists"))
+  expect_identical(list.files(elsewhere, all.files = TRUE, no.. = TRUE), character(0))
+})

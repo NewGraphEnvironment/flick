@@ -186,7 +186,10 @@ visit_clock <- function(local, tz) {
   instants <- vector("list", length(local))
   why <- rep(NA_character_, length(local))
   for (k in seq_along(local)) {
-    if (is.na(wall[k]) || !grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$", local[k])) {
+    # Written exactly so, and a real date and time: strptime ignores trailing text and rolls
+    # 24:00:00 or a leap second over, so the parse must read back as the text.
+    if (is.na(wall[k]) || !grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$", local[k]) ||
+          format(.POSIXct(wall[k], tz = "UTC"), fmt, tz = "UTC") != local[k]) {
       why[k] <- "the time taken is not a date and time written YYYY-MM-DDTHH:MM:SS"
       next
     }

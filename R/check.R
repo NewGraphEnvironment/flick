@@ -77,9 +77,11 @@ check_text <- function(v) {
 
 # A column as text, held as its bytes (`text_native()`). A number is written in full:
 # `as.character()` writes a double such as 100000 as "1e+05", so a numeric site id would become
-# a folder or a stored id that matches nothing. Dates and times are left to `as.character()`.
+# a folder or a stored id that matches nothing. Only a plain double is formatted here: a classed
+# one (a date, a time, `bit64::integer64`, whose bits are not the number) is left to its own
+# `as.character()` method.
 text_number <- function(v) {
-  if (is.double(v) && !inherits(v, c("POSIXt", "Date", "difftime"))) {
+  if (is.double(v) && !is.object(v)) {
     out <- rep(NA_character_, length(v))
     ok <- !is.na(v)
     out[ok] <- trimws(formatC(v[ok], digits = 15, format = "fg"))

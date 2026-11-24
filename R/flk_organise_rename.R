@@ -185,15 +185,17 @@ flk_organise_rename <- function(x, to, folder = "site", name = c("stem", "view")
   target[ok] <- text_native(file.path(dir, file))[ok]
 
   # One name, by its letters in any case: different bytes refused, the same bytes placed once.
+  lead <- seq_len(n)
   for (g in group_rows(fold_case(target), which(ok))) {
     if (length(g) < 2L) next
     if (length(unique(checksum[g])) > 1L) {
       status[g] <- "name_clash"
       detail[g] <- sprintf("%d different photos would be given this name", length(unique(checksum[g])))
     } else {
-      # One photo's bytes at several paths: each row tries the first row's name, in turn, until
-      # one places them; the rest are then `same_bytes`.
+      # One photo's bytes at several paths: each row tries the first row's name and folders, in
+      # turn, until one places them; the rest are then `same_bytes`.
       target[g[-1]] <- target[g[1]]
+      lead[g[-1]] <- g[1]
     }
   }
 
@@ -213,7 +215,7 @@ flk_organise_rename <- function(x, to, folder = "site", name = c("stem", "view")
       detail[k] <- paste0("the same bytes as ", placed_by[first], ", placed by that row")
       next
     }
-    res <- organise_place(path[k], checksum[k], target[k], to, lapply(levels, `[`, k), overwrite)
+    res <- organise_place(path[k], checksum[k], target[k], to, lapply(levels, `[`, lead[k]), overwrite)
     made <- c(made, res$made)
     if (identical(res$status, "file_seen")) {
       seen <- match(res$inode, written)

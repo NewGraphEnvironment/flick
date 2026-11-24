@@ -52,3 +52,16 @@
   clock time was blamed on a clock change; the example's comment described the wrong clash.
 - Each new guard turned at least one test red when its defect was put back. Suite 205 tests, 0
   failing; lint 0.
+
+## Code-check round 2, 2026-11-24
+
+- Three findings, all inside round 1's fixes, all fixed: `text_number()` formatted a classed
+  double's bits (`bit64::integer64`), so it now formats only plain doubles; a later path of the
+  same bytes took the lead's name but its own folders, which on a case-sensitive disk could
+  check one folder and write through another, so it now takes the lead's folders too; a clock
+  time `strptime` rolls over (24:00:00, a leap second) was blamed on a clock change, so the
+  parse must now read back as the text.
+- Guards turned red when put back: classed numbers, clock round trip. The lead-folder guard
+  cannot go red on this case-insensitive disk (a and A are one folder here). Its test runs
+  for real on CI's Linux runners.
+- A round found a defect inside a fix, so only an enumeration ends the loop.

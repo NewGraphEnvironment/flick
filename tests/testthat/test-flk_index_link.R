@@ -193,3 +193,15 @@ test_that("a numeric site in a table rule is written in full", {
   rule <- data.frame(path = row_of(x, "site_a/IMG_0002.JPG")$path, site = 100000)
   expect_identical(suppressWarnings(flk_index_link(x, "example", rule))$site, "100000")
 })
+
+test_that("a classed number in a rule is read by its own method", {
+  # bit64's integer64 is a double whose bits are not the number; its as.character() method
+  # reads it. A classed double here stands in for it.
+  registerS3method("as.character", "flick_test_id", function(x, ...) paste0("id", unclass(x)))
+  photos <- photos_copy()
+  x <- flk_index_read(photos)
+  site <- structure(125000, class = "flick_test_id")
+  rule <- data.frame(path = row_of(x, "site_a/IMG_0002.JPG")$path)
+  rule$site <- site
+  expect_identical(suppressWarnings(flk_index_link(x, "example", rule))$site, "id125000")
+})

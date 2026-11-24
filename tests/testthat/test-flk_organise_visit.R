@@ -276,3 +276,13 @@ test_that("a clock time not written YYYY-MM-DDTHH:MM:SS is not a date, not a ski
   expect_identical(w$paths, c("frac.jpg", "zulu.jpg"))
   expect_match(w$why, "not a date", all = TRUE)
 })
+
+test_that("a clock time strptime rolls over is not a date", {
+  x <- visit_rows(c("midnight.jpg", "leap.jpg"), NA, c("2024-06-01T24:00:00", "2024-06-30T23:59:60"))
+  w <- tryCatch(
+    flk_organise_visit(x, visits_two, "example", tz = "America/Vancouver"),
+    flick_untimed = function(cnd) cnd
+  )
+  expect_identical(w$paths, c("midnight.jpg", "leap.jpg"))
+  expect_match(w$why, "not a date", all = TRUE)
+})

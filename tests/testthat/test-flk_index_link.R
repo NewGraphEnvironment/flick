@@ -186,3 +186,22 @@ test_that("a rule that is not valid UTF-8 and cannot be read is refused with its
   rule <- as_unknown(paste0("(?<site>[z-a]", rawToChar(as.raw(0xe9)), ")")) # as readLines() of a Latin-1 file
   expect_no_warning(expect_error(flk_index_link(x, "example", rule), class = "flick_error_rule"))
 })
+
+test_that("a numeric site in a table rule is written in full", {
+  photos <- photos_copy()
+  x <- flk_index_read(photos)
+  rule <- data.frame(path = row_of(x, "site_a/IMG_0002.JPG")$path, site = 100000)
+  expect_identical(suppressWarnings(flk_index_link(x, "example", rule))$site, "100000")
+})
+
+test_that("a classed number in a rule is read by its own method", {
+  # bit64's integer64 is a double whose bits are not the number; its as.character() method
+  # reads it. A classed double here stands in for it.
+  registerS3method("as.character", "flick_test_id", function(x, ...) paste0("id", unclass(x)))
+  photos <- photos_copy()
+  x <- flk_index_read(photos)
+  site <- structure(125000, class = "flick_test_id")
+  rule <- data.frame(path = row_of(x, "site_a/IMG_0002.JPG")$path)
+  rule$site <- site
+  expect_identical(suppressWarnings(flk_index_link(x, "example", rule))$site, "id125000")
+})

@@ -131,3 +131,21 @@ socket_make <- function(dir, name = "sock") {
   testthat::skip_if_not(identical(as.character(fs::file_info(path)$type), "socket"), "could not make a socket")
   path
 }
+
+# A fixture copy, its index rows, and an empty folder to copy into, inside a folder of its own
+# so a test can check nothing was written beside it.
+rename_setup <- function(env = parent.frame()) {
+  photos <- photos_copy(env)
+  x <- flk_index_read(photos)
+  to <- file.path(withr::local_tempdir(.local_envir = env), "out")
+  dir.create(to)
+  list(photos = photos, x = x, to = to)
+}
+
+# Rows of `x` whose paths end with `suffixes`, in that order, with `cols` added.
+rows_of <- function(x, suffixes, ...) {
+  out <- do.call(rbind, lapply(suffixes, function(s) row_of(x, s)))
+  cols <- list(...)
+  for (n in names(cols)) out[[n]] <- rep_len(cols[[n]], nrow(out))
+  out
+}

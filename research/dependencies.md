@@ -1,7 +1,7 @@
 # The packages flick could build on: use, wrap or build
 
-**Verified:** 2026-11-16 · **Issues:** #3; it feeds the five family issues, and #4 settled
-the metadata readers · **Produced by:**
+**Verified:** 2026-11-24 · **Issues:** #3; it feeds the five family issues, #4 settled
+the metadata readers and #7 the image package · **Produced by:**
 `data-raw/dependencies_measure.R` over `data-raw/dependencies_candidates.csv`, which writes
 `dependencies.csv`; the tables below are written from that file by
 `data-raw/dependencies_tables.py`; the rule is `data-raw/dependencies_rule.R` · **Log:**

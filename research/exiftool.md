@@ -41,7 +41,7 @@ boundary, measured, and what flick does about it (`R/exiftool_read.R`):
 - **File names on Windows.** exiftoolr writes its argument file in UTF-8; ExifTool needs
   `-charset filename=utf8` to read names that way.
 
-## Writing (`R/exiftool_write.R`, #7)
+## Writing (`R/exiftool_write.R`)
 
 - **ExifTool edits only a file flick staged.** The photo's bytes are written to a file in the
   session's temporary folder under an ASCII name flick chose, with the extension of the media

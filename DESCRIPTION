@@ -29,6 +29,7 @@ Imports:
 Suggests:
     exiftoolr,
     jsonlite,
+    magick,
     testthat (>= 3.2.0),
     withr
 Remotes:

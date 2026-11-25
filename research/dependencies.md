@@ -1,14 +1,13 @@
 # The packages flick could build on: use, wrap or build
 
-**Verified:** 2026-11-16 · **Issues:** #3; it feeds the five family issues, and #4 settled
-the metadata readers · **Produced by:**
+**Verified:** 2026-11-24 · **Issues:** #3; it feeds the five family issues, #4 settled
+the metadata readers and #7 the image package · **Produced by:**
 `data-raw/dependencies_measure.R` over `data-raw/dependencies_candidates.csv`, which writes
 `dependencies.csv`; the tables below are written from that file by
 `data-raw/dependencies_tables.py`; the rule is `data-raw/dependencies_rule.R` · **Log:**
 `data-raw/logs/dependencies_measure/20261116_*`; for the metadata readers,
 `data-raw/exif_compare-fixtures.R` (log: `data-raw/logs/exif_compare/20261116_*`) ·
-**Status:** checksums, files, rows, checks, our own and metadata are settled; the image
-verdict is provisional until `derive` has tested it.
+**Status:** settled. The image verdict was confirmed by `derive` (#7) on the fixture files.
 
 ## What was decided
 
@@ -17,7 +16,9 @@ for the rows it returns, **chk** for argument checks, **cli** for conditions a c
 catch, and our own **crate** for the photo tables, registered in crate 0.17.0. Installing
 crate already installs the other six, so none of them adds anything to what a user installs.
 
-For changing images it uses **magick**, provisionally. For reading metadata it reads JPEG
+For changing images it uses **magick**, in Suggests (#7): resizing, converting and turning
+were tested on the fixture files, JPEG, PNG and HEIC, and only callers who change images need
+ImageMagick. For reading metadata it reads JPEG
 itself, in base R, and wraps **exiftoolr** behind its own function for every other format and
 for removing metadata. exif was tried first on the `index` family's fixture files (#4) and
 misread them (Metadata, below). dplyr is not imported yet: no function so far joins or groups.
@@ -36,8 +37,9 @@ camtrapR. No clause went untested on any row. Each package marked "use" passed e
 - **Build:** we write it, on base R.
 
 This survey measures maintenance, build quality and licence. It does not open a photo. So
-every verdict for reading metadata and for changing images is provisional: the family issue
-that reads real photos confirms it or replaces it, with a test on fixture files.
+each verdict for reading metadata and for changing images waited for the family issue that
+reads real photos to confirm or replace it, with a test on fixture files: #4 did for metadata,
+#7 for changing images.
 
 ## The rule
 
@@ -162,7 +164,7 @@ several photos in one image.
 <!-- table: images -->
 | package | CRAN: version, published; checks | downloads in a year; CRAN packages that need it | licence | commits by people (authors) in 12 months | test files; coverage | outside issues and pull requests answered; median days | packages it installs; what else it needs | ruled out of use by | verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| magick | 2.9.1, 2026-02-28; OK 13 | 2,211,286; 102 | MIT + file LICENSE | 12 (2) | 2; 68.4% | 9 of 14; 0 d | 3; compiled, ImageMagick | nothing | use (provisional) |
+| magick | 2.9.1, 2026-02-28; OK 13 | 2,211,286; 102 | MIT + file LICENSE | 12 (2) | 2; 68.4% | 9 of 14; 0 d | 3; compiled, ImageMagick | nothing | use |
 | jpeg | 0.1-11, 2025-03-21; OK 11, WARNING 2 | 2,110,585; 72 | GPL-2 or GPL-3 | 0 (0) | 1; none published | 4 of 4; 0.4 d | 0; compiled | nothing | not taken |
 | png | 0.1-9, 2026-03-15; OK 13 | 4,849,603; 177 | GPL-2 or GPL-3 | 8 (2) | 0; none published | 2 of 3; 1.3 d | 0; compiled | nothing | not taken |
 | fastpng | 0.1.9, 2026-07-18; OK 13 | 3,924; 0 | MIT + file LICENSE | 2 (1) | 10; none published | 0 of 1 | 1; compiled | nothing | not taken |
@@ -171,7 +173,12 @@ several photos in one image.
 | build our own | | | | | | | | | not taken |
 <!-- end table -->
 
-- **magick** does all four. 102 CRAN packages need it; 9 of 14 outside issues answered. It
+- **magick** does all four, measured in #7 (magick 2.9.0, ImageMagick 6.9.13): it reads a
+  photo from its bytes, applies the EXIF orientation (`image_orient()`, which sets it to 1),
+  and writes the same bytes from run to run but for a PNG's `tIME` chunk
+  (`research/exiftool.md`, "Writing"). It ignores a HEIC's EXIF orientation, as a HEIF
+  decoder should, and drops metadata in some conversions, which flick carries back. 102 CRAN
+  packages need it; 9 of 14 outside issues answered. It
   needs ImageMagick, which CRAN's Windows and macOS binaries carry and a Linux install from
   source needs from the system.
 - **jpeg, png, fastpng** read and write one format each as arrays. Resizing would be ours to

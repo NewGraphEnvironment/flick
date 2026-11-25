@@ -1,6 +1,6 @@
 # Where flick stops: its boundary, and where each inherited job goes
 
-**Verified:** 2026-11-24 · **Issues:** #3, #4 for the photo tables, #5 for the checks, #11 for links, #6 for organise · **Produced by:** each package's `NAMESPACE` on its
+**Verified:** 2026-11-24 · **Issues:** #3, #4 for the photo tables, #5 for the checks, #11 for links, #6 for organise, #7 for derive · **Produced by:** each package's `NAMESPACE` on its
 default branch, read through the GitHub API; the tool rows of our package registry; fpr's
 photo functions at `b2806d6`, and `data-raw/callers_count.py` for who calls them (log:
 `data-raw/logs/callers_count/20261116_*`) ·
@@ -50,8 +50,11 @@ The private ones, in words:
   it. flick's index rows are that listing, so they carry `path`, `size` and `checksum` under
   those names.
 - **A field-reporting package** has one function that removes all metadata from a photo
-  through ExifTool. That job is flick's (`derive`): the function moves here when the family
-  is written.
+  through ExifTool. That job is flick's: `flk_derive_strip()` (#7) does it on a copy, and the
+  old function is to become a forwarder to it. The old one ran `-all=` on the photo itself,
+  overwriting it by default; removed the orientation too, so a portrait showed on its side;
+  passed the path to the shell unquoted; and checked nothing it removed. Tests: the photo is
+  untouched; the orientation stays; a location held only in XMP is removed and read back.
 - **Field-data scripts** index every image under a project by lowercased file name and
   resolve a form's reference against that index. A name with more than one path is recorded
   as ambiguous. This is the matching job, mapped below.
@@ -110,9 +113,9 @@ directly or passed by name. A count is of the clones on one machine, as last fet
 | `folders` | 15, 82 | make a folder per site | `organise`, inside `flk_organise_rename()` (#6) | none worth carrying | folders are made only for sites that get a photo |
 | `sort_metadat`, `time_prep`, `interval_idx`, `sort_plan` | 6, 6 each (`interval_idx` 0) | assign photos to sites by when they were taken, from a table of visits | `index` reads the time; `flk_organise_visit()` sorts (#6) | it reads one project's workbooks itself; the last visit is given an end of 23:00; a photo in two visits breaks it; videos are dropped silently; it needs a global object | a photo in no visit is reported unassigned; a photo in two is reported ambiguous; the time zone is stated |
 | `ext_to_change`, `change_ext`, `rename_ext` | 0 | make every extension `.JPG` | not carried as functions: `flk_organise_rename()` keeps the extension, and a caller who wants one case asks for it (`ext_case`) | renames without converting | covered by `rename` |
-| `resize_convert` | 7, 13 | write a resized jpg copy of a photo | `derive` | a fixed size that forces the shape, so a portrait photo is squashed; with no folder given it writes to the root of the disk | a portrait photo keeps its shape; a folder is required |
-| `resize_batch` | 10, 42 | resize every photo in a directory | `derive` | it does not look in subfolders; the first file that fails stops the batch, with earlier copies written and later files never tried, and there is no result per file; a copy has the original's name, which is what defeats matching by name | one unreadable file among good ones: the good ones are copied and the bad one is a row; the row for a copy carries the checksum of the photo it was made from |
-| `rotate` | 1, 1 | write a rotated copy | `derive` | finds the photo by a piece of its name | the photo is given by path |
+| `resize_convert` | 7, 13 | write a resized jpg copy of a photo | `derive`: `flk_derive_resize()` (#7) | a fixed size that forces the shape, so a portrait photo is squashed; with no folder given it writes to the root of the disk | a portrait photo keeps its shape; a folder is required |
+| `resize_batch` | 10, 42 | resize every photo in a directory | `derive`: `flk_derive_resize()` over the rows of `flk_index_read()`, which looks in subfolders (#7). The copy still keeps the photo's name (owner, 2026-11-24): its `derived_from` tells the two apart, and `flk_organise_rename()` names it otherwise | it does not look in subfolders; the first file that fails stops the batch, with earlier copies written and later files never tried, and there is no result per file; a copy has the original's name, which is what defeats matching by name | one unreadable file among good ones: the good ones are copied and the bad one is a row; the row for a copy carries the checksum of the photo it was made from |
+| `rotate` | 1, 1 | write a rotated copy | `derive`: `flk_derive_rotate()` (#7) | finds the photo by a piece of its name | the photo is given by path |
 | `amalg_cv` | 14, 19 | tile six views of a site into one image | `sheet` | the six views, their order and the output name are fixed; a missing view silently leaves a gap, a repeated one adds a panel | views and layout as arguments; a missing view is reported |
 | `paths_to_copy_phase2` | 0 | pick photos by a naming habit of one season | not carried | a rule about one project's file names | none |
 
@@ -123,7 +126,7 @@ Two jobs live outside fpr and come to flick too:
   that holds the store already reports references and files in both directions from a
   listing. flick's part is that listing, with a checksum that tells an original from its
   copy, and a `check` that reports files sharing a name or a checksum.
-- **Removing metadata from a photo**, including its GPS position: `derive`.
+- **Removing metadata from a photo**, or only where it was taken: `flk_derive_strip()` (#7).
 
 The search also matched five names of this shape that fpr does not export. Two were read by
 hand in report scripts and are jobs already in the table: a function that rotates (an older

@@ -90,12 +90,19 @@ name), keeping each file's extension. It overwrites nothing unless asked, never 
 photos one name, checks every copy against its checksum, and returns a row per file saying
 where it went or why it did not.
 
+The `derive` functions write a changed copy of each photo into a folder the caller names:
+`flk_derive_resize()` a smaller or converted copy that keeps the photo's shape,
+`flk_derive_rotate()` a turned one, and `flk_derive_strip()` one with its metadata, or only
+its location, removed. Each copy's row carries the checksum of the photo it was made from, so
+a copy is told from its original without reading names.
+
 ## Learn more
 
 The [function reference](https://www.newgraphenvironment.com/flick/reference/) groups the
 functions by what happens to a set of photos: the `index` functions read files on disk into
-rows, the `check` functions report what is wrong with those rows, and the `organise`
-functions sort photos into visits and copy them into folders.
+rows, the `check` functions report what is wrong with those rows, the `organise`
+functions sort photos into visits and copy them into folders, and the `derive` functions write
+resized, turned and metadata-free copies.
 
 ## Ecosystem
 

@@ -33,6 +33,14 @@ Rename photos and sort them into folders.
 
 Write a changed copy of a photo.
 
+- [`flk_derive_resize()`](https://newgraphenvironment.github.io/flick/reference/flk_derive_resize.md)
+  : Write a resized copy of each photo, in its own format or another
+- [`flk_derive_rotate()`](https://newgraphenvironment.github.io/flick/reference/flk_derive_rotate.md)
+  : Write a turned copy of each photo
+- [`flk_derive_strip()`](https://newgraphenvironment.github.io/flick/reference/flk_derive_strip.md)
+  : Write a copy of each photo with its metadata, or only its location,
+  removed
+
 ## Sheet
 
 Make one image from many photos.

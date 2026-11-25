@@ -1,5 +1,27 @@
 # Changelog
 
+## flick (development version)
+
+- The `derive` family writes a changed copy of each photo
+  ([\#7](https://github.com/NewGraphEnvironment/flick/issues/7)), into
+  the folder the caller names and under the photo’s own name, as
+  `photo_files` rows of the copy whose `derived_from` is the checksum of
+  the photo it was made from.
+  [`flk_derive_resize()`](https://newgraphenvironment.github.io/flick/reference/flk_derive_resize.md)
+  scales a copy to a longest side or into a box and can convert it;
+  [`flk_derive_rotate()`](https://newgraphenvironment.github.io/flick/reference/flk_derive_rotate.md)
+  turns one by a multiple of 90 degrees; both turn the photo upright by
+  its EXIF orientation first, so a portrait stays a portrait, and carry
+  its metadata through a conversion that drops it.
+  [`flk_derive_strip()`](https://newgraphenvironment.github.io/flick/reference/flk_derive_strip.md)
+  removes all metadata but the orientation and colour profile, or only
+  where the photo was taken: every tag ExifTool counts as a location,
+  place names included. Every copy is read back and checked before it is
+  placed; nothing is overwritten unless asked, a photo is never
+  replaced, and one photo that cannot be read is a row, not a stop.
+  magick is needed for resizing and turning, ExifTool for removing
+  metadata.
+
 ## flick 0.1.1
 
 - The `organise` family puts photos where they belong

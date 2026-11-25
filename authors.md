@@ -11,7 +11,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/NewGraphEnvironment/flick/blob/v0.1.1/inst/CITATION)
+[`inst/CITATION`](https://github.com/NewGraphEnvironment/flick/blob/main/inst/CITATION)
 
 Irvine A (2026). *flick: Photos and Their Metadata, Offline: Organise,
 Clean, Check*. New Graph Environment Ltd. Version 0.1.1,

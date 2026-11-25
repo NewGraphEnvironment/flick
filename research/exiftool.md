@@ -92,7 +92,7 @@ boundary, measured, and what flick does about it (`R/exiftool_read.R`):
   keeps it.
 - **Output is the same from run to run**, for these edits and for magick's JPEG, TIFF, WebP
   and HEIC. magick's PNG of a changed image carries a `tIME` chunk, the moment it was written,
-  unless the define `png:exclude-chunk = tIME` (case matters: `date,time` does not) leaves it out.
+  unless the define `png:exclude-chunk = tIME` leaves it out (any case: `TIME` works too; `date,time` drops `tIME` but magick then writes `date:*` text chunks, so the bytes still differ).
 - **Cost:** reading a copy back starts one ExifTool process per copy that is not a JPEG, and
   carrying metadata or stripping starts one more. Batching them waits for a caller who needs
   the speed.

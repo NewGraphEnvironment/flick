@@ -57,3 +57,16 @@
   survey file said `>= 0.21.0` (#11's hand edit), so regenerating reverted it; the script now
   matches.
 - Next: `/code-check branch`, then archive and PR
+
+## Review, 2026-11-24 and 2026-11-25
+
+- `/code-check branch`: six rounds (`review-round1.md` to `review-round6.md`), each finding real
+  defects, rounds 2, 4, 5 and 6 including one inside the previous round's fix. Ended on an
+  enumeration (`review-verdict.md`): every table in ExifTool's `-listx` holding a tag the
+  location check reads, classed. Each fix landed with a test, and the guards added in rounds
+  1, 2, 4 and 6 were proven by mutation.
+- Owner's decision mid-review (2026-11-24): the narrower strip is `what = "location"`, ExifTool's
+  own Location group, after rounds 3 to 5 each found a position name flick's own list missed.
+- `R CMD check`: 0 errors, 0 warnings, 0 notes (before the review rounds); suite at the end
+  `[ FAIL 0 | WARN 0 | SKIP 1 | PASS 966 ]`, 0 lints.
+- Next: archive, PR

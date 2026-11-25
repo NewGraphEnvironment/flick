@@ -1,4 +1,4 @@
-# flick (development version)
+# flick 0.2.0
 
 - The `derive` family writes a changed copy of each photo (#7), into the folder the caller
   names and under the photo's own name, as `photo_files` rows of the copy whose `derived_from`

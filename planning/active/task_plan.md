@@ -109,10 +109,10 @@ on has shipped.
 
 ## Phase 3: `flk_derive_rotate()`
 
-- [ ] Tests first: 90 turns IMG_0002 (24x18) to 18x24; IMG_0001 rotated 90 from its upright view;
+- [x] Tests first: 90 turns IMG_0002 (24x18) to 18x24; IMG_0001 rotated 90 from its upright view;
       180 keeps dimensions; 45 and NA refused; the photo is given by its row's path, never a piece
       of a name
-- [ ] `R/flk_derive_rotate.R`: `flk_derive_rotate(x, to, angle, format = NULL, quality = NULL,
+- [x] `R/flk_derive_rotate.R`: `flk_derive_rotate(x, to, angle, format = NULL, quality = NULL,
       overwrite = FALSE)`
 
 ## Phase 4: `flk_derive_strip()`

@@ -29,3 +29,10 @@
 - Guards proven by mutation: no carry fails both carry tests; the PNG re-run test failed before
   the define.
 - Next: Phase 3, `flk_derive_rotate()`
+
+## Phase 3, 2026-11-24
+
+- Completed: `flk_derive_rotate()` on the shared harness and encoder; tests compare a PNG copy's
+  pixels exactly with magick's own turn of the upright photo.
+- Filed #24: `flk_index_read()` gives a HEIC's coded size (`ispe`), not its clean aperture.
+- Next: Phase 4, `flk_derive_strip()`

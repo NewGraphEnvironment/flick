@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">flick</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,7 +32,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="flick-development-version">flick (development version)<a class="anchor" aria-label="anchor" href="#flick-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.2.0" id="flick-020">flick 0.2.0<a class="anchor" aria-label="anchor" href="#flick-020"></a></h2>
 <ul><li>The <code>derive</code> family writes a changed copy of each photo (<a href="https://github.com/NewGraphEnvironment/flick/issues/7" class="external-link">#7</a>), into the folder the caller names and under the photo’s own name, as <code>photo_files</code> rows of the copy whose <code>derived_from</code> is the checksum of the photo it was made from. <code><a href="../reference/flk_derive_resize.html">flk_derive_resize()</a></code> scales a copy to a longest side or into a box and can convert it; <code><a href="../reference/flk_derive_rotate.html">flk_derive_rotate()</a></code> turns one by a multiple of 90 degrees; both turn the photo upright by its EXIF orientation first, so a portrait stays a portrait, and carry its metadata through a conversion that drops it. <code><a href="../reference/flk_derive_strip.html">flk_derive_strip()</a></code> removes all metadata but the orientation and colour profile, or only where the photo was taken: every tag ExifTool counts as a location, place names included. Every copy is read back and checked before it is placed; nothing is overwritten unless asked, a photo is never replaced, and one photo that cannot be read is a row, not a stop. magick is needed for resizing and turning, ExifTool for removing metadata.</li>
 </ul></div>
     <div class="section level2">

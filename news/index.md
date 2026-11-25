@@ -1,6 +1,6 @@
 # Changelog
 
-## flick (development version)
+## flick 0.2.0
 
 - The `derive` family writes a changed copy of each photo
   ([\#7](https://github.com/NewGraphEnvironment/flick/issues/7)), into

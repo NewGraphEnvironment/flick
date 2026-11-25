@@ -9,12 +9,6 @@ make_marked <- function(bytes, k) {
   list(bytes = c(bytes, charToRaw("flick")), verify = function(back) NULL)
 }
 
-derive_setup <- function(env = parent.frame()) {
-  photos <- photos_copy(env)
-  to <- withr::local_tempdir(.local_envir = env)
-  list(photos = photos, to = to, x = flk_index_read(photos))
-}
-
 test_that("a call with no folder to write into is refused", {
   s <- derive_setup()
   expect_error(derive_to(given = FALSE), class = "flick_error_to")

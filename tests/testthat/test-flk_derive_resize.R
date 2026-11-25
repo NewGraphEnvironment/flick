@@ -5,17 +5,8 @@
 # (research/boundary.md). Here a photo keeps its shape, a folder is required, one bad photo is a
 # row, and every copy's row carries the checksum of the photo it was made from.
 
-magick_heic <- function() isTRUE(magick::magick_config()$heic)
-
-resize_setup <- function(env = parent.frame()) {
-  skip_if_not_installed("magick")
-  photos <- photos_copy(env)
-  to <- withr::local_tempdir(.local_envir = env)
-  list(photos = photos, to = to, x = flk_index_read(photos))
-}
-
 test_that("a portrait photo keeps its shape", {
-  s <- resize_setup()
+  s <- derive_setup(magick = TRUE)
   # Stored 32 x 24 with EXIF orientation 6: viewed, it is 24 wide and 32 tall.
   x <- row_of(s$x, "/photos/site_a/IMG_0001.JPG")
   y <- flk_derive_resize(x, s$to, 16)
@@ -27,7 +18,7 @@ test_that("a portrait photo keeps its shape", {
 })
 
 test_that("a box keeps the shape unless asked not to", {
-  s <- resize_setup()
+  s <- derive_setup(magick = TRUE)
   x <- row_of(s$x, "site_a/IMG_0002.JPG") # 24 x 18
   y <- flk_derive_resize(x, s$to, c(16, 16))
   expect_identical(c(y$width, y$height), c(16L, 12L))
@@ -38,7 +29,7 @@ test_that("a box keeps the shape unless asked not to", {
 })
 
 test_that("a photo is never enlarged unless asked", {
-  s <- resize_setup()
+  s <- derive_setup(magick = TRUE)
   x <- row_of(s$x, "site_a/IMG_0002.JPG") # 24 x 18
   y <- flk_derive_resize(x, s$to, 100)
   expect_identical(c(y$width, y$height), c(24L, 18L))
@@ -47,7 +38,7 @@ test_that("a photo is never enlarged unless asked", {
 })
 
 test_that("a copy's row carries the checksum of its original, and its metadata", {
-  s <- resize_setup()
+  s <- derive_setup(magick = TRUE)
   x <- row_of(s$x, "/photos/site_a/IMG_0001.JPG")
   y <- flk_derive_resize(x, s$to, 16)
   expect_identical(y$derived_from, x$checksum)
@@ -62,7 +53,7 @@ test_that("a copy's row carries the checksum of its original, and its metadata",
 })
 
 test_that("format converts, and the copy is named for it", {
-  s <- resize_setup()
+  s <- derive_setup(magick = TRUE)
   x <- row_of(s$x, "site_a/IMG_0002.JPG")
   y <- flk_derive_resize(x, s$to, 16, format = "png")
   expect_identical(y$status, "copied")
@@ -80,10 +71,12 @@ test_that("format converts, and the copy is named for it", {
 })
 
 test_that("a conversion that drops the metadata has it carried back by ExifTool", {
-  s <- resize_setup()
+  s <- derive_setup(magick = TRUE)
   skip_if_not(exiftool_here(), "ExifTool and exiftoolr are not installed")
   # magick keeps no EXIF making a HEIC a JPEG, and drops a PNG's eXIf chunk.
-  cases <- list(list("site_c/photo.png", NULL), list("site_c/photo.png", "jpeg"), list("/photos/site_a/IMG_0001.JPG", "png"))
+  cases <- list(
+    list("site_c/photo.png", NULL), list("site_c/photo.png", "jpeg"), list("/photos/site_a/IMG_0001.JPG", "png")
+  )
   if (magick_heic()) cases <- c(cases, list(list("site_c/photo.heic", "jpeg"), list("site_c/photo.heic", NULL)))
   for (case in cases) {
     x <- row_of(s$x, case[[1]])
@@ -101,7 +94,7 @@ test_that("a conversion that drops the metadata has it carried back by ExifTool"
 })
 
 test_that("without ExifTool a copy that drops the metadata is made, and says so", {
-  s <- resize_setup()
+  s <- derive_setup(magick = TRUE)
   local_mocked_bindings(exiftool_available = function() FALSE)
   # A row saying the photo has a camera its bytes do not hold: the copy cannot carry it.
   x <- row_of(s$x, "site_b/no_exif.jpg")
@@ -114,7 +107,7 @@ test_that("without ExifTool a copy that drops the metadata is made, and says so"
 })
 
 test_that("a second run of a PNG copy writes nothing", {
-  s <- resize_setup()
+  s <- derive_setup(magick = TRUE)
   x <- rbind(row_of(s$x, "site_c/photo.png"), row_of(s$x, "site_a/IMG_0002.JPG"))
   y1 <- flk_derive_resize(x, s$to, 8, format = "png")
   expect_identical(y1$status, rep("copied", 2))
@@ -125,7 +118,7 @@ test_that("a second run of a PNG copy writes nothing", {
 })
 
 test_that("quality reaches the encoder", {
-  s <- resize_setup()
+  s <- derive_setup(magick = TRUE)
   x <- row_of(s$x, "site_c/photo.png")
   lo <- flk_derive_resize(x, file.path(s$to), 30, format = "jpeg", quality = 5)
   hi <- flk_derive_resize(x, s$to, 30, format = "jpeg", quality = 100, overwrite = TRUE)
@@ -133,10 +126,11 @@ test_that("quality reaches the encoder", {
 })
 
 test_that("one unreadable file among good ones: the good ones are copied and the bad one is a row", {
-  s <- resize_setup()
+  s <- derive_setup(magick = TRUE)
   y <- flk_derive_resize(s$x, s$to, 8)
   by <- stats::setNames(y$status, sub(paste0(s$photos, "/"), "", y$from, fixed = TRUE))
-  expect_identical(unname(by[c("site_b/empty.jpg", "site_b/not_an_image.jpg", "site_b/truncated.jpg")]), rep("unreadable", 3))
+  bad <- c("site_b/empty.jpg", "site_b/not_an_image.jpg", "site_b/truncated.jpg")
+  expect_identical(unname(by[bad]), rep("unreadable", 3))
   expect_match(y$detail[endsWith(y$from, "truncated.jpg")], "magick could not read it")
   # The two IMG_0001.JPG are different photos given one name.
   expect_identical(unname(by[c("site_a/IMG_0001.JPG", "resized/site_a/IMG_0001.JPG")]), rep("name_clash", 2))
@@ -148,7 +142,7 @@ test_that("one unreadable file among good ones: the good ones are copied and the
 })
 
 test_that("a second run writes nothing, and a copy never replaces its original", {
-  s <- resize_setup()
+  s <- derive_setup(magick = TRUE)
   x <- row_of(s$x, "site_a/IMG_0002.JPG")
   y1 <- flk_derive_resize(x, s$to, 16)
   y2 <- flk_derive_resize(x, s$to, 16)
@@ -162,7 +156,7 @@ test_that("a second run writes nothing, and a copy never replaces its original",
 })
 
 test_that("a call with no folder is refused, as are sizes that are not sizes", {
-  s <- resize_setup()
+  s <- derive_setup(magick = TRUE)
   x <- row_of(s$x, "site_a/IMG_0002.JPG")
   expect_error(flk_derive_resize(x, size = 16), class = "flick_error_to")
   expect_error(flk_derive_resize(x, s$to))
@@ -175,7 +169,7 @@ test_that("a call with no folder is refused, as are sizes that are not sizes", {
 })
 
 test_that("magick missing is refused by name", {
-  s <- resize_setup()
+  s <- derive_setup(magick = TRUE)
   local_mocked_bindings(pkg_available = function(pkg) pkg != "magick")
   expect_error(flk_derive_resize(s$x, s$to, 16), class = "flick_error_missing")
 })

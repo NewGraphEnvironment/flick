@@ -4,18 +4,8 @@
 # with a prefix (research/boundary.md). Here the photo is given by its row's path, the turn is a
 # multiple of 90 degrees from the photo as it is viewed, and the copy goes where the caller says.
 
-rotate_setup <- function(env = parent.frame()) {
-  skip_if_not_installed("magick")
-  photos <- photos_copy(env)
-  to <- withr::local_tempdir(.local_envir = env)
-  list(photos = photos, to = to, x = flk_index_read(photos))
-}
-
-# The pixels of an image as a raw array, to compare two images exactly.
-pixels <- function(img) magick::image_data(img, channels = "rgb")
-
 test_that("a quarter turn swaps the sides, and the pixels are the photo's turned", {
-  s <- rotate_setup()
+  s <- derive_setup(magick = TRUE)
   x <- row_of(s$x, "site_a/IMG_0002.JPG") # 24 x 18, no orientation
   y <- flk_derive_rotate(x, s$to, 90, format = "png")
   expect_identical(y$status, "copied")
@@ -25,7 +15,7 @@ test_that("a quarter turn swaps the sides, and the pixels are the photo's turned
 })
 
 test_that("the turn is from the photo as it is viewed, not as it is stored", {
-  s <- rotate_setup()
+  s <- derive_setup(magick = TRUE)
   # Stored 32 x 24 with orientation 6: viewed, 24 x 32. A quarter turn of that is 32 x 24, upright.
   x <- row_of(s$x, "/photos/site_a/IMG_0001.JPG")
   y <- flk_derive_rotate(x, s$to, 90, format = "png")
@@ -35,7 +25,7 @@ test_that("the turn is from the photo as it is viewed, not as it is stored", {
 })
 
 test_that("a half turn keeps the sides, and -90 is 270", {
-  s <- rotate_setup()
+  s <- derive_setup(magick = TRUE)
   x <- row_of(s$x, "site_a/IMG_0002.JPG")
   y <- flk_derive_rotate(x, s$to, 180)
   expect_identical(c(y$width, y$height), c(24L, 18L))
@@ -45,7 +35,7 @@ test_that("a half turn keeps the sides, and -90 is 270", {
 })
 
 test_that("a turned copy carries its original's checksum and metadata, and keeps its name", {
-  s <- rotate_setup()
+  s <- derive_setup(magick = TRUE)
   x <- row_of(s$x, "/photos/site_a/IMG_0001.JPG")
   y <- flk_derive_rotate(x, s$to, 180)
   expect_identical(y$derived_from, x$checksum)
@@ -56,7 +46,7 @@ test_that("a turned copy carries its original's checksum and metadata, and keeps
 })
 
 test_that("the photo is the row's path, never a piece of a name", {
-  s <- rotate_setup()
+  s <- derive_setup(magick = TRUE)
   # Two photos whose names share text: only the one given is turned.
   x <- row_of(s$x, "site_b/no_offset.jpg")
   y <- flk_derive_rotate(x, s$to, 90)
@@ -66,7 +56,7 @@ test_that("the photo is the row's path, never a piece of a name", {
 })
 
 test_that("an angle that is not a multiple of 90 is refused, as is no folder", {
-  s <- rotate_setup()
+  s <- derive_setup(magick = TRUE)
   x <- row_of(s$x, "site_a/IMG_0002.JPG")
   for (bad in list(45, NA, c(90, 180), "90", Inf, 90.5)) {
     expect_error(flk_derive_rotate(x, s$to, bad), class = "flick_error_angle")
@@ -76,7 +66,7 @@ test_that("an angle that is not a multiple of 90 is refused, as is no folder", {
 })
 
 test_that("one unreadable photo among good ones is a row, and the good ones are turned", {
-  s <- rotate_setup()
+  s <- derive_setup(magick = TRUE)
   x <- rbind(row_of(s$x, "site_b/truncated.jpg"), row_of(s$x, "site_a/IMG_0002.JPG"))
   y <- flk_derive_rotate(x, s$to, 90)
   expect_identical(y$status, c("unreadable", "copied"))

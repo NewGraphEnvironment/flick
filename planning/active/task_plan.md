@@ -134,7 +134,7 @@ on has shipped.
 
 ## Phase 5: Docs, research and checks
 
-- [ ] `devtools::document()`, `pkgdown::check_pkgdown()` (the Derive section already selects
+- [x] `devtools::document()`, `pkgdown::check_pkgdown()` (the Derive section already selects
       `flk_derive_`), `lintr::lint_package()` per-file diff against `origin/main`
 - [ ] `research/boundary.md`: the three fpr rows and the metadata job point at the new functions,
       with what each old one got wrong and the test that shows it; `research/exiftool.md`: a

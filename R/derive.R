@@ -77,6 +77,9 @@ derive_unchanged <- function(why) {
   ))
 }
 
+# The media type of a file's bytes, from their head.
+bytes_type <- function(bytes) media_sniff(bytes[seq_len(min(64L, length(bytes)))])$type
+
 # The photo's bytes as magick holds them, or `unreadable` with magick's reason.
 derive_image <- function(bytes) {
   tryCatch(
@@ -280,11 +283,13 @@ derive_one <- function(from, checksum, target, to, k, make, stage, overwrite, so
     return(list(status = "failed", detail = paste0("the copy could not be made: ", conditionMessage(made))))
   }
   # Named by the row and the format its bytes are, so ExifTool takes it as what it is.
-  staged <- file.path(stage, paste0(k, ".", media_ext(media_sniff(made$bytes[seq_len(min(64L, length(made$bytes)))])$type)))
+  staged <- file.path(stage, paste0(k, ".", media_ext(bytes_type(made$bytes))))
   writeBin(made$bytes, staged)
   sum <- digest::digest(made$bytes, algo = "sha256", serialize = FALSE)
   back <- suppressWarnings(flk_index_read(staged))
-  if (!identical(back$checksum, sum)) return(list(status = "failed", detail = "the copy read back is not the bytes made"))
+  if (!identical(back$checksum, sum)) {
+    return(list(status = "failed", detail = "the copy read back is not the bytes made"))
+  }
   why <- made$verify(back)
   if (!is.null(why)) return(list(status = "failed", detail = why))
   note <- NULL
@@ -325,7 +330,7 @@ derive_carry <- function(bytes, staged, stage, k, lost, back) {
       " made by magick keeps it only when ExifTool copies it; install ExifTool and the exiftoolr package"
     )))
   }
-  src <- file.path(stage, paste0(k, "-source.", media_ext(media_sniff(bytes[seq_len(min(64L, length(bytes)))])$type)))
+  src <- file.path(stage, paste0(k, "-source.", media_ext(bytes_type(bytes))))
   writeBin(bytes, src)
   why <- exiftool_write(staged, c("-tagsfromfile", src, "-all:all", "--Orientation"))
   if (!is.null(why)) return(list(failed = paste0("the photo's ", what, " could not be carried into the copy: ", why)))
@@ -333,6 +338,9 @@ derive_carry <- function(bytes, staged, stage, k, lost, back) {
   left <- lost[vapply(c(time = "time_local", position = "gps_lat", camera = "camera")[lost],
                       function(col) is.na(back[[col]]), logical(1))]
   list(back = back, note = if (length(left)) {
-    paste0("the copy does not carry the photo's ", paste(left, collapse = ", "), ": ExifTool could not write it to ", back$media_type)
+    paste0(
+      "the copy does not carry the photo's ", paste(left, collapse = ", "),
+      ": ExifTool could not write it to ", back$media_type
+    )
   })
 }

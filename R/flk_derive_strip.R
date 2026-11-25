@@ -34,12 +34,13 @@
 #' @examplesIf flick:::exiftool_available()
 #' photos <- system.file("testdata", "photos", package = "flick")
 #' x <- flk_index_read(file.path(photos, "site_a"))
-#' x[c("path", "time_local", "gps_lat", "camera")]
+#' data.frame(file = basename(x$path), x[c("time_local", "gps_lat", "camera")])
 #'
 #' to <- file.path(tempdir(), "flick-stripped")
 #' dir.create(to, showWarnings = FALSE)
 #' y <- flk_derive_strip(x, to, what = "position")
-#' y[c("time_local", "gps_lat", "camera", "status")]
+#' # IMG_0002.JPG holds no position, so no copy of it is written.
+#' data.frame(file = basename(y$from), y[c("time_local", "gps_lat", "camera", "status")])
 #' unlink(to, recursive = TRUE)
 flk_derive_strip <- function(x, to, what = c("all", "position"), overwrite = FALSE) {
   to <- derive_to(if (missing(to)) NULL else to, !missing(to))
@@ -56,8 +57,7 @@ flk_derive_strip <- function(x, to, what = c("all", "position"), overwrite = FAL
   }
 
   make <- function(bytes, k) {
-    type <- media_sniff(bytes[seq_len(min(64L, length(bytes)))])$type
-    file <- tempfile("flick-strip-", fileext = paste0(".", media_ext(type)))
+    file <- tempfile("flick-strip-", fileext = paste0(".", media_ext(bytes_type(bytes))))
     on.exit(unlink(file), add = TRUE)
     writeBin(bytes, file)
     why <- exiftool_write(file, strip_args(what))
@@ -67,7 +67,9 @@ flk_derive_strip <- function(x, to, what = c("all", "position"), overwrite = FAL
     why <- strip_verify(file, what)
     if (!is.null(why)) stop(why, call. = FALSE)
     out <- readBin(file, "raw", file.size(file))
-    if (identical(out, bytes)) derive_unchanged(paste0("the photo holds no ", if (what == "all") "metadata" else "position", " to remove"))
+    if (identical(out, bytes)) {
+      derive_unchanged(paste0("the photo holds no ", if (what == "all") "metadata" else "position", " to remove"))
+    }
     list(bytes = out, verify = function(back) NULL)
   }
   derive_rows(x, to, overwrite, make)
@@ -98,7 +100,8 @@ strip_verify <- function(path, what) {
   held <- held[vapply(held, function(col) any(!is.na(res[[col]]) & nzchar(as.character(res[[col]]))), logical(1))]
   if (length(held)) {
     return(paste0(
-      "the copy still holds ", if (what == "all") "metadata" else "a position", ": ", paste(sort_bytes(held), collapse = ", ")
+      "the copy still holds ", if (what == "all") "metadata" else "a position", ": ",
+      paste(sort_bytes(held), collapse = ", ")
     ))
   }
   NULL

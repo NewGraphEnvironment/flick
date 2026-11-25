@@ -70,12 +70,12 @@
 #' x <- flk_index_read(file.path(photos, "site_a"))
 #'
 #' # IMG_0001.JPG is stored 32 x 24 on its side; viewed, it is a portrait.
-#' x[c("path", "width", "height", "orientation")]
+#' data.frame(file = basename(x$path), x[c("width", "height", "orientation")])
 #'
 #' to <- file.path(tempdir(), "flick-resized")
 #' dir.create(to, showWarnings = FALSE)
 #' y <- flk_derive_resize(x, to, size = 16)
-#' y[c("from", "width", "height", "orientation", "status")]
+#' data.frame(file = basename(y$path), y[c("width", "height", "orientation", "status")])
 #'
 #' # Each copy names the photo it came from by its checksum.
 #' identical(y$derived_from, x$checksum)

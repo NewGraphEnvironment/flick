@@ -6,21 +6,8 @@
 # by ExifTool for every group a position can be held in, and a copy that would change nothing is
 # not written.
 
-strip_setup <- function(env = parent.frame()) {
-  skip_if_not(exiftool_here(), "ExifTool and exiftoolr are not installed")
-  photos <- photos_copy(env)
-  to <- withr::local_tempdir(.local_envir = env)
-  list(photos = photos, to = to, x = flk_index_read(photos))
-}
-
-# Every tag ExifTool reads in a file, by group and name, as text.
-tags_of <- function(path) {
-  out <- system2(Sys.which("exiftool"), shQuote(c("-a", "-G1", "-s", "-n", path)), stdout = TRUE)
-  out[!grepl("^\\[(System|File|ExifTool)\\]", out)]
-}
-
 test_that("a copy with its position removed has none when read back, and its pixels are unchanged", {
-  s <- strip_setup()
+  s <- derive_setup(exiftool = TRUE)
   skip_if_not_installed("magick")
   x <- row_of(s$x, "/photos/site_a/IMG_0001.JPG")
   y <- flk_derive_strip(x, s$to, "position")
@@ -36,7 +23,7 @@ test_that("a copy with its position removed has none when read back, and its pix
 })
 
 test_that("a position held only in XMP is removed too, and the check reads it", {
-  s <- strip_setup()
+  s <- derive_setup(exiftool = TRUE)
   f <- file.path(s$photos, "site_a", "IMG_0002.JPG")
   exiftool_edit(f, c("-XMP-exif:GPSLatitude=49.28", "-XMP-exif:GPSLongitude=-123.12"))
   x <- flk_index_read(f)
@@ -49,7 +36,7 @@ test_that("a position held only in XMP is removed too, and the check reads it", 
 })
 
 test_that("a strip that leaves a position is a failed row, and nothing is written", {
-  s <- strip_setup()
+  s <- derive_setup(exiftool = TRUE)
   # ExifTool standing in, removing the EXIF position only.
   local_mocked_bindings(strip_args = function(what) c("-gps:all="))
   f <- file.path(s$photos, "site_a", "IMG_0002.JPG")
@@ -61,7 +48,7 @@ test_that("a strip that leaves a position is a failed row, and nothing is writte
 })
 
 test_that("removing all metadata keeps the orientation, so a portrait stays a portrait", {
-  s <- strip_setup()
+  s <- derive_setup(exiftool = TRUE)
   x <- row_of(s$x, "/photos/site_a/IMG_0001.JPG")
   y <- flk_derive_strip(x, s$to)
   expect_identical(y$status, "copied")
@@ -74,7 +61,7 @@ test_that("removing all metadata keeps the orientation, so a portrait stays a po
 })
 
 test_that("the photo itself is never touched", {
-  s <- strip_setup()
+  s <- derive_setup(exiftool = TRUE)
   x <- row_of(s$x, "/photos/site_a/IMG_0001.JPG")
   flk_derive_strip(x, s$to)
   expect_identical(digest::digest(x$path, algo = "sha256", file = TRUE), x$checksum)
@@ -86,7 +73,7 @@ test_that("the photo itself is never touched", {
 })
 
 test_that("PNG and HEIC are stripped", {
-  s <- strip_setup()
+  s <- derive_setup(exiftool = TRUE)
   x <- rbind(row_of(s$x, "site_c/photo.png"), row_of(s$x, "site_c/photo.heic"))
   y <- flk_derive_strip(x, s$to)
   expect_identical(y$status, c("copied", "copied"))
@@ -100,7 +87,7 @@ test_that("PNG and HEIC are stripped", {
 })
 
 test_that("a strip that would change nothing writes nothing and says so", {
-  s <- strip_setup()
+  s <- derive_setup(exiftool = TRUE)
   x <- row_of(s$x, "site_b/no_exif.jpg")
   y <- flk_derive_strip(x, s$to, "position")
   expect_identical(y$status, "unchanged")
@@ -109,7 +96,7 @@ test_that("a strip that would change nothing writes nothing and says so", {
 })
 
 test_that("a second run writes nothing", {
-  s <- strip_setup()
+  s <- derive_setup(exiftool = TRUE)
   x <- rbind(row_of(s$x, "/photos/site_a/IMG_0001.JPG"), row_of(s$x, "site_c/photo.png"))
   y1 <- flk_derive_strip(x, s$to)
   Sys.sleep(1.1)
@@ -119,7 +106,7 @@ test_that("a second run writes nothing", {
 })
 
 test_that("a file named like an option is written only to its own copy", {
-  s <- strip_setup()
+  s <- derive_setup(exiftool = TRUE)
   skip_on_os("windows")
   f <- file.path(s$photos, "-Comment=x.jpg")
   file.copy(file.path(s$photos, "site_a", "IMG_0002.JPG"), f)
@@ -134,13 +121,13 @@ test_that("a file named like an option is written only to its own copy", {
 })
 
 test_that("ExifTool missing is refused by name", {
-  s <- strip_setup()
+  s <- derive_setup(exiftool = TRUE)
   local_mocked_bindings(exiftool_available = function() FALSE)
   expect_error(flk_derive_strip(s$x, s$to), class = "flick_error_missing")
 })
 
 test_that("an unreadable photo among good ones is a row", {
-  s <- strip_setup()
+  s <- derive_setup(exiftool = TRUE)
   x <- rbind(row_of(s$x, "site_b/not_an_image.jpg"), row_of(s$x, "site_a/IMG_0002.JPG"))
   y <- flk_derive_strip(x, s$to)
   expect_identical(y$status, c("unreadable", "copied"))

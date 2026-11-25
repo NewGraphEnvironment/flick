@@ -149,3 +149,26 @@ rows_of <- function(x, suffixes, ...) {
   for (n in names(cols)) out[[n]] <- rep_len(cols[[n]], nrow(out))
   out
 }
+
+
+# The `derive` family's tests. A fresh copy of the fixtures, an empty folder to write copies
+# into, and the fixtures' index rows; skipped where a test needs what is not installed.
+derive_setup <- function(env = parent.frame(), magick = FALSE, exiftool = FALSE) {
+  if (magick) testthat::skip_if_not_installed("magick")
+  if (exiftool) testthat::skip_if_not(exiftool_here(), "ExifTool and exiftoolr are not installed")
+  photos <- photos_copy(env)
+  to <- withr::local_tempdir(.local_envir = env)
+  list(photos = photos, to = to, x = flk_index_read(photos))
+}
+
+# Whether magick was built with HEIC.
+magick_heic <- function() isTRUE(magick::magick_config()$heic)
+
+# The pixels of an image as a raw array, to compare two images exactly.
+pixels <- function(img) magick::image_data(img, channels = "rgb")
+
+# Every tag ExifTool reads in a file, by group and name, as text, but the file system's.
+tags_of <- function(path) {
+  out <- system2(Sys.which("exiftool"), shQuote(c("-a", "-G1", "-s", "-n", path)), stdout = TRUE)
+  out[!grepl("^\\[(System|File|ExifTool)\\]", out)]
+}

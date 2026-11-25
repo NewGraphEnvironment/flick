@@ -36,7 +36,7 @@ VERDICT = {
     "exiftoolr": "wrap, for what flick does not read",
     "exif": "not taken: misreads the fixture files",
     "own:metadata": "build, for JPEG",
-    "magick": "use (provisional)",
+    "magick": "use",
     "jpeg": "not taken",
     "png": "not taken",
     "fastpng": "not taken",
@@ -67,7 +67,7 @@ VERDICT = {
     "rlang": "not imported by name",
     "cli": "use",
     "own:checks and messages": "not taken",
-    "crate": "use (>= 0.17.0)",
+    "crate": "use (>= 0.21.0, for `photo_files`' `symlink`, #11)",
     "bag": "not a dependency",
 }
 missing = [r["package"] for r in rows if r["package"] not in VERDICT]

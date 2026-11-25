@@ -136,13 +136,13 @@ on has shipped.
 
 - [x] `devtools::document()`, `pkgdown::check_pkgdown()` (the Derive section already selects
       `flk_derive_`), `lintr::lint_package()` per-file diff against `origin/main`
-- [ ] `research/boundary.md`: the three fpr rows and the metadata job point at the new functions,
+- [x] `research/boundary.md`: the three fpr rows and the metadata job point at the new functions,
       with what each old one got wrong and the test that shows it; `research/exiftool.md`: a
       "Writing" section (ExifTool on a tempdir copy, strip args, determinism, Orientation);
       `research/dependencies.md`: magick's verdict moves from provisional to measured
-- [ ] `CLAUDE.md` Repository Context: `derive` exists; NEWS bullet under the development heading;
+- [x] `CLAUDE.md` Repository Context: `derive` exists; NEWS bullet under the development heading;
       README if it lists families
-- [ ] Public-text grep from `CLAUDE.md` over the tree
+- [x] Public-text grep from `CLAUDE.md` over the tree
 
 ## Owed at the end (reported, done after merge)
 

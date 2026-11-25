@@ -46,3 +46,14 @@
   missed an XMP position (bytes unchanged) reported `unchanged`; the stand-in-strip test caught
   it, and the read-back now runs first.
 - Next: Phase 5, docs, research and checks
+
+## Phase 5, 2026-11-24
+
+- Completed: roxygen and examples (run), `check_pkgdown()` clean, 0 lints (main has 0; the
+  test setups moved into `helper-photos.R`); `research/boundary.md`, `research/exiftool.md`
+  ("Writing"), `research/dependencies.md` (magick confirmed, in Suggests); NEWS, README,
+  `CLAUDE.md`; public-text grep clean for this branch's files.
+- Found: `data-raw/dependencies_tables.py` held crate's verdict at `>= 0.17.0` while the
+  survey file said `>= 0.21.0` (#11's hand edit), so regenerating reverted it; the script now
+  matches.
+- Next: `/code-check branch`, then archive and PR

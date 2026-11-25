@@ -1,9 +1,11 @@
 # Reading metadata through ExifTool, by way of exiftoolr
 
-**Verified:** 2026-11-16 · **Issues:** #4 · **Produced by:** ExifTool 13.55 and exiftoolr
-0.2.10, probed during #4's review rounds (`planning/archive/2026-11-issue-4-index-read-link/`),
-and exiftoolr's `R/exif_read.R` on its default branch · **Status:** settled for what
-`flk_index_read()` reads; `derive` will write through the same pair.
+**Verified:** 2026-11-24 · **Issues:** #4 for reading, #7 for writing · **Produced by:**
+ExifTool 13.55 and exiftoolr 0.2.10, probed during #4's review rounds
+(`planning/archive/2026-11-issue-4-index-read-link/`) and #7's plan gate and review
+(`planning/archive/2026-11-issue-7-*/`), and exiftoolr's `R/exif_read.R` and `exif_call()` on
+its default branch · **Status:** settled for what `flk_index_read()` reads and what the
+`derive` family writes.
 
 flick reads JPEG itself and every other format through ExifTool. What each side does at the
 boundary, measured, and what flick does about it (`R/exiftool_read.R`):
@@ -38,6 +40,34 @@ boundary, measured, and what flick does about it (`R/exiftool_read.R`):
   print value.
 - **File names on Windows.** exiftoolr writes its argument file in UTF-8; ExifTool needs
   `-charset filename=utf8` to read names that way.
+
+## Writing (`R/exiftool_write.R`, #7)
+
+- **ExifTool edits only a file flick staged.** The photo's bytes are written to a file in the
+  session's temporary folder under an ASCII name flick chose, with the extension of the media
+  type its bytes are (ExifTool refuses to write a file whose extension names another format),
+  and edited there with `-overwrite_original`. No path a caller gave is passed, so neither the
+  option injection above nor the link trap (with `-overwrite_original` ExifTool replaces a
+  link with a new file and leaves its target unchanged) can arise. A staging path that is not
+  absolute ASCII (a non-ASCII temporary folder) is refused with a row that says so.
+- **`exif_call()` reports no exit status of its own.** It returns `system2()`'s output, which
+  carries a `status` attribute on failure; flick reads it, and checks every write by reading
+  the file back.
+- **Removing all metadata:** `-all= -tagsfromfile @ -Orientation -ICC_Profile`. The
+  orientation and colour profile say how to show the pixels; `-all=` alone removes the
+  orientation, so a portrait shows on its side. `-all=` keeps a JPEG's Adobe APP14 segment,
+  which a CMYK JPEG's colours depend on. It removes PNG text chunks and a HEIC's EXIF.
+- **Removing the position:** `-gps:all= -xmp:gps*=`. flick's JPEG reader reads no XMP, so a
+  strip is checked with ExifTool's own read of `GPS*` in every group, not the reader.
+- **Carrying metadata into a converted copy:** `-tagsfromfile <photo> -all:all --Orientation`.
+  magick keeps no EXIF making a HEIC a JPEG, and drops a PNG's eXIf chunk making a PNG; a JPEG
+  made a PNG keeps it.
+- **Output is the same from run to run**, for these edits and for magick's JPEG, TIFF, WebP
+  and HEIC. magick's PNG of a changed image carries a `tIME` chunk, the moment it was written,
+  unless the define `png:exclude-chunk = tIME` (case matters: `date,time` does not) leaves it out.
+- **Cost:** reading a copy back starts one ExifTool process per copy that is not a JPEG, and
+  carrying metadata or stripping starts one more. Batching them waits for a caller who needs
+  the speed.
 
 The option injection is exiftoolr's to fix for every caller; flick works around it with
 absolute paths. Reporting it upstream is the owner's decision.

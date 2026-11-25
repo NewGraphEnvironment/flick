@@ -9,7 +9,7 @@ other packages were set in #3 and are kept in `research/boundary.md`.
 **Repository:** NewGraphEnvironment/flick
 **Primary Language:** R
 
-- **The `index`, `check` and `organise` families exist; `derive` and `sheet` do not yet.** #1 built the package
+- **The `index`, `check`, `organise` and `derive` families exist; `sheet` does not yet.** #1 built the package
   skeleton, checks, citation and flick's row in our ecosystem registry. #3 set the names, the
   families and the boundary (Working Conventions, below) and surveyed the packages flick could
   build on. Functions are written one family at a time, an issue each (#4 `index`, #5 `check`,
@@ -21,7 +21,11 @@ other packages were set in #3 and are kept in `research/boundary.md`.
   site of the visit they were taken during as `photo_links` rows, and `flk_organise_rename()`,
   which copies photos to names built from columns and returns one row per file in a shape of
   flick's own. Where originals and copies are stored waits on a storage convention that is not
-  yet settled.
+  yet settled. #7 wrote `flk_derive_resize()`, `flk_derive_rotate()` and `flk_derive_strip()`,
+  which write a changed copy into the caller's folder under the photo's own name and return
+  `photo_files` rows of the copy with `derived_from` set (owner, 2026-11-24). Copies are made
+  from bytes and staged in the session's temporary folder, so ExifTool never sees a caller's
+  path (`research/exiftool.md`, "Writing").
 - **Text from outside is held as its bytes before it is compared, matched or shown.** A path,
   name or text column goes through `text_native()` (`R/encoding.R`) before `unique()`, `%in%`,
   a regex or `paste()` of two values; fs gets `path_fs()` and is asked only types; a cli message
@@ -137,9 +141,8 @@ flick works on photos already on disk and never touches the network (owner, 2026
   algorithm it is) and records MD5 for its
   snapshot files, so a listing's `checksum` has to say which algorithm it is before it is
   compared with flick's.
-- **Removing a photo's metadata is flick's.** A function in one of our private packages does
-  it today through ExifTool; the job moves to `derive`, with a forwarder left behind, when that
-  family is written (#3).
+- **Removing a photo's metadata is flick's:** `flk_derive_strip()` (#7). A function in one of
+  our private packages did it through ExifTool and is to become a forwarder to it (#3).
 - **Our detection package takes the detection records made from the images**; camera images
   and their metadata are flick's.
 

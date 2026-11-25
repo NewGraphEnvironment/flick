@@ -160,7 +160,7 @@ on has shipped.
 - [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved: each issue test ("a portrait photo keeps its shape", "one unreadable
 file among good ones", "no output folder is refused", "a copy's row carries the checksum of its

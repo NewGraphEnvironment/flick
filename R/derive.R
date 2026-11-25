@@ -350,6 +350,14 @@ derive_lost <- function(had, back) {
 derive_carry <- function(bytes, staged, stage, k, lost, back) {
   what <- paste(lost, collapse = ", ")
   if (!exiftool_available()) {
+    # flick reads a JPEG's metadata itself; any other format's only through ExifTool, so there a
+    # value missing from the read-back is one not read, not one the copy lacks.
+    if (!identical(back$media_type, "image/jpeg")) {
+      return(list(back = back, note = paste0(
+        "the copy's ", what, " could not be checked: ", back$media_type,
+        " is read through ExifTool; install ExifTool and the exiftoolr package"
+      )))
+    }
     return(list(back = back, note = paste0(
       "the copy does not carry the photo's ", what, ": ", back$media_type,
       " made by magick keeps it only when ExifTool copies it; install ExifTool and the exiftoolr package"

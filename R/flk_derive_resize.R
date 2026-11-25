@@ -15,7 +15,8 @@
 #'   indexes as the same moment. magick keeps it in some conversions and drops it in others (a
 #'   HEIC made a JPEG keeps none), so where the copy read back lacks what the photo's row has,
 #'   it is copied in with ExifTool, every tag but the orientation. Without ExifTool the copy is
-#'   made anyway and its `detail` says what it does not carry. [flk_derive_strip()] removes it.
+#'   made anyway and its `detail` says what it does not carry, or, for a format flick reads only
+#'   through ExifTool, what could not be checked. [flk_derive_strip()] removes it.
 #' - **The copy keeps the photo's name** in `to`, its extension changed only when `format`
 #'   converts it. Its row's `derived_from`, the checksum of the photo it was made from, is what
 #'   tells it from its original; [flk_organise_rename()] gives it another name.

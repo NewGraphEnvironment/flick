@@ -80,7 +80,8 @@ is copied at its own size unless \code{enlarge = TRUE}.
 indexes as the same moment. magick keeps it in some conversions and drops it in others (a
 HEIC made a JPEG keeps none), so where the copy read back lacks what the photo's row has,
 it is copied in with ExifTool, every tag but the orientation. Without ExifTool the copy is
-made anyway and its \code{detail} says what it does not carry. \code{\link[=flk_derive_strip]{flk_derive_strip()}} removes it.
+made anyway and its \code{detail} says what it does not carry, or, for a format flick reads only
+through ExifTool, what could not be checked. \code{\link[=flk_derive_strip]{flk_derive_strip()}} removes it.
 \item \strong{The copy keeps the photo's name} in \code{to}, its extension changed only when \code{format}
 converts it. Its row's \code{derived_from}, the checksum of the photo it was made from, is what
 tells it from its original; \code{\link[=flk_organise_rename]{flk_organise_rename()}} gives it another name.

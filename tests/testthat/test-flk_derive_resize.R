@@ -106,6 +106,19 @@ test_that("without ExifTool a copy that drops the metadata is made, and says so"
   expect_match(y$detail, "install ExifTool")
 })
 
+test_that("without ExifTool a copy whose metadata cannot be read back is not called lacking it", {
+  s <- derive_setup(magick = TRUE)
+  local_mocked_bindings(exiftool_available = function() FALSE)
+  # magick keeps a JPEG's EXIF in a PNG or WebP copy; without ExifTool flick cannot read it there.
+  x <- row_of(s$x, "/photos/site_a/IMG_0001.JPG")
+  for (format in c("png", "webp")) {
+    y <- flk_derive_resize(x, withr::local_tempdir(), 8, format = format)
+    expect_identical(y$status, "copied", info = format)
+    expect_no_match(y$detail, "does not carry", info = format)
+    expect_match(y$detail, "could not be checked", info = format)
+  }
+})
+
 test_that("a second run of a PNG copy writes nothing", {
   s <- derive_setup(magick = TRUE)
   x <- rbind(row_of(s$x, "site_c/photo.png"), row_of(s$x, "site_a/IMG_0002.JPG"))

@@ -8,8 +8,9 @@
 #'   was taken, the camera, captions, thumbnails, every EXIF, XMP, IPTC and PNG text tag. The
 #'   orientation and the colour profile stay, since they say how the pixels are shown, not
 #'   anything about the photo: without its orientation a portrait shows on its side.
-#' - **`what = "position"` removes only the position**, from every group it can be held in (EXIF's
-#'   GPS and XMP's), and keeps the rest.
+#' - **`what = "position"` removes only the position**: EXIF's GPS group and every tag in any
+#'   group whose name holds "GPS", such as XMP's and the IPTC location fields', and keeps the
+#'   rest, a place's name included.
 #' - **The pixels are not touched.** Only the metadata is rewritten, through ExifTool, so a JPEG
 #'   loses no quality.
 #' - **Each copy is checked by reading it back with ExifTool**, for every group the removed tags
@@ -78,21 +79,25 @@ flk_derive_strip <- function(x, to, what = c("all", "position"), overwrite = FAL
 # ExifTool's arguments for each `what`. Every tag is deleted, then the orientation and colour
 # profile copied back from the file itself; ExifTool keeps a JPEG's Adobe segment, which CMYK
 # colours depend on, under `-all=` (measured, 13.55). A position is deleted from EXIF's GPS group
-# and XMP's GPS tags.
+# and every tag in any group whose name holds "GPS" (XMP's `GPSLatitude`, IPTC Extension's
+# `LocationCreatedGPSLatitude`); a place's name (`LocationCreatedCity`) is not a position, and
+# stays.
 strip_args <- function(what) {
   switch(what,
     all = c("-all=", "-tagsfromfile", "@", "-Orientation", "-ICC_Profile"),
-    position = c("-gps:all=", "-xmp:gps*=")
+    position = c("-gps:all=", "-*gps*=")
   )
 }
 
 # Why a stripped file is not what was asked, or NULL, from ExifTool's own read of it: flick's JPEG
-# reader reads no XMP, so it cannot see a position held there.
+# reader reads no XMP, so it cannot see a position held there. It asks for every tag whose name
+# holds "GPS" anywhere, a wider question than any deletion, so a position held under a name the
+# deletion missed is seen.
 strip_verify <- function(path, what) {
   tags <- if (what == "all") {
-    c("GPS*", "DateTimeOriginal", "CreateDate", "ModifyDate", "CreationDate", "Make", "Model")
+    c("*GPS*", "DateTimeOriginal", "CreateDate", "ModifyDate", "CreationDate", "Make", "Model")
   } else {
-    "GPS*"
+    "*GPS*"
   }
   res <- tryCatch(exiftool_run(path, tags), error = function(e) e)
   if (inherits(res, "error")) return(paste0("the copy could not be read back by ExifTool: ", conditionMessage(res)))

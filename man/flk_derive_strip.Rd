@@ -32,8 +32,9 @@ is a row in the result.
 was taken, the camera, captions, thumbnails, every EXIF, XMP, IPTC and PNG text tag. The
 orientation and the colour profile stay, since they say how the pixels are shown, not
 anything about the photo: without its orientation a portrait shows on its side.
-\item \strong{\code{what = "position"} removes only the position}, from every group it can be held in (EXIF's
-GPS and XMP's), and keeps the rest.
+\item \strong{\code{what = "position"} removes only the position}: EXIF's GPS group and every tag in any
+group whose name holds "GPS", such as XMP's and the IPTC location fields', and keeps the
+rest, a place's name included.
 \item \strong{The pixels are not touched.} Only the metadata is rewritten, through ExifTool, so a JPEG
 loses no quality.
 \item \strong{Each copy is checked by reading it back with ExifTool}, for every group the removed tags

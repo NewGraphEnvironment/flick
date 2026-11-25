@@ -57,8 +57,11 @@ boundary, measured, and what flick does about it (`R/exiftool_read.R`):
   orientation and colour profile say how to show the pixels; `-all=` alone removes the
   orientation, so a portrait shows on its side. `-all=` keeps a JPEG's Adobe APP14 segment,
   which a CMYK JPEG's colours depend on. It removes PNG text chunks and a HEIC's EXIF.
-- **Removing the position:** `-gps:all= -xmp:gps*=`. flick's JPEG reader reads no XMP, so a
-  strip is checked with ExifTool's own read of `GPS*` in every group, not the reader.
+- **Removing the position:** `-gps:all= -*gps*=`: EXIF's GPS group and every tag in any group
+  whose name holds "GPS". `-xmp:gps*=` missed the IPTC Extension's
+  `LocationCreatedGPSLatitude` (#7's third review round). flick's JPEG reader reads no XMP, so
+  a strip is checked with ExifTool's own read of `*GPS*` in every group, a wider question than
+  the deletion, never the reader and never the deletion's own pattern.
 - **Carrying metadata into a converted copy:** `-tagsfromfile <photo> -all:all --Orientation`.
   magick keeps no EXIF making a HEIC a JPEG, and drops a PNG's eXIf chunk making a PNG; a JPEG
   made a PNG keeps it.

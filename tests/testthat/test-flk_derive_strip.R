@@ -35,6 +35,31 @@ test_that("a position held only in XMP is removed too, and the check reads it", 
   expect_false(any(grepl("GPS", tags_of(y$path))))
 })
 
+test_that("a position held under another name (IPTC's location fields) is removed and checked", {
+  s <- derive_setup(exiftool = TRUE)
+  f <- file.path(s$photos, "site_b", "no_exif.jpg")
+  exiftool_edit(f, c(
+    "-XMP-iptcExt:LocationCreatedGPSLatitude=49.2", "-XMP-iptcExt:LocationCreatedGPSLongitude=-123.1",
+    "-XMP-iptcExt:LocationShownGPSLatitude=49.3", "-XMP-iptcExt:LocationCreatedCity=Smithers"
+  ))
+  y <- flk_derive_strip(flk_index_read(f), s$to, "position")
+  expect_identical(y$status, "copied")
+  expect_false(any(grepl("GPS", tags_of(y$path))))
+  # A place's name is not a position: it stays.
+  expect_true(any(grepl("LocationCreatedCity", tags_of(y$path))))
+})
+
+test_that("the check asks a wider question than the deletion, so what it missed is seen", {
+  s <- derive_setup(exiftool = TRUE)
+  # ExifTool standing in, removing EXIF's position and XMP tags named GPS* only.
+  local_mocked_bindings(strip_args = function(what) c("-gps:all=", "-xmp:gps*="))
+  f <- file.path(s$photos, "site_b", "no_exif.jpg")
+  exiftool_edit(f, "-XMP-iptcExt:LocationCreatedGPSLatitude=49.2")
+  y <- flk_derive_strip(flk_index_read(f), s$to, "position")
+  expect_identical(y$status, "failed")
+  expect_match(y$detail, "LocationCreatedGPSLatitude")
+})
+
 test_that("a strip that leaves a position is a failed row, and nothing is written", {
   s <- derive_setup(exiftool = TRUE)
   # ExifTool standing in, removing the EXIF position only.

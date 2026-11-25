@@ -6,8 +6,8 @@
   longest side or into a box and can convert it; `flk_derive_rotate()` turns one by a multiple
   of 90 degrees; both turn the photo upright by its EXIF orientation first, so a portrait stays
   a portrait, and carry its metadata through a conversion that drops it. `flk_derive_strip()`
-  removes all metadata but the orientation and colour profile, or only the position, wherever
-  a tag holds it (EXIF, XMP, the IPTC location fields). Every copy is read back and checked before it is placed; nothing is
+  removes all metadata but the orientation and colour profile, or only where the photo was
+  taken: every tag ExifTool counts as a location, place names included. Every copy is read back and checked before it is placed; nothing is
   overwritten unless asked, a photo is never replaced, and one photo that cannot be read is a
   row, not a stop. magick is needed for resizing and turning, ExifTool for removing metadata.
 

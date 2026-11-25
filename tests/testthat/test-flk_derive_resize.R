@@ -111,6 +111,21 @@ test_that("metadata held only in XMP reaches a JPEG copy's EXIF, so the copy ind
   expect_identical(y$camera, x$camera)
 })
 
+test_that("a carried copy never gains a time offset its photo's row does not give", {
+  s <- derive_setup(magick = TRUE, exiftool = TRUE)
+  f <- file.path(s$photos, "site_c", "photo.png")
+  # A time in XMP with no offset, and a stray EXIF offset the reader does not pair with it.
+  exiftool_edit(f, c("-all=", "-XMP-exif:DateTimeOriginal=2021:06:07 08:09:10", "-EXIF:OffsetTimeOriginal=+05:00"))
+  x <- flk_index_read(f)
+  expect_true(is.na(x$time_offset))
+  for (format in c("jpeg", "tiff")) {
+    y <- flk_derive_resize(x, withr::local_tempdir(), 8, format = format)
+    expect_identical(y$time_local, x$time_local, info = format)
+    expect_true(is.na(y$time_offset), info = format)
+    expect_true(is.na(y$time), info = format)
+  }
+})
+
 test_that("without ExifTool a copy that drops the metadata is made, and says so", {
   s <- derive_setup(magick = TRUE)
   local_mocked_bindings(exiftool_available = function() FALSE)
@@ -120,7 +135,7 @@ test_that("without ExifTool a copy that drops the metadata is made, and says so"
   y <- flk_derive_resize(x, s$to, 8)
   expect_identical(y$status, "copied")
   expect_true(file.exists(y$path))
-  expect_match(y$detail, "does not carry the photo's camera")
+  expect_match(y$detail, "EXIF does not hold the photo's camera")
   expect_match(y$detail, "install ExifTool")
 })
 
@@ -132,7 +147,7 @@ test_that("without ExifTool a copy whose metadata cannot be read back is not cal
   for (format in c("png", "webp")) {
     y <- flk_derive_resize(x, withr::local_tempdir(), 8, format = format)
     expect_identical(y$status, "copied", info = format)
-    expect_no_match(y$detail, "does not carry", info = format)
+    expect_no_match(y$detail, "does not hold", info = format)
     expect_match(y$detail, "could not be checked", info = format)
   }
 })

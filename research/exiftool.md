@@ -57,23 +57,26 @@ boundary, measured, and what flick does about it (`R/exiftool_read.R`):
   orientation and colour profile say how to show the pixels; `-all=` alone removes the
   orientation, so a portrait shows on its side. `-all=` keeps a JPEG's Adobe APP14 segment,
   which a CMYK JPEG's colours depend on. It removes PNG text chunks and a HEIC's EXIF.
-- **Removing the position:** a position is any tag ExifTool can write whose name holds "gps",
-  "latitude", "longitude" or "coordinat", but three that do not hold one
-  (`AFCoordinatesAvailable`, `ISOSpeedLatitudeyyy`, `ISOSpeedLatitudezzz`). Of the names in
-  `exiftool -listw` (13.55) the words reach, all but twelve hold "GPS", so the deletion is
-  `-gps:all= -*gps*=` and those twelve by name (Darwin Core's `DCDecimalLatitude`, a drone's
-  `Latitude`, a device's `EarthPosLatitude`, ...). Tag names ignore case, so `-*gps*=` and a
-  `*GPS*` read are one pattern: #7's third and fourth review rounds found positions the deletion
-  missed (the IPTC Extension's `LocationCreatedGPSLatitude`, then Darwin Core's) because the
-  check asked the deletion's own question. The check now reads every tag holding any of the four
-  words, which is wider than the deletion, and a test walks `exiftool -listw` and fails on a
-  name the words reach that the deletion does not, so a new ExifTool's new tag shows. flick's
-  JPEG reader reads no XMP, so a strip is checked with ExifTool's own read, never the reader.
+- **Removing the location (`what = "location"`):** `-gps:all= -Location:all=`, every tag in
+  ExifTool's own family-2 `Location` group (211 writable tags in 13.55: coordinates, altitude,
+  place names, a mobile cell's identity, a drone's or camera's pose, GeoTIFF's tie points) and
+  EXIF's GPS block. It began as a position-only strip with flick's own list of names, and #7's
+  review rounds 3, 4 and 5 each found a position under a name the list missed (the IPTC
+  Extension's `LocationCreatedGPSLatitude`, Darwin Core's `DCDecimalLatitude`, GeoTIFF's
+  `ModelTiePoint`); the owner chose ExifTool's group, place names included (2026-11-24). The
+  check reads that group and every tag whose name holds "gps", "latitude", "longitude" or
+  "coordinat" but six that are not a location (an autofocus flag, an ISO speed, the GPS
+  times). Tag names ignore case, so the words read wider than any deletion by name. A test
+  compares `exiftool -listw` with `exiftool -listw -Location:all` and fails on a writable tag
+  the words reach outside the group. A location in a camera's maker notes, which ExifTool does
+  not write, stays and the row is `failed`. flick's JPEG reader reads no XMP, so a strip is
+  checked with ExifTool's own read, never the reader.
 - **Carrying metadata into a converted copy:** `-tagsfromfile <photo> -all:all --Orientation`,
   then the time, position and camera written into EXIF as well (`-EXIF:DateTimeOriginal<...`,
   the GPS tags from the signed XMP value and then the signed Composite one, each setting its
   hemisphere, `-IFD0:Make<Make`), since `-all:all` keeps XMP as XMP and flick's JPEG reader
-  reads EXIF; the offset comes from the row, since XMP holds it inside its time. magick keeps
+  reads EXIF. The offset comes from the row, and is deleted where the row has none, so a copy
+  never gains an instant its photo's row does not give. magick keeps
   no EXIF making a HEIC a JPEG, and drops a PNG's eXIf chunk making a PNG; a JPEG made a PNG
   keeps it.
 - **Output is the same from run to run**, for these edits and for magick's JPEG, TIFF, WebP

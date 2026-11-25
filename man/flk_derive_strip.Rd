@@ -2,9 +2,9 @@
 % Please edit documentation in R/flk_derive_strip.R
 \name{flk_derive_strip}
 \alias{flk_derive_strip}
-\title{Write a copy of each photo with its metadata, or only its position, removed}
+\title{Write a copy of each photo with its metadata, or only its location, removed}
 \usage{
-flk_derive_strip(x, to, what = c("all", "position"), overwrite = FALSE)
+flk_derive_strip(x, to, what = c("all", "location"), overwrite = FALSE)
 }
 \arguments{
 \item{x}{A data frame from \code{\link[=flk_index_read]{flk_index_read()}}, or any with \code{path} and \code{checksum}. A row with
@@ -13,7 +13,7 @@ copied.}
 
 \item{to}{A string: an existing folder to write the copies into. Required: there is no default.}
 
-\item{what}{One of \code{"all"} or \code{"position"}: what to remove.}
+\item{what}{One of \code{"all"} or \code{"location"}: what to remove.}
 
 \item{overwrite}{Logical. Replace another file at the target. A photo in \code{x} is never replaced.}
 }
@@ -32,15 +32,18 @@ is a row in the result.
 was taken, the camera, captions, thumbnails, every EXIF, XMP, IPTC and PNG text tag. The
 orientation and the colour profile stay, since they say how the pixels are shown, not
 anything about the photo: without its orientation a portrait shows on its side.
-\item \strong{\code{what = "position"} removes only the position}: EXIF's GPS group and every tag, in any
-group, that holds a position, by its name (XMP's, the IPTC location fields', Darwin Core's,
-a drone's), and keeps the rest, a place's name included.
+\item \strong{\code{what = "location"} removes only where it was taken}: every tag ExifTool counts as a
+location, in any group -- coordinates and altitude (EXIF's GPS, XMP's, the IPTC location
+fields', Darwin Core's, a drone's, GeoTIFF's tie points), place names (city, country,
+sublocation), a mobile cell's identity, a drone's or camera's pose -- and keeps the rest:
+when it was taken, the camera, captions. A location held in a camera's maker notes, which
+ExifTool does not write, is reported, not removed: the row is \code{failed} and names it.
 \item \strong{The pixels are not touched.} Only the metadata is rewritten, through ExifTool, so a JPEG
 loses no quality.
 \item \strong{Each copy is checked by reading it back with ExifTool}, for every group the removed tags
 can be held in, before it is placed. A copy that still holds what was to be removed is
 \code{failed}, and nothing is written.
-\item \strong{A copy that would be the photo's own bytes is not written:} a photo with no position, say,
+\item \strong{A copy that would be the photo's own bytes is not written:} a photo with no location, say,
 is \code{unchanged}.
 \item \strong{The copy keeps the photo's name}, nothing is overwritten unless asked, and a photo in \code{x}
 is never replaced, as in \code{\link[=flk_derive_resize]{flk_derive_resize()}}.
@@ -58,8 +61,8 @@ data.frame(file = basename(x$path), x[c("time_local", "gps_lat", "camera")])
 
 to <- file.path(tempdir(), "flick-stripped")
 dir.create(to, showWarnings = FALSE)
-y <- flk_derive_strip(x, to, what = "position")
-# IMG_0002.JPG holds no position, so no copy of it is written.
+y <- flk_derive_strip(x, to, what = "location")
+# IMG_0002.JPG holds no location, so no copy of it is written.
 data.frame(file = basename(y$from), y[c("time_local", "gps_lat", "camera", "status")])
 unlink(to, recursive = TRUE)
 \dontshow{\}) # examplesIf}

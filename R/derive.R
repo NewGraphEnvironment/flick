@@ -81,9 +81,9 @@ derive_unchanged <- function(why) {
 # the orientation (the copy is upright in its pixels); then when, where and with what camera it
 # was taken written into EXIF as well, which flick's JPEG reader reads, since XMP stays XMP. A
 # position goes in from the signed XMP value, then from ExifTool's signed Composite of EXIF's,
-# where there is one, each setting its hemisphere. EXIF's offset is written from the row, since
-# XMP holds it inside its time.
-carry_args <- function(src, offset = NA_character_) {
+# where there is one, each setting its hemisphere. EXIF's offset is written from the row (`NULL`
+# where the rows have no `time_offset`), since XMP holds it inside its time.
+carry_args <- function(src, offset = NULL) {
   gps <- unlist(lapply(c("XMP-exif", "Composite"), function(from) {
     unlist(lapply(c("GPSLatitude", "GPSLongitude"), function(tag) {
       c(paste0("-EXIF:", tag, "<", from, ":", tag), paste0("-EXIF:", tag, "Ref<", from, ":", tag))
@@ -91,9 +91,11 @@ carry_args <- function(src, offset = NA_character_) {
   }))
   c(
     "-tagsfromfile", src, "-all:all", "--Orientation",
-    "-tagsfromfile", src, "-EXIF:DateTimeOriginal<DateTimeOriginal", "-EXIF:OffsetTimeOriginal<OffsetTimeOriginal",
+    "-tagsfromfile", src, "-EXIF:DateTimeOriginal<DateTimeOriginal",
     gps, "-IFD0:Make<Make", "-IFD0:Model<Model",
-    if (!is.na(offset)) paste0("-EXIF:OffsetTimeOriginal=", offset)
+    # The offset is the row's, deleted where the row has none, so a copy never gains an instant
+    # its photo's row does not give; where rows carry no offset at all, the photo's own stays.
+    if (!is.null(offset)) paste0("-EXIF:OffsetTimeOriginal=", if (is.na(offset)) "" else offset)
   )
 }
 
@@ -340,8 +342,7 @@ derive_one <- function(from, checksum, target, to, k, make, stage, overwrite, so
   note <- NULL
   lost <- derive_lost(had, back)
   if (length(lost)) {
-    offset <- if (is.null(had$time_offset)) NA_character_ else had$time_offset
-    carried <- derive_carry(bytes, staged, stage, k, lost, back, offset)
+    carried <- derive_carry(bytes, staged, stage, k, lost, back, had[["time_offset"]])
     if (!is.null(carried$failed)) return(list(status = "failed", detail = carried$failed))
     back <- carried$back
     sum <- back$checksum
@@ -372,7 +373,7 @@ derive_said <- c(time_local = "time", time_offset = "time offset", gps_lat = "po
 # Carry the photo's metadata into the staged copy with ExifTool, every tag but Orientation (the
 # copy is upright in its pixels), and read it back. Without ExifTool the copy is kept as it is,
 # and the note says what it does not carry.
-derive_carry <- function(bytes, staged, stage, k, lost, back, had_offset = NA_character_) {
+derive_carry <- function(bytes, staged, stage, k, lost, back, had_offset = NULL) {
   what <- paste(lost, collapse = ", ")
   if (!exiftool_available()) {
     # flick reads a JPEG's metadata itself; any other format's only through ExifTool, so there a
@@ -383,9 +384,11 @@ derive_carry <- function(bytes, staged, stage, k, lost, back, had_offset = NA_ch
         " is read through ExifTool; install ExifTool and the exiftoolr package"
       )))
     }
+    # A JPEG's EXIF flick reads itself; its XMP, where magick may have kept the facts, only
+    # through ExifTool.
     return(list(back = back, note = paste0(
-      "the copy does not carry the photo's ", what, ": ", back$media_type,
-      " made by magick keeps it only when ExifTool copies it; install ExifTool and the exiftoolr package"
+      "the copy's EXIF does not hold the photo's ", what, ", and its XMP is read only through ExifTool; ",
+      "install ExifTool and the exiftoolr package to carry it there and check it"
     )))
   }
   src <- file.path(stage, paste0(k, "-source.", media_ext(bytes_type(bytes))))

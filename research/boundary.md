@@ -54,7 +54,7 @@ The private ones, in words:
   old function is to become a forwarder to it. The old one ran `-all=` on the photo itself,
   overwriting it by default; removed the orientation too, so a portrait showed on its side;
   passed the path to the shell unquoted; and checked nothing it removed. Tests: the photo is
-  untouched; the orientation stays; a position held only in XMP is removed and read back.
+  untouched; the orientation stays; a location held only in XMP is removed and read back.
 - **Field-data scripts** index every image under a project by lowercased file name and
   resolve a form's reference against that index. A name with more than one path is recorded
   as ambiguous. This is the matching job, mapped below.
@@ -126,7 +126,7 @@ Two jobs live outside fpr and come to flick too:
   that holds the store already reports references and files in both directions from a
   listing. flick's part is that listing, with a checksum that tells an original from its
   copy, and a `check` that reports files sharing a name or a checksum.
-- **Removing metadata from a photo**, including its GPS position: `flk_derive_strip()` (#7).
+- **Removing metadata from a photo**, or only where it was taken: `flk_derive_strip()` (#7).
 
 The search also matched five names of this shape that fpr does not export. Two were read by
 hand in report scripts and are jobs already in the table: a function that rotates (an older

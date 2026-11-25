@@ -10,7 +10,7 @@ test_that("a copy with its position removed has none when read back, and its pix
   s <- derive_setup(exiftool = TRUE)
   skip_if_not_installed("magick")
   x <- row_of(s$x, "/photos/site_a/IMG_0001.JPG")
-  y <- flk_derive_strip(x, s$to, "position")
+  y <- flk_derive_strip(x, s$to, "location")
   expect_identical(y$status, "copied")
   expect_true(is.na(y$gps_lat) && is.na(y$gps_lon))
   expect_false(any(grepl("GPS", tags_of(y$path))))
@@ -30,7 +30,7 @@ test_that("a position held only in XMP is removed too, and the check reads it", 
   # flick's JPEG reader reads EXIF, not XMP: the row shows no position the file holds.
   expect_true(is.na(x$gps_lat))
   expect_true(any(grepl("XMP-exif\\].*GPSLatitude", tags_of(f))))
-  y <- flk_derive_strip(x, s$to, "position")
+  y <- flk_derive_strip(x, s$to, "location")
   expect_identical(y$status, "copied")
   expect_false(any(grepl("GPS", tags_of(y$path))))
 })
@@ -42,11 +42,11 @@ test_that("a position held under another name (IPTC's location fields) is remove
     "-XMP-iptcExt:LocationCreatedGPSLatitude=49.2", "-XMP-iptcExt:LocationCreatedGPSLongitude=-123.1",
     "-XMP-iptcExt:LocationShownGPSLatitude=49.3", "-XMP-iptcExt:LocationCreatedCity=Smithers"
   ))
-  y <- flk_derive_strip(flk_index_read(f), s$to, "position")
+  y <- flk_derive_strip(flk_index_read(f), s$to, "location")
   expect_identical(y$status, "copied")
   expect_false(any(grepl("GPS", tags_of(y$path))))
-  # A place's name is not a position: it stays.
-  expect_true(any(grepl("LocationCreatedCity", tags_of(y$path))))
+  # A place's name is a location too.
+  expect_false(any(grepl("LocationCreatedCity", tags_of(y$path))))
 })
 
 test_that("a position held under a name without GPS (Darwin Core, a drone's, a device's) is removed", {
@@ -58,19 +58,38 @@ test_that("a position held under a name without GPS (Darwin Core, a drone's, a d
   ))
   written <- sub(" .*", "", sub("^\\[[^]]*\\] *", "", tags_of(f)))
   expect_true(all(c("DCDecimalLatitude", "Latitude", "EarthPosLatitude") %in% written))
-  y <- flk_derive_strip(flk_index_read(f), s$to, "position")
+  y <- flk_derive_strip(flk_index_read(f), s$to, "location")
   expect_identical(y$status, "copied")
   expect_false(any(grepl("Latitude|Longitude|GPS", tags_of(y$path))))
 })
 
-test_that("every tag ExifTool can write that holds a position is deleted, by its own table", {
+test_that("every writable tag the check's words reach is one ExifTool counts as a location", {
   s <- derive_setup(exiftool = TRUE)
-  names <- strsplit(paste(system2(Sys.which("exiftool"), "-listw", stdout = TRUE), collapse = " "), "\\s+")[[1]]
-  names <- unique(names[nzchar(names)])
-  held <- names[grepl(strip_position_words, names, ignore.case = TRUE) & !names %in% strip_not_position]
-  expect_gt(length(held), 50)
-  deleted <- grepl("gps", held, ignore.case = TRUE) | held %in% strip_position_named
-  expect_identical(held[!deleted], character())
+  # ExifTool's own lists: every tag it can write, and those in its Location group.
+  listw <- function(...) {
+    out <- strsplit(paste(system2(Sys.which("exiftool"), c("-listw", ...), stdout = TRUE), collapse = " "), "\\s+")[[1]]
+    unique(out[nzchar(out)])
+  }
+  location <- listw("-Location:all")
+  expect_gt(length(location), 100)
+  reached <- listw()
+  reached <- reached[grepl(strip_position_words, reached, ignore.case = TRUE) & !reached %in% strip_not_location]
+  expect_gt(length(reached), 50)
+  expect_identical(setdiff(reached, location), character())
+})
+
+test_that("a location held as a footprint, a tie point or a place's name is removed", {
+  s <- derive_setup(exiftool = TRUE, magick = TRUE)
+  f <- file.path(s$photos, "site_b", "no_exif.jpg")
+  exiftool_edit(f, c(
+    "-XMP-dwc:DCFootprintWKT=POINT(-123.1 49.2)", "-XMP-photoshop:City=Smithers", "-IPTC:City=Smithers"
+  ))
+  tif <- file.path(s$photos, "site_c", "photo.tif")
+  magick::image_write(magick::image_read(file.path(s$photos, "site_c", "photo.png")), tif, format = "tiff")
+  exiftool_edit(tif, "-ModelTiePoint=0 0 0 500000 5400000 0")
+  y <- flk_derive_strip(flk_index_read(c(f, tif)), s$to, "location")
+  expect_identical(y$status, c("copied", "copied"))
+  for (p in y$path) expect_false(any(grepl("DCFootprintWKT|City|ModelTiePoint", tags_of(p))), info = p)
 })
 
 test_that("the check asks a wider question than the deletion, so what it missed is seen", {
@@ -79,7 +98,7 @@ test_that("the check asks a wider question than the deletion, so what it missed 
   local_mocked_bindings(strip_args = function(what) c("-gps:all=", "-*gps*="))
   f <- file.path(s$photos, "site_b", "no_exif.jpg")
   exiftool_edit(f, c("-XMP-dwc:DCDecimalLatitude=49.2", "-XMP-dwc:DCDecimalLongitude=-123.1"))
-  y <- flk_derive_strip(flk_index_read(f), s$to, "position")
+  y <- flk_derive_strip(flk_index_read(f), s$to, "location")
   expect_identical(y$status, "failed")
   expect_match(y$detail, "DCDecimalLatitude")
 })
@@ -90,9 +109,9 @@ test_that("a strip that leaves a position is a failed row, and nothing is writte
   local_mocked_bindings(strip_args = function(what) c("-gps:all="))
   f <- file.path(s$photos, "site_a", "IMG_0002.JPG")
   exiftool_edit(f, c("-XMP-exif:GPSLatitude=49.28", "-XMP-exif:GPSLongitude=-123.12"))
-  y <- flk_derive_strip(flk_index_read(f), s$to, "position")
+  y <- flk_derive_strip(flk_index_read(f), s$to, "location")
   expect_identical(y$status, "failed")
-  expect_match(y$detail, "position")
+  expect_match(y$detail, "location")
   expect_identical(list.files(s$to, all.files = TRUE, no.. = TRUE), character())
 })
 
@@ -129,7 +148,7 @@ test_that("PNG and HEIC are stripped", {
   expect_true(all(is.na(y$time_local)))
   expect_true(all(is.na(y$camera)))
   expect_true(all(is.na(y$gps_lat)))
-  y <- flk_derive_strip(row_of(s$x, "site_c/photo.heic"), withr::local_tempdir(), "position")
+  y <- flk_derive_strip(row_of(s$x, "site_c/photo.heic"), withr::local_tempdir(), "location")
   expect_identical(y$status, "copied")
   expect_true(is.na(y$gps_lat))
   expect_false(is.na(y$camera))
@@ -138,7 +157,7 @@ test_that("PNG and HEIC are stripped", {
 test_that("a strip that would change nothing writes nothing and says so", {
   s <- derive_setup(exiftool = TRUE)
   x <- row_of(s$x, "site_b/no_exif.jpg")
-  y <- flk_derive_strip(x, s$to, "position")
+  y <- flk_derive_strip(x, s$to, "location")
   expect_identical(y$status, "unchanged")
   expect_true(is.na(y$checksum))
   expect_identical(list.files(s$to), character())

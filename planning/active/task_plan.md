@@ -35,6 +35,10 @@ on has shipped.
   `derived_from` tells a copy from its original, and `flk_check_duplicates()` already reports
   the pair as `same_name`. A target that is the original itself (`to` the original's folder,
   same format) is refused as `exists`, never overwritten, `overwrite = TRUE` included.
+- **The narrower strip removes the location, named `what = "location"` (owner, 2026-11-24,
+  asked after review round 5):** every tag in ExifTool's own `Location` group, place names,
+  altitude, cell identity and pose included, not a position-only list of flick's own, which
+  review rounds 3 to 5 each found short a name.
 - **Removing originals to save storage (owner raised, 2026-11-24): not flick's.** flick copies and
   never moves or deletes a photo (owner, 2026-11-16; #6). Deleting an original once a kept copy
   exists is the storage package's move / verify-before-delete / record lifecycle; derive's rows

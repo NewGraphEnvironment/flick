@@ -93,7 +93,7 @@ where it went or why it did not.
 The `derive` functions write a changed copy of each photo into a folder the caller names:
 `flk_derive_resize()` a smaller or converted copy that keeps the photo's shape,
 `flk_derive_rotate()` a turned one, and `flk_derive_strip()` one with its metadata, or only
-its position, removed. Each copy's row carries the checksum of the photo it was made from, so
+its location, removed. Each copy's row carries the checksum of the photo it was made from, so
 a copy is told from its original without reading names.
 
 ## Learn more

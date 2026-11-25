@@ -163,14 +163,14 @@ test_that("a copy's note of metadata it does not carry stays on a re-run and an 
   x$camera <- "A camera"
   y1 <- derive_rows(x, s$to, FALSE, make_marked, carry = TRUE)
   expect_identical(y1$status, "copied")
-  expect_match(y1$detail, "does not carry the photo's camera")
+  expect_match(y1$detail, "EXIF does not hold the photo's camera")
   y2 <- derive_rows(x, s$to, FALSE, make_marked, carry = TRUE)
   expect_identical(y2$status, "present")
-  expect_match(y2$detail, "does not carry the photo's camera")
+  expect_match(y2$detail, "EXIF does not hold the photo's camera")
   writeLines("another file", y1$path)
   y3 <- derive_rows(x, s$to, TRUE, make_marked, carry = TRUE)
   expect_identical(y3$status, "overwritten")
-  expect_match(y3$detail, "does not carry the photo's camera")
+  expect_match(y3$detail, "EXIF does not hold the photo's camera")
 })
 
 test_that("a row whose bytes another row made names the file that was written", {

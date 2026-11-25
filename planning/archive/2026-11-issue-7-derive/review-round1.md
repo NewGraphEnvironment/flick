@@ -77,5 +77,5 @@ derive test files pass there (`test-derive.R` 54, `test-flk_derive_resize.R` 92,
   keeps both `irot` and the EXIF Orientation of a rotated HEIC.
 - A photo in `x` is never replaced: `organise_existing()` gets `sources` on every `file_seen` path,
   and in-place runs give `exists` whether or not `overwrite` is set.
-- Public text: the added lines name no private repo, host or path (the two hits for "trap" in
-  `research/exiftool.md` are the word "link trap").
+- Public text: the added lines name no private repo, host or path (the two hits for the word in
+  `research/exiftool.md` are the phrase "link pitfall").

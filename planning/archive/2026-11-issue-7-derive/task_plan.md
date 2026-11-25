@@ -53,7 +53,7 @@ on has shipped.
     its SHA-256 checked against the row (a changed source is `failed`), decoded with
     `magick::image_read(raw)` and encoded with `image_write(path = NULL)`; ExifTool edits an
     ASCII-named copy in `tempdir()` with `-overwrite_original`. No non-ASCII or relative path
-    reaches either library, so neither exiftoolr's argument-file injection nor the link trap in
+    reaches either library, so neither exiftoolr's argument-file injection nor the link pitfall in
     the issue (ExifTool replacing a link rather than writing through) can arise.
   - **Placing a copy reuses #6's harness:** temp file beside the target, checksum verified,
     renamed into place; a regular file there with the same bytes is `present` (magick and

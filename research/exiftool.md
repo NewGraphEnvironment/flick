@@ -47,7 +47,7 @@ boundary, measured, and what flick does about it (`R/exiftool_read.R`):
   session's temporary folder under an ASCII name flick chose, with the extension of the media
   type its bytes are (ExifTool refuses to write a file whose extension names another format),
   and edited there with `-overwrite_original`. No path a caller gave is passed, so neither the
-  option injection above nor the link trap (with `-overwrite_original` ExifTool replaces a
+  option injection above nor the link pitfall (with `-overwrite_original` ExifTool replaces a
   link with a new file and leaves its target unchanged) can arise. A staging path that is not
   absolute ASCII (a non-ASCII temporary folder) is refused with a row that says so.
 - **`exif_call()` reports no exit status of its own.** It returns `system2()`'s output, which

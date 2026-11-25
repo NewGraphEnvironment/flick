@@ -154,3 +154,47 @@ test_that("no rows give no rows, with every column", {
   expect_identical(nrow(y), 0L)
   expect_identical(names(y), names(flk_proto_derive()))
 })
+
+test_that("a copy's note of metadata it does not carry stays on a re-run and an overwrite", {
+  s <- derive_setup(magick = TRUE)
+  local_mocked_bindings(exiftool_available = function() FALSE)
+  # A row saying the photo has a camera its bytes do not hold: the copy cannot carry it.
+  x <- row_of(s$x, "site_b/no_exif.jpg")
+  x$camera <- "A camera"
+  y1 <- derive_rows(x, s$to, FALSE, make_marked, carry = TRUE)
+  expect_identical(y1$status, "copied")
+  expect_match(y1$detail, "does not carry the photo's camera")
+  y2 <- derive_rows(x, s$to, FALSE, make_marked, carry = TRUE)
+  expect_identical(y2$status, "present")
+  expect_match(y2$detail, "does not carry the photo's camera")
+  writeLines("another file", y1$path)
+  y3 <- derive_rows(x, s$to, TRUE, make_marked, carry = TRUE)
+  expect_identical(y3$status, "overwritten")
+  expect_match(y3$detail, "does not carry the photo's camera")
+})
+
+test_that("a row whose bytes another row made names the file that was written", {
+  s <- derive_setup()
+  dir.create(a <- file.path(s$photos, "a"))
+  dir.create(b <- file.path(s$photos, "b"))
+  file.copy(file.path(s$photos, "site_a", "IMG_0002.JPG"), file.path(a, "IMG_0002.JPG"))
+  file.copy(file.path(s$photos, "site_a", "IMG_0002.JPG"), file.path(b, "img_0002.jpg"))
+  x <- flk_index_read(c(file.path(a, "IMG_0002.JPG"), file.path(b, "img_0002.jpg")))
+  y <- derive_rows(x, s$to, FALSE, make_marked)
+  expect_identical(y$status, c("copied", "same_bytes"))
+  expect_identical(y$path[2], y$path[1])
+  expect_identical(y$checksum[2], y$checksum[1])
+  expect_identical(list.files(s$to), "IMG_0002.JPG")
+})
+
+test_that("an error anywhere in one row is a failed row, and the other rows are still made", {
+  s <- derive_setup()
+  x <- rbind(row_of(s$x, "site_a/IMG_0002.JPG"), row_of(s$x, "site_b/no_exif.jpg"))
+  make <- function(bytes, k) {
+    fail <- function(back) if (k == 1L) stop("cannot read it back") else NULL
+    list(bytes = c(bytes, charToRaw("flick")), verify = fail)
+  }
+  y <- derive_rows(x, s$to, FALSE, make)
+  expect_identical(y$status, c("failed", "copied"))
+  expect_match(y$detail[1], "cannot read it back")
+})

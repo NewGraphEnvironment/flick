@@ -184,7 +184,7 @@ derive_rows <- function(x, to, overwrite, make, ext = NULL, carry = FALSE) {
   target[ok] <- text_native(file.path(to, file))[ok]
 
   # One name, by its letters in any case: different photos refused, one photo's bytes at two
-  # paths made once.
+  # paths made once, under the first row's name, which every row of the group then names.
   lead <- seq_len(n)
   for (g in group_rows(fold_case(target), which(ok))) {
     if (length(g) < 2L) next
@@ -193,6 +193,7 @@ derive_rows <- function(x, to, overwrite, make, ext = NULL, carry = FALSE) {
       detail[g] <- sprintf("%d different photos would be given this name", length(unique(checksum[g])))
     } else {
       lead[g[-1]] <- g[1]
+      target[g[-1]] <- target[g[1]]
       status[g[-1]] <- "same_bytes"
       detail[g[-1]] <- paste0("the same bytes as ", path[g[1]], ", made by that row")
     }
@@ -205,42 +206,47 @@ derive_rows <- function(x, to, overwrite, make, ext = NULL, carry = FALSE) {
     cli::cli_abort("A temporary folder to stage the copies in could not be made.", class = "flick_error")
   }
   on.exit(unlink(stage, recursive = TRUE), add = TRUE)
+  # Every copy placed in this call (copied, overwritten or present): the file the disk gives for
+  # its target, its checksum, the row that placed it.
   placed_id <- character()
   placed_sum <- character()
-  placed_by <- character()
+  placed_row <- integer()
 
   for (k in which(is.na(status))) {
-    had <- if (carry) derive_had(x, k) else list()
-    res <- derive_one(path[k], checksum[k], target[k], to, k, make, stage, overwrite, sources, had)
-    sum <- res$sum
-    read <- res$back
-    if (identical(res$status, "file_seen")) {
-      # A file the file system takes to be one this call already placed (by Unicode
-      # normalisation, say).
-      seen <- match(organise_id(target[k]), placed_id)
-      if (is.na(seen)) {
-        res <- organise_existing(res$staged, sum, target[k], overwrite, sources)
-      } else if (identical(placed_sum[seen], sum)) {
-        res <- list(status = "same_bytes", detail = paste0(
-          "the same bytes as the copy of ", placed_by[seen], ", placed under a name the file system takes as this one"
-        ))
-      } else {
-        res <- list(status = "name_clash", detail = paste0(
-          "the file system takes this name to be the one given to the copy of ", placed_by[seen]
-        ))
+    # Anything that goes wrong in one row is that row's failure, never the call's.
+    res <- tryCatch(
+      derive_place(path[k], checksum[k], target[k], to, k, make, stage, overwrite, sources,
+                   if (carry) derive_had(x, k) else list(), placed_id, placed_sum),
+      error = function(e) {
+        list(status = "failed", detail = paste0("the copy could not be made: ", conditionMessage(e)))
       }
-    }
+    )
+    # The staged files go with the row, so the temporary folder never holds more than one.
+    unlink(list.files(stage, full.names = TRUE, all.files = TRUE, no.. = TRUE))
     status[k] <- res$status
     detail[k] <- if (is.null(res$detail)) NA_character_ else res$detail
-    if (!is.null(res$note) && res$status %in% c("copied", "overwritten", "present")) detail[k] <- res$note
+    if (!is.null(res$clash)) {
+      detail[k] <- paste0(
+        "the file system takes this name to be the one given to the copy of ", path[placed_row[res$clash]]
+      )
+    }
+    if (!is.null(res$seen)) {
+      # A name the file system takes to be a copy this call placed, with the same bytes.
+      lead[k] <- placed_row[res$seen]
+      target[k] <- target[lead[k]]
+      detail[k] <- paste0(
+        "the same bytes as the copy of ", path[lead[k]], ", placed under a name the file system takes as this one"
+      )
+    }
     if (res$status %in% c("copied", "overwritten", "present")) {
-      back[[k]] <- read
+      if (!is.null(res$note)) detail[k] <- res$note
+      back[[k]] <- res$back
       placed_id <- c(placed_id, organise_id(target[k]))
-      placed_sum <- c(placed_sum, sum)
-      placed_by <- c(placed_by, path[k])
+      placed_sum <- c(placed_sum, res$sum)
+      placed_row <- c(placed_row, k)
     }
   }
-  # A row whose bytes another row made carries that copy's row.
+  # A row whose bytes another row made carries that copy's row, or that row's failure.
   for (k in which(status %in% "same_bytes" & lead != seq_len(n))) {
     back[[k]] <- back[[lead[k]]]
     if (is.null(back[[k]])) {
@@ -257,6 +263,21 @@ derive_rows <- function(x, to, overwrite, make, ext = NULL, carry = FALSE) {
   out$status <- status
   out$detail <- detail
   flk_conform(out, "photo_files")
+}
+
+# One row made and placed: `derive_one()`, then, where a regular file is at the target, whether
+# it is a copy this call placed under a name the file system takes as this one (`seen`, that
+# copy's index in `placed_id`, when the bytes are the same; `clash`, when not), or another file.
+# The note of metadata not carried, and the read-back row, ride through every outcome.
+derive_place <- function(from, checksum, target, to, k, make, stage, overwrite, sources, had,
+                         placed_id, placed_sum) {
+  res <- derive_one(from, checksum, target, to, k, make, stage, overwrite, sources, had)
+  if (!identical(res$status, "file_seen")) return(res)
+  keep <- res[c("sum", "back", "note")]
+  seen <- match(organise_id(target), placed_id)
+  if (is.na(seen)) return(c(organise_existing(res$staged, res$sum, target, overwrite, sources), keep))
+  if (identical(placed_sum[seen], res$sum)) return(list(status = "same_bytes", seen = seen))
+  list(status = "name_clash", clash = seen)
 }
 
 # One row: read the photo, check it is the one indexed, make the copy, stage and read it back,

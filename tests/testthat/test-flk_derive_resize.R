@@ -63,7 +63,7 @@ test_that("format converts, and the copy is named for it", {
   y <- flk_derive_resize(row_of(s$x, "site_b/png_named.jpg"), s$to, 8)
   expect_identical(basename(y$path), "png_named.jpg")
   expect_identical(y$media_type, "image/png")
-  skip_if_not(magick_heic(), "magick is built without HEIC")
+  skip_if_not(magick_heic(), "magick cannot read and write HEIC here")
   y <- flk_derive_resize(row_of(s$x, "site_c/photo.heic"), s$to, 32, format = "jpg")
   expect_identical(basename(y$path), "photo.jpg")
   expect_identical(y$media_type, "image/jpeg")
@@ -192,8 +192,12 @@ test_that("one unreadable file among good ones: the good ones are copied and the
   # The two IMG_0001.JPG are different photos given one name.
   expect_identical(unname(by[c("site_a/IMG_0001.JPG", "resized/site_a/IMG_0001.JPG")]), rep("name_clash", 2))
   good <- c("site_a/IMG_0002.JPG", "site_b/no_exif.jpg", "site_b/no_offset.jpg", "site_b/png_named.jpg",
-            "site_b/site_1(2).v2.JPG", "site_c/photo.heic", "site_c/photo.png")
+            "site_b/site_1(2).v2.JPG", "site_c/photo.png")
   expect_identical(unname(by[good]), rep("copied", length(good)))
+  # A HEIC is copied where magick can read and write one; where it cannot, it is a row with a
+  # reason, never a stop.
+  heic <- unname(by["site_c/photo.heic"])
+  if (magick_heic()) expect_identical(heic, "copied") else expect_true(heic %in% c("unreadable", "failed"))
   expect_identical(nrow(y), nrow(s$x))
   expect_true(all(file.exists(y$path[y$status == "copied"])))
 })

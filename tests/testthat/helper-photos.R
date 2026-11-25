@@ -161,8 +161,16 @@ derive_setup <- function(env = parent.frame(), magick = FALSE, exiftool = FALSE)
   list(photos = photos, to = to, x = flk_index_read(photos))
 }
 
-# Whether magick was built with HEIC.
-magick_heic <- function() isTRUE(magick::magick_config()$heic)
+# Whether magick can read and write a HEIC: a real round trip of the fixture, since
+# magick_config() can say HEIC where the read still fails (GitHub's Ubuntu runner), and a
+# resize that keeps a HEIC's format writes one.
+magick_heic <- function() {
+  f <- system.file("testdata", "photos", "site_c", "photo.heic", package = "flick")
+  isTRUE(tryCatch({
+    out <- magick::image_write(magick::image_read(f), format = "heic")
+    nzchar(f) && length(magick::image_read(out)) > 0
+  }, error = function(e) FALSE))
+}
 
 # The pixels of an image as a raw array, to compare two images exactly.
 pixels <- function(img) magick::image_data(img, channels = "rgb")

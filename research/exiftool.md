@@ -57,14 +57,25 @@ boundary, measured, and what flick does about it (`R/exiftool_read.R`):
   orientation and colour profile say how to show the pixels; `-all=` alone removes the
   orientation, so a portrait shows on its side. `-all=` keeps a JPEG's Adobe APP14 segment,
   which a CMYK JPEG's colours depend on. It removes PNG text chunks and a HEIC's EXIF.
-- **Removing the position:** `-gps:all= -*gps*=`: EXIF's GPS group and every tag in any group
-  whose name holds "GPS". `-xmp:gps*=` missed the IPTC Extension's
-  `LocationCreatedGPSLatitude` (#7's third review round). flick's JPEG reader reads no XMP, so
-  a strip is checked with ExifTool's own read of `*GPS*` in every group, a wider question than
-  the deletion, never the reader and never the deletion's own pattern.
-- **Carrying metadata into a converted copy:** `-tagsfromfile <photo> -all:all --Orientation`.
-  magick keeps no EXIF making a HEIC a JPEG, and drops a PNG's eXIf chunk making a PNG; a JPEG
-  made a PNG keeps it.
+- **Removing the position:** a position is any tag ExifTool can write whose name holds "gps",
+  "latitude", "longitude" or "coordinat", but three that do not hold one
+  (`AFCoordinatesAvailable`, `ISOSpeedLatitudeyyy`, `ISOSpeedLatitudezzz`). Of the names in
+  `exiftool -listw` (13.55) the words reach, all but twelve hold "GPS", so the deletion is
+  `-gps:all= -*gps*=` and those twelve by name (Darwin Core's `DCDecimalLatitude`, a drone's
+  `Latitude`, a device's `EarthPosLatitude`, ...). Tag names ignore case, so `-*gps*=` and a
+  `*GPS*` read are one pattern: #7's third and fourth review rounds found positions the deletion
+  missed (the IPTC Extension's `LocationCreatedGPSLatitude`, then Darwin Core's) because the
+  check asked the deletion's own question. The check now reads every tag holding any of the four
+  words, which is wider than the deletion, and a test walks `exiftool -listw` and fails on a
+  name the words reach that the deletion does not, so a new ExifTool's new tag shows. flick's
+  JPEG reader reads no XMP, so a strip is checked with ExifTool's own read, never the reader.
+- **Carrying metadata into a converted copy:** `-tagsfromfile <photo> -all:all --Orientation`,
+  then the time, position and camera written into EXIF as well (`-EXIF:DateTimeOriginal<...`,
+  the GPS tags from the signed XMP value and then the signed Composite one, each setting its
+  hemisphere, `-IFD0:Make<Make`), since `-all:all` keeps XMP as XMP and flick's JPEG reader
+  reads EXIF; the offset comes from the row, since XMP holds it inside its time. magick keeps
+  no EXIF making a HEIC a JPEG, and drops a PNG's eXIf chunk making a PNG; a JPEG made a PNG
+  keeps it.
 - **Output is the same from run to run**, for these edits and for magick's JPEG, TIFF, WebP
   and HEIC. magick's PNG of a changed image carries a `tIME` chunk, the moment it was written,
   unless the define `png:exclude-chunk = tIME` (case matters: `date,time` does not) leaves it out.

@@ -93,6 +93,24 @@ test_that("a conversion that drops the metadata has it carried back by ExifTool"
   }
 })
 
+test_that("metadata held only in XMP reaches a JPEG copy's EXIF, so the copy indexes as the photo", {
+  s <- derive_setup(magick = TRUE, exiftool = TRUE)
+  f <- file.path(s$photos, "site_c", "photo.png")
+  exiftool_edit(f, c(
+    "-all=", "-XMP-exif:DateTimeOriginal=2021:06:07 08:09:10+05:30", "-XMP-exif:GPSLatitude=-33.85",
+    "-XMP-exif:GPSLongitude=151.2", "-XMP-tiff:Make=Example", "-XMP-tiff:Model=Camera"
+  ))
+  x <- flk_index_read(f)
+  expect_identical(x$time_offset, "+05:30")
+  y <- flk_derive_resize(x, s$to, 8, format = "jpeg")
+  expect_identical(y$status, "copied")
+  expect_true(is.na(y$detail))
+  expect_identical(y$time_local, x$time_local)
+  expect_identical(y$time_offset, x$time_offset)
+  expect_equal(c(y$gps_lat, y$gps_lon), c(x$gps_lat, x$gps_lon))
+  expect_identical(y$camera, x$camera)
+})
+
 test_that("without ExifTool a copy that drops the metadata is made, and says so", {
   s <- derive_setup(magick = TRUE)
   local_mocked_bindings(exiftool_available = function() FALSE)

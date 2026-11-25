@@ -49,15 +49,39 @@ test_that("a position held under another name (IPTC's location fields) is remove
   expect_true(any(grepl("LocationCreatedCity", tags_of(y$path))))
 })
 
+test_that("a position held under a name without GPS (Darwin Core, a drone's, a device's) is removed", {
+  s <- derive_setup(exiftool = TRUE)
+  f <- file.path(s$photos, "site_b", "no_exif.jpg")
+  exiftool_edit(f, c(
+    "-XMP-dwc:DCDecimalLatitude=49.2", "-XMP-dwc:DCDecimalLongitude=-123.1", "-XMP-drone-dji:Latitude=49.2",
+    "-XMP-drone-dji:Longitude=-123.1", "-XMP-Device:EarthPosLatitude=49.2"
+  ))
+  written <- sub(" .*", "", sub("^\\[[^]]*\\] *", "", tags_of(f)))
+  expect_true(all(c("DCDecimalLatitude", "Latitude", "EarthPosLatitude") %in% written))
+  y <- flk_derive_strip(flk_index_read(f), s$to, "position")
+  expect_identical(y$status, "copied")
+  expect_false(any(grepl("Latitude|Longitude|GPS", tags_of(y$path))))
+})
+
+test_that("every tag ExifTool can write that holds a position is deleted, by its own table", {
+  s <- derive_setup(exiftool = TRUE)
+  names <- strsplit(paste(system2(Sys.which("exiftool"), "-listw", stdout = TRUE), collapse = " "), "\\s+")[[1]]
+  names <- unique(names[nzchar(names)])
+  held <- names[grepl(strip_position_words, names, ignore.case = TRUE) & !names %in% strip_not_position]
+  expect_gt(length(held), 50)
+  deleted <- grepl("gps", held, ignore.case = TRUE) | held %in% strip_position_named
+  expect_identical(held[!deleted], character())
+})
+
 test_that("the check asks a wider question than the deletion, so what it missed is seen", {
   s <- derive_setup(exiftool = TRUE)
-  # ExifTool standing in, removing EXIF's position and XMP tags named GPS* only.
-  local_mocked_bindings(strip_args = function(what) c("-gps:all=", "-xmp:gps*="))
+  # ExifTool standing in, removing only tags whose names hold GPS.
+  local_mocked_bindings(strip_args = function(what) c("-gps:all=", "-*gps*="))
   f <- file.path(s$photos, "site_b", "no_exif.jpg")
-  exiftool_edit(f, "-XMP-iptcExt:LocationCreatedGPSLatitude=49.2")
+  exiftool_edit(f, c("-XMP-dwc:DCDecimalLatitude=49.2", "-XMP-dwc:DCDecimalLongitude=-123.1"))
   y <- flk_derive_strip(flk_index_read(f), s$to, "position")
   expect_identical(y$status, "failed")
-  expect_match(y$detail, "LocationCreatedGPSLatitude")
+  expect_match(y$detail, "DCDecimalLatitude")
 })
 
 test_that("a strip that leaves a position is a failed row, and nothing is written", {

@@ -8,9 +8,9 @@
 #'   was taken, the camera, captions, thumbnails, every EXIF, XMP, IPTC and PNG text tag. The
 #'   orientation and the colour profile stay, since they say how the pixels are shown, not
 #'   anything about the photo: without its orientation a portrait shows on its side.
-#' - **`what = "position"` removes only the position**: EXIF's GPS group and every tag in any
-#'   group whose name holds "GPS", such as XMP's and the IPTC location fields', and keeps the
-#'   rest, a place's name included.
+#' - **`what = "position"` removes only the position**: EXIF's GPS group and every tag, in any
+#'   group, that holds a position, by its name (XMP's, the IPTC location fields', Darwin Core's,
+#'   a drone's), and keeps the rest, a place's name included.
 #' - **The pixels are not touched.** Only the metadata is rewritten, through ExifTool, so a JPEG
 #'   loses no quality.
 #' - **Each copy is checked by reading it back with ExifTool**, for every group the removed tags
@@ -76,32 +76,47 @@ flk_derive_strip <- function(x, to, what = c("all", "position"), overwrite = FAL
   derive_rows(x, to, overwrite, make)
 }
 
+# What a position is, by the names of the tags that hold one. Every tag ExifTool can write whose
+# name holds one of these words holds a position or a part of one (an altitude, a datum, the
+# GPS block's version), but the three named in `strip_not_position` (an autofocus flag and an
+# ISO speed). The deletion is `-gps:all=`, every tag whose name holds "GPS", and the named tags
+# without it (`strip_position_named`); the check reads every tag holding any of the words, a
+# wider question than the deletion, so a position held under a name it does not list is seen.
+# A test walks ExifTool's own table of writable tags (`exiftool -listw`) and fails on any name
+# the words reach that the deletion does not.
+strip_position_words <- "gps|latitude|longitude|coordinat"
+strip_not_position <- c("AFCoordinatesAvailable", "ISOSpeedLatitudeyyy", "ISOSpeedLatitudezzz")
+strip_position_named <- c(
+  "DCCoordinatePrecision", "DCCoordinateUncertaintyInMeters", "DCDecimalLatitude", "DCDecimalLongitude",
+  "DCVerbatimCoordinates", "DCVerbatimCoordinateSystem", "DCVerbatimLatitude", "DCVerbatimLongitude",
+  "EarthPosLatitude", "EarthPosLongitude", "Latitude", "Longitude"
+)
+
 # ExifTool's arguments for each `what`. Every tag is deleted, then the orientation and colour
 # profile copied back from the file itself; ExifTool keeps a JPEG's Adobe segment, which CMYK
-# colours depend on, under `-all=` (measured, 13.55). A position is deleted from EXIF's GPS group
-# and every tag in any group whose name holds "GPS" (XMP's `GPSLatitude`, IPTC Extension's
-# `LocationCreatedGPSLatitude`); a place's name (`LocationCreatedCity`) is not a position, and
-# stays.
+# colours depend on, under `-all=` (measured, 13.55). A position is deleted as above; a place's
+# name (`LocationCreatedCity`) is not a position, and stays.
 strip_args <- function(what) {
   switch(what,
     all = c("-all=", "-tagsfromfile", "@", "-Orientation", "-ICC_Profile"),
-    position = c("-gps:all=", "-*gps*=")
+    position = c("-gps:all=", "-*gps*=", paste0("-", strip_position_named, "="))
   )
 }
 
 # Why a stripped file is not what was asked, or NULL, from ExifTool's own read of it: flick's JPEG
-# reader reads no XMP, so it cannot see a position held there. It asks for every tag whose name
-# holds "GPS" anywhere, a wider question than any deletion, so a position held under a name the
-# deletion missed is seen.
+# reader reads no XMP, so it cannot see a position held there. It reads every tag holding a
+# position word, wider than the deletion (above).
 strip_verify <- function(path, what) {
+  words <- c("*GPS*", "*Latitude*", "*Longitude*", "*Coordinat*")
   tags <- if (what == "all") {
-    c("*GPS*", "DateTimeOriginal", "CreateDate", "ModifyDate", "CreationDate", "Make", "Model")
+    c(words, "DateTimeOriginal", "CreateDate", "ModifyDate", "CreationDate", "Make", "Model")
   } else {
-    "*GPS*"
+    words
   }
   res <- tryCatch(exiftool_run(path, tags), error = function(e) e)
   if (inherits(res, "error")) return(paste0("the copy could not be read back by ExifTool: ", conditionMessage(res)))
   held <- setdiff(names(res), "SourceFile")
+  held <- held[!sub("^[^:]*:", "", held) %in% strip_not_position]
   held <- held[vapply(held, function(col) any(!is.na(res[[col]]) & nzchar(as.character(res[[col]]))), logical(1))]
   if (length(held)) {
     return(paste0(

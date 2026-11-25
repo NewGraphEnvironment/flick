@@ -77,6 +77,26 @@ derive_unchanged <- function(why) {
   ))
 }
 
+# ExifTool's arguments to carry a photo's metadata into a copy: every tag into its own group, but
+# the orientation (the copy is upright in its pixels); then when, where and with what camera it
+# was taken written into EXIF as well, which flick's JPEG reader reads, since XMP stays XMP. A
+# position goes in from the signed XMP value, then from ExifTool's signed Composite of EXIF's,
+# where there is one, each setting its hemisphere. EXIF's offset is written from the row, since
+# XMP holds it inside its time.
+carry_args <- function(src, offset = NA_character_) {
+  gps <- unlist(lapply(c("XMP-exif", "Composite"), function(from) {
+    unlist(lapply(c("GPSLatitude", "GPSLongitude"), function(tag) {
+      c(paste0("-EXIF:", tag, "<", from, ":", tag), paste0("-EXIF:", tag, "Ref<", from, ":", tag))
+    }))
+  }))
+  c(
+    "-tagsfromfile", src, "-all:all", "--Orientation",
+    "-tagsfromfile", src, "-EXIF:DateTimeOriginal<DateTimeOriginal", "-EXIF:OffsetTimeOriginal<OffsetTimeOriginal",
+    gps, "-IFD0:Make<Make", "-IFD0:Model<Model",
+    if (!is.na(offset)) paste0("-EXIF:OffsetTimeOriginal=", offset)
+  )
+}
+
 # The media type of a file's bytes, from their head.
 bytes_type <- function(bytes) media_sniff(bytes[seq_len(min(64L, length(bytes)))])$type
 
@@ -320,7 +340,8 @@ derive_one <- function(from, checksum, target, to, k, make, stage, overwrite, so
   note <- NULL
   lost <- derive_lost(had, back)
   if (length(lost)) {
-    carried <- derive_carry(bytes, staged, stage, k, lost, back)
+    offset <- if (is.null(had$time_offset)) NA_character_ else had$time_offset
+    carried <- derive_carry(bytes, staged, stage, k, lost, back, offset)
     if (!is.null(carried$failed)) return(list(status = "failed", detail = carried$failed))
     back <- carried$back
     sum <- back$checksum
@@ -333,21 +354,25 @@ derive_one <- function(from, checksum, target, to, k, make, stage, overwrite, so
 # What the photo's row says of when, where and with what camera it was taken, for the fields the
 # row has.
 derive_had <- function(x, k) {
-  cols <- intersect(c("time_local", "gps_lat", "camera"), names(x))
+  cols <- intersect(c("time_local", "time_offset", "gps_lat", "camera"), names(x))
   stats::setNames(lapply(cols, function(col) x[[col]][k]), cols)
 }
 
-# The fields the row has and the copy read back lacks, by name: "time", "position", "camera".
+# The fields the row has and the copy read back lacks, by name: "time", "time offset",
+# "position", "camera".
 derive_lost <- function(had, back) {
-  said <- c(time_local = "time", gps_lat = "position", camera = "camera")
+  said <- derive_said
   lost <- names(had)[vapply(names(had), function(col) !is.na(had[[col]]) && is.na(back[[col]]), logical(1))]
   unname(said[lost])
 }
 
+# The row's columns for each fact a copy carries, by the name a note gives it.
+derive_said <- c(time_local = "time", time_offset = "time offset", gps_lat = "position", camera = "camera")
+
 # Carry the photo's metadata into the staged copy with ExifTool, every tag but Orientation (the
 # copy is upright in its pixels), and read it back. Without ExifTool the copy is kept as it is,
 # and the note says what it does not carry.
-derive_carry <- function(bytes, staged, stage, k, lost, back) {
+derive_carry <- function(bytes, staged, stage, k, lost, back, had_offset = NA_character_) {
   what <- paste(lost, collapse = ", ")
   if (!exiftool_available()) {
     # flick reads a JPEG's metadata itself; any other format's only through ExifTool, so there a
@@ -365,11 +390,11 @@ derive_carry <- function(bytes, staged, stage, k, lost, back) {
   }
   src <- file.path(stage, paste0(k, "-source.", media_ext(bytes_type(bytes))))
   writeBin(bytes, src)
-  why <- exiftool_write(staged, c("-tagsfromfile", src, "-all:all", "--Orientation"))
+  why <- exiftool_write(staged, carry_args(src, had_offset))
   if (!is.null(why)) return(list(failed = paste0("the photo's ", what, " could not be carried into the copy: ", why)))
   back <- suppressWarnings(flk_index_read(staged))
-  left <- lost[vapply(c(time = "time_local", position = "gps_lat", camera = "camera")[lost],
-                      function(col) is.na(back[[col]]), logical(1))]
+  cols <- stats::setNames(names(derive_said), derive_said)
+  left <- lost[vapply(cols[lost], function(col) is.na(back[[col]]), logical(1))]
   list(back = back, note = if (length(left)) {
     paste0(
       "the copy does not carry the photo's ", paste(left, collapse = ", "),

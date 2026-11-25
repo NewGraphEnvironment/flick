@@ -88,7 +88,7 @@ on has shipped.
 
 ## Phase 2: `flk_derive_resize()`
 
-- [ ] Tests first (`tests/testthat/test-flk_derive_resize.R`), on `photos_copy()` fixtures:
+- [x] Tests first (`tests/testthat/test-flk_derive_resize.R`), on `photos_copy()` fixtures:
       portrait IMG_0001 (orientation 6) resized to 16 is 12x16 upright, orientation 1; a box
       keeps shape; `keep_shape = FALSE` forces it; never enlarged by default; `format = "png"`
       gives a png with `.png`; a copy's row carries `derived_from` = the original's checksum and
@@ -98,9 +98,14 @@ on has shipped.
       `to` the original's own folder, the original is `exists` and unchanged, `overwrite = TRUE`
       included; non-ASCII name under
       `local_c_locale()`
-- [ ] `R/flk_derive_resize.R`: `flk_derive_resize(x, to, size, keep_shape = TRUE, enlarge = FALSE,
+- [x] `R/flk_derive_resize.R`: `flk_derive_resize(x, to, size, keep_shape = TRUE, enlarge = FALSE,
       format = NULL, quality = NULL, overwrite = FALSE)`, roxygen with a runnable
       `@examplesIf` example
+
+- [x] From the Plan review (`review-plan.md`): `R/exiftool_write.R` moved here from Phase 4;
+      metadata a conversion drops is carried back with ExifTool (`derive_carry()`), tested per
+      source format and without ExifTool; size verified from magick's reading of the bytes made,
+      not the reader; PNG written without its `tIME` chunk so a re-run is `present`
 
 ## Phase 3: `flk_derive_rotate()`
 
@@ -117,7 +122,7 @@ on has shipped.
       time and camera kept; `what = "all"` reads back with no time, GPS or camera and orientation
       still 6; the original is untouched (checksum before and after); PNG and HEIC fixtures;
       a file named `-Comment=x.jpg` is written only to its own copy
-- [ ] `R/exiftool_write.R`: the one ExifTool write call (`exiftoolr::exif_call()` on an absolute
+- [x] `R/exiftool_write.R` (landed in Phase 2): the one ExifTool write call (`exiftoolr::exif_call()` on an absolute
       tempdir path, `-charset filename=utf8`), separate so a test can stand in for it
 - [ ] `R/flk_derive_strip.R`: `flk_derive_strip(x, to, what = c("all", "position"),
       overwrite = FALSE)`

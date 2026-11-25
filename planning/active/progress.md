@@ -17,3 +17,15 @@
 - Plan corrected: `organise_copy()` is not generalised. Each copy is staged in `tempdir()` and
   placed by `organise_place()` / `organise_existing()` unchanged.
 - Next: Phase 2, `flk_derive_resize()`
+
+## Phase 2, 2026-11-24
+
+- Completed: `flk_derive_resize()` and its tests; `R/exiftool_write.R`; the metadata carry.
+- Plan review returned (`review-plan.md`). Probed: a conversion drops metadata (HEIC to JPEG
+  keeps no EXIF; PNG to PNG loses eXIf), so it is carried back with ExifTool; PNG output of a
+  resized image holds a `tIME` chunk, so a re-run was `exists`, fixed with
+  `png:exclude-chunk = tIME` (the reviewer's blocker, first not reproduced by a probe without a
+  resize); a magick HEIC of 32 x 24 indexes as 64 x 64, a reader defect filed separately.
+- Guards proven by mutation: no carry fails both carry tests; the PNG re-run test failed before
+  the define.
+- Next: Phase 3, `flk_derive_rotate()`

@@ -82,6 +82,15 @@ derive_image <- function(bytes) {
 # a copy stays upright in any format, one that holds no orientation included.
 derive_upright <- function(img) magick::image_orient(img)
 
+# The image encoded in `format`. ImageMagick writes a PNG of a changed image with a `tIME` chunk
+# holding the moment of writing, so two runs would make different bytes and a second run could
+# not find its copy `present`; the chunk is left out (measured: TIFF, WebP, JPEG and HEIC
+# output is the same from run to run without it).
+derive_encode <- function(img, format, quality) {
+  if (identical(tolower(format), "png")) magick::image_set_defines(img, c("png:exclude-chunk" = "tIME"))
+  magick::image_write(img, format = format, quality = quality)
+}
+
 # magick's name for an output format, checked; `NULL` keeps each photo's own.
 derive_format <- function(format) {
   if (is.null(format)) return(NULL)
@@ -123,7 +132,10 @@ derive_media_type <- function(format) {
 #   and `verify`, a function of the copy's read-back row returning `NULL` or why the copy is not
 #   what was asked. It signals `derive_unreadable()` for a photo it cannot read; any other error
 #   is a `failed` row with its message.
-derive_rows <- function(x, to, overwrite, make, ext = NULL) {
+#
+# - `carry`: when the copy read back lacks a time, position or camera the row has, carry the
+#   photo's metadata into it with ExifTool (a conversion drops it: HEIC to JPEG keeps no EXIF).
+derive_rows <- function(x, to, overwrite, make, ext = NULL, carry = FALSE) {
   check_need(x, c("path", "checksum"))
   chk::chk_flag(overwrite)
 
@@ -187,7 +199,8 @@ derive_rows <- function(x, to, overwrite, make, ext = NULL) {
   placed_by <- character()
 
   for (k in which(is.na(status))) {
-    res <- derive_one(path[k], checksum[k], target[k], to, k, make, stage, overwrite, sources)
+    had <- if (carry) derive_had(x, k) else list()
+    res <- derive_one(path[k], checksum[k], target[k], to, k, make, stage, overwrite, sources, had)
     sum <- res$sum
     read <- res$back
     if (identical(res$status, "file_seen")) {
@@ -208,6 +221,7 @@ derive_rows <- function(x, to, overwrite, make, ext = NULL) {
     }
     status[k] <- res$status
     detail[k] <- if (is.null(res$detail)) NA_character_ else res$detail
+    if (!is.null(res$note) && res$status %in% c("copied", "overwritten", "present")) detail[k] <- res$note
     if (res$status %in% c("copied", "overwritten", "present")) {
       back[[k]] <- read
       placed_id <- c(placed_id, organise_id(target[k]))
@@ -235,9 +249,10 @@ derive_rows <- function(x, to, overwrite, make, ext = NULL) {
 }
 
 # One row: read the photo, check it is the one indexed, make the copy, stage and read it back,
-# check it, and place it. Returns a status and detail, with the staged copy, its checksum and its
-# read-back row; or `"file_seen"` where a regular file is at the target.
-derive_one <- function(from, checksum, target, to, k, make, stage, overwrite, sources) {
+# carry the metadata a conversion dropped, check it, and place it. Returns a status and detail,
+# with the staged copy, its checksum, its read-back row and a note of metadata not carried; or
+# `"file_seen"` where a regular file is at the target.
+derive_one <- function(from, checksum, target, to, k, make, stage, overwrite, sources, had = list()) {
   bytes <- tryCatch(
     readBin(from, "raw", file.size(from)),
     error = function(e) NULL, warning = function(w) NULL
@@ -253,13 +268,60 @@ derive_one <- function(from, checksum, target, to, k, make, stage, overwrite, so
   if (inherits(made, "error")) {
     return(list(status = "failed", detail = paste0("the copy could not be made: ", conditionMessage(made))))
   }
-  # Named by the row alone: what the copy is, its readers tell from its bytes.
-  staged <- file.path(stage, paste0(k, ".img"))
+  # Named by the row and the format its bytes are, so ExifTool takes it as what it is.
+  staged <- file.path(stage, paste0(k, ".", media_ext(media_sniff(made$bytes[seq_len(min(64L, length(made$bytes)))])$type)))
   writeBin(made$bytes, staged)
   sum <- digest::digest(made$bytes, algo = "sha256", serialize = FALSE)
   back <- suppressWarnings(flk_index_read(staged))
-  why <- if (!identical(back$checksum, sum)) "the copy read back is not the bytes made" else made$verify(back)
+  if (!identical(back$checksum, sum)) return(list(status = "failed", detail = "the copy read back is not the bytes made"))
+  why <- made$verify(back)
   if (!is.null(why)) return(list(status = "failed", detail = why))
+  note <- NULL
+  lost <- derive_lost(had, back)
+  if (length(lost)) {
+    carried <- derive_carry(bytes, staged, stage, k, lost, back)
+    if (!is.null(carried$failed)) return(list(status = "failed", detail = carried$failed))
+    back <- carried$back
+    sum <- back$checksum
+    note <- carried$note
+  }
   res <- organise_place(staged, sum, target, to, list(), overwrite)
-  c(res, list(staged = staged, sum = sum, back = back))
+  c(res, list(staged = staged, sum = sum, back = back, note = note))
+}
+
+# What the photo's row says of when, where and with what camera it was taken, for the fields the
+# row has.
+derive_had <- function(x, k) {
+  cols <- intersect(c("time_local", "gps_lat", "camera"), names(x))
+  stats::setNames(lapply(cols, function(col) x[[col]][k]), cols)
+}
+
+# The fields the row has and the copy read back lacks, by name: "time", "position", "camera".
+derive_lost <- function(had, back) {
+  said <- c(time_local = "time", gps_lat = "position", camera = "camera")
+  lost <- names(had)[vapply(names(had), function(col) !is.na(had[[col]]) && is.na(back[[col]]), logical(1))]
+  unname(said[lost])
+}
+
+# Carry the photo's metadata into the staged copy with ExifTool, every tag but Orientation (the
+# copy is upright in its pixels), and read it back. Without ExifTool the copy is kept as it is,
+# and the note says what it does not carry.
+derive_carry <- function(bytes, staged, stage, k, lost, back) {
+  what <- paste(lost, collapse = ", ")
+  if (!exiftool_available()) {
+    return(list(back = back, note = paste0(
+      "the copy does not carry the photo's ", what, ": ", back$media_type,
+      " made by magick keeps it only when ExifTool copies it; install ExifTool and the exiftoolr package"
+    )))
+  }
+  src <- file.path(stage, paste0(k, "-source.", media_ext(media_sniff(bytes[seq_len(min(64L, length(bytes)))])$type)))
+  writeBin(bytes, src)
+  why <- exiftool_write(staged, c("-tagsfromfile", src, "-all:all", "--Orientation"))
+  if (!is.null(why)) return(list(failed = paste0("the photo's ", what, " could not be carried into the copy: ", why)))
+  back <- suppressWarnings(flk_index_read(staged))
+  left <- lost[vapply(c(time = "time_local", position = "gps_lat", camera = "camera")[lost],
+                      function(col) is.na(back[[col]]), logical(1))]
+  list(back = back, note = if (length(left)) {
+    paste0("the copy does not carry the photo's ", paste(left, collapse = ", "), ": ExifTool could not write it to ", back$media_type)
+  })
 }

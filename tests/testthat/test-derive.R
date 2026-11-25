@@ -198,3 +198,56 @@ test_that("an error anywhere in one row is a failed row, and the other rows are 
   expect_identical(y$status, c("failed", "copied"))
   expect_match(y$detail[1], "cannot read it back")
 })
+
+test_that("a same-bytes pair whose first row places nothing does not shift the rows after it", {
+  s <- derive_setup()
+  dir.create(a <- file.path(s$photos, "a"))
+  dir.create(b <- file.path(s$photos, "b"))
+  for (d in c(a, b)) file.copy(file.path(s$photos, "site_a", "IMG_0002.JPG"), d)
+  writeLines("another file", file.path(s$to, "IMG_0002.JPG"))
+  x <- flk_index_read(c(file.path(a, "IMG_0002.JPG"), file.path(b, "IMG_0002.JPG"),
+                        file.path(s$photos, "site_b", "no_exif.jpg")))
+  y <- derive_rows(x, s$to, FALSE, make_marked)
+  expect_identical(y$status, c("exists", "exists", "copied"))
+  expect_true(all(is.na(y$checksum[1:2])))
+  expect_identical(y$checksum[3], digest::digest(y$path[3], algo = "sha256", file = TRUE))
+  expect_identical(y$derived_from[3], x$checksum[3])
+  # Two copies of a photo with nothing to change: each says so, and nothing aborts.
+  make_same <- function(bytes, k) derive_unchanged("nothing to change")
+  y <- derive_rows(x[1:2, ], withr::local_tempdir(), FALSE, make_same)
+  expect_identical(y$status, c("unchanged", "unchanged"))
+})
+
+test_that("a same-bytes row is tried itself when the first row's photo fails", {
+  s <- derive_setup()
+  dir.create(a <- file.path(s$photos, "a"))
+  dir.create(b <- file.path(s$photos, "b"))
+  for (d in c(a, b)) file.copy(file.path(s$photos, "site_a", "IMG_0002.JPG"), d)
+  x <- flk_index_read(c(file.path(a, "IMG_0002.JPG"), file.path(b, "IMG_0002.JPG")))
+  cat("more", file = x$path[1], append = TRUE)
+  y <- derive_rows(x, s$to, FALSE, make_marked)
+  expect_identical(y$status, c("failed", "copied"))
+  expect_identical(y$path[2], file.path(s$to, "IMG_0002.JPG"))
+})
+
+test_that("rows the file system takes as one name all name the copy written, in its spelling", {
+  skip_if_not(identical(Sys.info()[["sysname"]], "Darwin"), "needs a file system that folds Unicode normalisation")
+  skip_if_not(isTRUE(l10n_info()[["UTF-8"]]), "needs a UTF-8 locale")
+  s <- derive_setup()
+  nfc <- "café.jpg"
+  nfd <- "café.jpg"
+  upper <- "CAFÉ.jpg"
+  dirs <- file.path(s$photos, c("a", "b", "c"))
+  for (d in dirs) dir.create(d)
+  files <- file.path(dirs, c(nfc, nfd, upper))
+  for (f in files) file.copy(file.path(s$photos, "site_a", "IMG_0002.JPG"), f)
+  x <- flk_index_read(files)
+  x <- x[match(text_native(files), x$path), ]
+  y <- derive_rows(x, s$to, FALSE, make_marked)
+  expect_identical(y$status, c("copied", "same_bytes", "same_bytes"))
+  expect_identical(charToRaw(y$path[2]), charToRaw(y$path[1]))
+  expect_identical(charToRaw(y$path[3]), charToRaw(y$path[1]))
+  expect_match(y$detail[3], basename(dirname(x$path[1])), fixed = TRUE)
+  expect_identical(y$checksum[3], y$checksum[1])
+  expect_identical(length(list.files(s$to)), 1L)
+})

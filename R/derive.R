@@ -183,8 +183,9 @@ derive_rows <- function(x, to, overwrite, make, ext = NULL, carry = FALSE) {
   ok <- is.na(status)
   target[ok] <- text_native(file.path(to, file))[ok]
 
-  # One name, by its letters in any case: different photos refused, one photo's bytes at two
-  # paths made once, under the first row's name, which every row of the group then names.
+  # One name, by its letters in any case: different photos refused. One photo's bytes at two
+  # paths are one group under the first row's name (`lead`): each row is tried in turn until one
+  # places a copy, and the rest then name that copy.
   lead <- seq_len(n)
   for (g in group_rows(fold_case(target), which(ok))) {
     if (length(g) < 2L) next
@@ -194,8 +195,6 @@ derive_rows <- function(x, to, overwrite, make, ext = NULL, carry = FALSE) {
     } else {
       lead[g[-1]] <- g[1]
       target[g[-1]] <- target[g[1]]
-      status[g[-1]] <- "same_bytes"
-      detail[g[-1]] <- paste0("the same bytes as ", path[g[1]], ", made by that row")
     }
   }
 
@@ -207,12 +206,28 @@ derive_rows <- function(x, to, overwrite, make, ext = NULL, carry = FALSE) {
   }
   on.exit(unlink(stage, recursive = TRUE), add = TRUE)
   # Every copy placed in this call (copied, overwritten or present): the file the disk gives for
-  # its target, its checksum, the row that placed it.
+  # its target, its checksum, the row that placed it. `maker[k]` is the row whose copy row `k`
+  # names, itself where it placed one.
   placed_id <- character()
   placed_sum <- character()
   placed_row <- integer()
+  maker <- rep(NA_integer_, n)
+  # Row `k` names the copy row `m` placed: its path, in that row's spelling, and its row.
+  name_copy <- function(k, m, why) {
+    status[k] <<- "same_bytes"
+    target[k] <<- target[m]
+    back[k] <<- back[m]
+    maker[k] <<- m
+    detail[k] <<- paste0("the same bytes as ", path[m], ", ", why)
+  }
 
   for (k in which(is.na(status))) {
+    grp <- which(lead == lead[k])
+    done <- grp[grp < k & !is.na(maker[grp])]
+    if (length(done)) {
+      name_copy(k, maker[done[1]], "made by that row")
+      next
+    }
     # Anything that goes wrong in one row is that row's failure, never the call's.
     res <- tryCatch(
       derive_place(path[k], checksum[k], target[k], to, k, make, stage, overwrite, sources,
@@ -223,6 +238,10 @@ derive_rows <- function(x, to, overwrite, make, ext = NULL, carry = FALSE) {
     )
     # The staged files go with the row, so the temporary folder never holds more than one.
     unlink(list.files(stage, full.names = TRUE, all.files = TRUE, no.. = TRUE))
+    if (!is.null(res$seen)) {
+      name_copy(k, placed_row[res$seen], "placed by that row under a name the file system takes as this one")
+      next
+    }
     status[k] <- res$status
     detail[k] <- if (is.null(res$detail)) NA_character_ else res$detail
     if (!is.null(res$clash)) {
@@ -230,28 +249,13 @@ derive_rows <- function(x, to, overwrite, make, ext = NULL, carry = FALSE) {
         "the file system takes this name to be the one given to the copy of ", path[placed_row[res$clash]]
       )
     }
-    if (!is.null(res$seen)) {
-      # A name the file system takes to be a copy this call placed, with the same bytes.
-      lead[k] <- placed_row[res$seen]
-      target[k] <- target[lead[k]]
-      detail[k] <- paste0(
-        "the same bytes as the copy of ", path[lead[k]], ", placed under a name the file system takes as this one"
-      )
-    }
     if (res$status %in% c("copied", "overwritten", "present")) {
       if (!is.null(res$note)) detail[k] <- res$note
-      back[[k]] <- res$back
+      back[k] <- list(res$back)
+      maker[k] <- k
       placed_id <- c(placed_id, organise_id(target[k]))
       placed_sum <- c(placed_sum, res$sum)
       placed_row <- c(placed_row, k)
-    }
-  }
-  # A row whose bytes another row made carries that copy's row, or that row's failure.
-  for (k in which(status %in% "same_bytes" & lead != seq_len(n))) {
-    back[[k]] <- back[[lead[k]]]
-    if (is.null(back[[k]])) {
-      status[k] <- status[lead[k]]
-      detail[k] <- paste0("the copy of the same bytes from ", path[lead[k]], " was not made: ", detail[lead[k]])
     }
   }
 

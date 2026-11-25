@@ -8,7 +8,7 @@ message: 'To cite package "flick" in publications use:'
 type: software
 license: MIT
 title: 'flick: Photos and Their Metadata, Offline: Organise, Clean, Check'
-version: 0.1.1
+version: 0.2.0
 abstract: 'Photos and their metadata, offline: organise, clean, check. Under active
   development.'
 authors:
@@ -25,8 +25,8 @@ preferred-citation:
     email: al@newgraphenvironment.com
     orcid: https://orcid.org/0000-0002-3495-2128
     affiliation: New Graph Environment Ltd.
-  version: 0.1.1
-  date-released: '2026-11-24'
+  version: 0.2.0
+  date-released: '2026-11-25'
   url: https://newgraphenvironment.github.io/flick/
   repository-code: https://github.com/NewGraphEnvironment/flick
   license: MIT
@@ -35,7 +35,7 @@ preferred-citation:
     name: New Graph Environment Ltd.
 repository-code: https://github.com/NewGraphEnvironment/flick
 url: https://newgraphenvironment.github.io/flick/
-date-released: '2026-11-24'
+date-released: '2026-11-25'
 contact:
 - family-names: Irvine
   given-names: Allan

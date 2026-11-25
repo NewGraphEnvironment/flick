@@ -14,6 +14,9 @@
 #'   sublocation), a mobile cell's identity, a drone's or camera's pose -- and keeps the rest:
 #'   when it was taken, the camera, captions. A location held in a camera's maker notes, which
 #'   ExifTool does not write, is reported, not removed: the row is `failed` and names it.
+#' - **A TIFF's own tags cannot be removed:** ExifTool will not delete a TIFF's first IFD, which
+#'   holds its camera, artist and copyright, so `what = "all"` on a TIFF is `failed`, with
+#'   nothing written; `what = "location"` works on a TIFF.
 #' - **The pixels are not touched.** Only the metadata is rewritten, through ExifTool, so a JPEG
 #'   loses no quality.
 #' - **Each copy is checked by reading it back with ExifTool**, for every group the removed tags
@@ -61,6 +64,13 @@ flk_derive_strip <- function(x, to, what = c("all", "location"), overwrite = FAL
   }
 
   make <- function(bytes, k) {
+    if (what == "all" && identical(bytes_type(bytes), "image/tiff")) {
+      stop(
+        "ExifTool cannot remove a TIFF's own tags (its first IFD: the camera, artist, copyright); ",
+        "convert it with flk_derive_resize(format = ) first, or remove only its location",
+        call. = FALSE
+      )
+    }
     file <- tempfile("flick-strip-", fileext = paste0(".", media_ext(bytes_type(bytes))))
     on.exit(unlink(file), add = TRUE)
     writeBin(bytes, file)
@@ -84,12 +94,20 @@ flk_derive_strip <- function(x, to, what = c("all", "location"), overwrite = FAL
 # GeoTIFF's tie points -- and EXIF's GPS block. flick keeps no list of its own, since every list
 # so far missed a name (#7's review rounds 3 to 5). The check reads that group and, wider, every
 # tag whose name holds one of `strip_position_words`, but those that hold no location
-# (`strip_not_location`: an autofocus flag, an ISO speed, and the GPS times, which are when, not
-# where); a test compares ExifTool's own lists of writable tags and fails on one those words
-# reach outside the group, so the check never flags a tag the deletion was not meant to remove.
+# (`strip_not_location`: an autofocus flag, an ISO speed, a Kodak region of interest, and the GPS
+# times, which are when, not where), and any in the colour profile, which both modes keep (its
+# colorant table's `Colorant1Coordinates`); a test compares ExifTool's own lists of writable tags
+# and fails on one those words reach outside the group, so the check never flags a tag the
+# deletion was not meant to remove. Of the read-only tags the words or the group reach (walked in
+# ExifTool's table for #7's review round 6), the rest are derived (`Composite`), extracted only on
+# request (`Extra`'s geolocation, macOS Spotlight's), held in maker notes ExifTool does not write
+# (a FLIR camera's GPS, which leaves the row `failed`), or in files flick does not take as photos
+# (video streams, DICOM, MXF). A GeoTIFF's keys are decoded from IFD0's GeoTIFF directory tags,
+# which sit outside the group, so those are deleted by name.
 strip_position_words <- "gps|latitude|longitude|coordinat"
 strip_not_location <- c(
-  "AFCoordinatesAvailable", "ISOSpeedLatitudeyyy", "ISOSpeedLatitudezzz", "GPSDateStamp", "GPSDateTime", "GPSTimeStamp"
+  "AFCoordinatesAvailable", "ISOSpeedLatitudeyyy", "ISOSpeedLatitudezzz", "GPSDateStamp", "GPSDateTime", "GPSTimeStamp",
+  "OmenROICoordinates"
 )
 
 # ExifTool's arguments for each `what`. Every tag is deleted, then the orientation and colour
@@ -98,7 +116,10 @@ strip_not_location <- c(
 strip_args <- function(what) {
   switch(what,
     all = c("-all=", "-tagsfromfile", "@", "-Orientation", "-ICC_Profile"),
-    location = c("-gps:all=", "-Location:all=")
+    location = c(
+      "-gps:all=", "-Location:all=", "-GeoTiffDirectory=", "-GeoTiffDoubleParams=", "-GeoTiffAsciiParams=",
+      "-PixelScale=", "-ModelTransform="
+    )
   )
 }
 
@@ -110,7 +131,7 @@ strip_verify <- function(path, what) {
   res <- tryCatch(exiftool_run(path, tags), error = function(e) e)
   if (inherits(res, "error")) return(paste0("the copy could not be read back by ExifTool: ", conditionMessage(res)))
   held <- setdiff(names(res), "SourceFile")
-  held <- held[!sub("^[^:]*:", "", held) %in% strip_not_location]
+  held <- held[!sub("^[^:]*:", "", held) %in% strip_not_location & !grepl("^ICC", held)]
   held <- held[vapply(held, function(col) any(!is.na(res[[col]]) & nzchar(as.character(res[[col]]))), logical(1))]
   if (length(held)) {
     return(paste0(

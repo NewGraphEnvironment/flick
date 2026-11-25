@@ -391,6 +391,11 @@ derive_carry <- function(bytes, staged, stage, k, lost, back, had_offset = NULL)
       "install ExifTool and the exiftoolr package to carry it there and check it"
     )))
   }
+  # The row's offset is written into the copy, so it must be one: a caller's own rows can hold
+  # anything.
+  if (!is.null(had_offset) && !is.na(had_offset) && is.na(exif_time_offset(had_offset)$value)) {
+    return(list(failed = paste0("the row's time_offset (", had_offset, ") is not a UTC offset such as +05:30")))
+  }
   src <- file.path(stage, paste0(k, "-source.", media_ext(bytes_type(bytes))))
   writeBin(bytes, src)
   why <- exiftool_write(staged, carry_args(src, had_offset))

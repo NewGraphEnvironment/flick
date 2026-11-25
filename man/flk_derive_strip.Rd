@@ -38,6 +38,9 @@ fields', Darwin Core's, a drone's, GeoTIFF's tie points), place names (city, cou
 sublocation), a mobile cell's identity, a drone's or camera's pose -- and keeps the rest:
 when it was taken, the camera, captions. A location held in a camera's maker notes, which
 ExifTool does not write, is reported, not removed: the row is \code{failed} and names it.
+\item \strong{A TIFF's own tags cannot be removed:} ExifTool will not delete a TIFF's first IFD, which
+holds its camera, artist and copyright, so \code{what = "all"} on a TIFF is \code{failed}, with
+nothing written; \code{what = "location"} works on a TIFF.
 \item \strong{The pixels are not touched.} Only the metadata is rewritten, through ExifTool, so a JPEG
 loses no quality.
 \item \strong{Each copy is checked by reading it back with ExifTool}, for every group the removed tags

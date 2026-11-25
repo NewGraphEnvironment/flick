@@ -126,6 +126,17 @@ test_that("a carried copy never gains a time offset its photo's row does not giv
   }
 })
 
+test_that("a row's time offset that is not one is refused, not written into the copy", {
+  s <- derive_setup(magick = TRUE, exiftool = TRUE)
+  x <- row_of(s$x, "site_c/photo.png")
+  for (bad in c("+99:99", "-o /tmp/x", "+05:00 extra")) {
+    x$time_offset <- bad
+    y <- flk_derive_resize(x, withr::local_tempdir(), 8)
+    expect_identical(y$status, "failed", info = bad)
+    expect_match(y$detail, "not a UTC offset", info = bad)
+  }
+})
+
 test_that("without ExifTool a copy that drops the metadata is made, and says so", {
   s <- derive_setup(magick = TRUE)
   local_mocked_bindings(exiftool_available = function() FALSE)

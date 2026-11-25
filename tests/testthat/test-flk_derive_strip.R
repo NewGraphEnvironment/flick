@@ -140,6 +140,37 @@ test_that("the photo itself is never touched", {
   expect_identical(digest::digest(x$path, algo = "sha256", file = TRUE), x$checksum)
 })
 
+test_that("a TIFF's own tags cannot be removed, so all is refused and location still works", {
+  s <- derive_setup(exiftool = TRUE, magick = TRUE)
+  tif <- file.path(s$photos, "site_c", "photo.tif")
+  magick::image_write(magick::image_read(file.path(s$photos, "site_c", "photo.png")), tif, format = "tiff")
+  exiftool_edit(tif, c(
+    "-Artist=Someone", "-Copyright=Someone", "-ModelTiePoint=0 0 0 500000 5400000 0", "-PixelScale=1 1 0",
+    "-GeoTiffDirectory=1 1 0 3 1024 0 1 1 1025 0 1 1 3072 0 1 3005"
+  ))
+  x <- flk_index_read(tif)
+  y <- flk_derive_strip(x, s$to)
+  expect_identical(y$status, "failed")
+  expect_match(y$detail, "TIFF")
+  expect_identical(list.files(s$to), character())
+  y <- flk_derive_strip(x, s$to, "location")
+  expect_identical(y$status, "copied")
+  left <- tags_of(y$path)
+  expect_false(any(grepl("ModelTiePoint|PixelScale|GeoTiff", left)))
+  expect_true(any(grepl("Artist", left)))
+})
+
+test_that("tags in the colour profile and named like a location are not taken for one", {
+  local_mocked_bindings(exiftool_run = function(paths, tags) {
+    data.frame(
+      SourceFile = paths, `ICC-clrt:Colorant1Coordinates` = "1 2 3", `Kodak:OmenROICoordinates` = "4",
+      check.names = FALSE
+    )
+  })
+  expect_null(strip_verify("a.jpg", "location"))
+  expect_null(strip_verify("a.jpg", "all"))
+})
+
 test_that("PNG and HEIC are stripped", {
   s <- derive_setup(exiftool = TRUE)
   x <- rbind(row_of(s$x, "site_c/photo.png"), row_of(s$x, "site_c/photo.heic"))

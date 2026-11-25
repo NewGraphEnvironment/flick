@@ -68,8 +68,19 @@ boundary, measured, and what flick does about it (`R/exiftool_read.R`):
   "coordinat" but six that are not a location (an autofocus flag, an ISO speed, the GPS
   times). Tag names ignore case, so the words read wider than any deletion by name. A test
   compares `exiftool -listw` with `exiftool -listw -Location:all` and fails on a writable tag
-  the words reach outside the group. A location in a camera's maker notes, which ExifTool does
-  not write, stays and the row is `failed`. flick's JPEG reader reads no XMP, so a strip is
+  the words reach outside the group. A GeoTIFF's keys are decoded from IFD0's
+  `GeoTiffDirectory`, `GeoTiffDoubleParams` and `GeoTiffAsciiParams`, outside the group, so those
+  and `PixelScale` are deleted by name. Round 6 walked every table in `exiftool -listx` holding a
+  tag the check reads and classed each: writable Location tags (deleted by the group); six
+  writable names the words reach outside it, none a location (an autofocus flag, two ISO speeds,
+  three GPS times); the colour profile's colorant coordinates and a Kodak region of interest
+  (excluded); `Composite` (derived, gone with its source); `Extra` geolocation and macOS
+  Spotlight tags (extracted only on request); maker notes ExifTool does not write (a FLIR
+  camera's GPS, which stays, so the row is `failed`); and video, DICOM and MXF tables, which
+  hold no photo flick takes.
+- **ExifTool will not delete a TIFF's first IFD** under `-all=` ("Can't delete IFD0 from TIFF",
+  hidden by `-q -q`), so its camera, artist and copyright stay; `what = "all"` refuses a TIFF
+  with a `failed` row, and `what = "location"` works on one. flick's JPEG reader reads no XMP, so a strip is
   checked with ExifTool's own read, never the reader.
 - **Carrying metadata into a converted copy:** `-tagsfromfile <photo> -all:all --Orientation`,
   then the time, position and camera written into EXIF as well (`-EXIF:DateTimeOriginal<...`,

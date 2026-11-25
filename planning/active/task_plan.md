@@ -117,15 +117,20 @@ on has shipped.
 
 ## Phase 4: `flk_derive_strip()`
 
-- [ ] Tests first (skip without ExifTool, as the index tests do): `what = "position"` on IMG_0001
+- [x] Tests first (skip without ExifTool, as the index tests do): `what = "position"` on IMG_0001
       reads back with no GPS and its pixels unchanged (`magick::image_compare(metric = "AE")` 0),
       time and camera kept; `what = "all"` reads back with no time, GPS or camera and orientation
       still 6; the original is untouched (checksum before and after); PNG and HEIC fixtures;
       a file named `-Comment=x.jpg` is written only to its own copy
 - [x] `R/exiftool_write.R` (landed in Phase 2): the one ExifTool write call (`exiftoolr::exif_call()` on an absolute
       tempdir path, `-charset filename=utf8`), separate so a test can stand in for it
-- [ ] `R/flk_derive_strip.R`: `flk_derive_strip(x, to, what = c("all", "position"),
+- [x] `R/flk_derive_strip.R`: `flk_derive_strip(x, to, what = c("all", "position"),
       overwrite = FALSE)`
+
+- [x] From the Plan review: XMP-only position tested and read back by ExifTool; `unchanged`
+      when a strip changes nothing, decided only after the read-back finds nothing left (a
+      stand-in strip that missed an XMP position first came back `unchanged`); ExifTool's
+      staged file named by its media type; `-all=` keeps the Adobe segment (probed, no change)
 
 ## Phase 5: Docs, research and checks
 

@@ -70,6 +70,13 @@ derive_unreadable <- function(why) {
   ))
 }
 
+# A copy that would be the photo's own bytes: the row is `unchanged`, and nothing is written.
+derive_unchanged <- function(why) {
+  stop(structure(
+    class = c("flick_derive_unchanged", "error", "condition"), list(message = why, call = NULL)
+  ))
+}
+
 # The photo's bytes as magick holds them, or `unreadable` with magick's reason.
 derive_image <- function(bytes) {
   tryCatch(
@@ -129,9 +136,10 @@ derive_media_type <- function(format) {
 # - `ext`: `NULL` to keep each photo's extension as its name has it, or the extension every copy
 #   is given (a format conversion).
 # - `make(bytes, k)`: the copy of row `k`'s photo, from its bytes, as a list with `bytes` (raw)
-#   and `verify`, a function of the copy's read-back row returning `NULL` or why the copy is not
-#   what was asked. It signals `derive_unreadable()` for a photo it cannot read; any other error
-#   is a `failed` row with its message.
+#   and `verify`, a function of the copy's read-back row (whose `path` is the staged copy)
+#   returning `NULL` or why the copy is not what was asked. It signals `derive_unreadable()` for
+#   a photo it cannot read and `derive_unchanged()` for a copy that would be the photo itself;
+#   any other error is a `failed` row with its message.
 #
 # - `carry`: when the copy read back lacks a time, position or camera the row has, carry the
 #   photo's metadata into it with ExifTool (a conversion drops it: HEIC to JPEG keeps no EXIF).
@@ -261,9 +269,12 @@ derive_one <- function(from, checksum, target, to, k, make, stage, overwrite, so
   if (!identical(digest::digest(bytes, algo = "sha256", serialize = FALSE), checksum)) {
     return(list(status = "failed", detail = "the photo changed since it was indexed: its checksum is not the row's"))
   }
-  made <- tryCatch(make(bytes, k), flick_derive_unreadable = function(e) e, error = function(e) e)
+  made <- tryCatch(make(bytes, k), error = function(e) e)
   if (inherits(made, "flick_derive_unreadable")) {
     return(list(status = "unreadable", detail = conditionMessage(made)))
+  }
+  if (inherits(made, "flick_derive_unchanged")) {
+    return(list(status = "unchanged", detail = conditionMessage(made)))
   }
   if (inherits(made, "error")) {
     return(list(status = "failed", detail = paste0("the copy could not be made: ", conditionMessage(made))))

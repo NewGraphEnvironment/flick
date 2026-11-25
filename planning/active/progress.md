@@ -36,3 +36,13 @@
   pixels exactly with magick's own turn of the upright photo.
 - Filed #24: `flk_index_read()` gives a HEIC's coded size (`ispe`), not its clean aperture.
 - Next: Phase 4, `flk_derive_strip()`
+
+## Phase 4, 2026-11-24
+
+- Completed: `flk_derive_strip()` (`what = "all"` keeps Orientation and ICC profile;
+  `"position"` removes EXIF GPS and XMP GPS), `unchanged` status in the harness. Full suite
+  `[ FAIL 0 | WARN 0 | SKIP 1 | PASS 893 ]`.
+- Wrong turn kept: the first version decided `unchanged` before reading back, so a strip that
+  missed an XMP position (bytes unchanged) reported `unchanged`; the stand-in-strip test caught
+  it, and the read-back now runs first.
+- Next: Phase 5, docs, research and checks

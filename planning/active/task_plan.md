@@ -79,10 +79,10 @@ The Plan review (`review-plan.md`) changed this phase: the unreadable photo is `
 - [x] `NEWS.md` development heading bullet; README families paragraph and "Learn more" gain the `sheet` sentence; `CLAUDE.md` opening bullet ("`sheet` does not yet") updated
 
 ## Validation
-- [ ] Tests pass (`devtools::test()`, grep FAIL/ERROR)
+- [x] Tests pass (`devtools::test()`: 907 pass, 0 fail; 36 skips are the existing ExifTool-gated tests)
 - [x] `lintr::lint_package()` per-file diff against `origin/main` adds nothing (0 on both)
-- [ ] `devtools::check()` clean; `pkgdown::check_pkgdown()` clean
+- [x] `devtools::check()` 0 errors, 0 warnings, 1 note ("unable to verify current time", the machine's, not the package's); `pkgdown::check_pkgdown()` clean
 - [x] Public-text grep from CLAUDE.md over the tree finds no private name (the branch's added lines; the tree's only hits are the generic words `time` and `MM`)
-- [ ] `/code-check branch` clean (three-round floor)
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check branch`: 3 rounds, ended by enumeration (`review-verdict.md`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive`, then `/gh-pr-push` with `Bump: minor`

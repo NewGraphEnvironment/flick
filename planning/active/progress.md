@@ -15,3 +15,9 @@
 ## Phase 2, 2026-11-26
 - Completed: boundary and dependencies research, NEWS, README, CLAUDE.md; filed NewGraphEnvironment/crate#80; measured that a joined image keeps the first photo's EXIF without `image_strip()`
 - Next: validation (`devtools::check()`, `/code-check branch`)
+
+## Validation, 2026-11-26
+- `/code-check branch`: round 1 three findings (project name part, an unreachable precedence test, README wording); round 2 one, inside round 1's test fix; round 3 three plus an enumeration of 21 claims, 20 shown guarded by single mutations, 1 accepted. Verdict at 852241c.
+- `devtools::check()` 0/0/1 (machine time note); pkgdown clean; lint 0; 907 tests pass
+- Commits: 886c2be, 20a0ceb, 852241c
+- Next: `/planning-archive`, `/gh-pr-push`

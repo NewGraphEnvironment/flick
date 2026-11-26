@@ -82,7 +82,9 @@ of the photo shown; \code{NA} for a view with no photo, or more than one.
 \item \code{"bad_name"}: a value would reach another folder or is not portable in a file name
 (\code{/}, \verb{\\}, \verb{:*?"<>|}, a control character, \code{.} or \code{..}, or a leading or trailing
 space). It is refused, not changed;
-\item \code{"name_clash"}: different sites would be given this name, so none is;
+\item \code{"name_clash"}: different sites would be given this name, so none is; or, where the
+names differ only in a way the file system ignores (two spellings of an accented
+letter, say), an earlier site's image was written under it, which stands;
 \item \code{"unreadable"}: a photo is not a readable image, or magick could not read it;
 \item \code{"failed"}: a photo changed since it was indexed, or the image was not made or not
 what was asked.

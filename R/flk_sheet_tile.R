@@ -77,7 +77,9 @@
 #'     - `"bad_name"`: a value would reach another folder or is not portable in a file name
 #'       (`/`, `\`, `:*?"<>|`, a control character, `.` or `..`, or a leading or trailing
 #'       space). It is refused, not changed;
-#'     - `"name_clash"`: different sites would be given this name, so none is;
+#'     - `"name_clash"`: different sites would be given this name, so none is; or, where the
+#'       names differ only in a way the file system ignores (two spellings of an accented
+#'       letter, say), an earlier site's image was written under it, which stands;
 #'     - `"unreadable"`: a photo is not a readable image, or magick could not read it;
 #'     - `"failed"`: a photo changed since it was indexed, or the image was not made or not
 #'       what was asked.
@@ -350,7 +352,10 @@ sheet_one <- function(shown, path, held, type, target, to, i, geom, format, qual
   res <- organise_place(staged, sum, target, to, list(), overwrite)
   if (identical(res$status, "file_seen")) {
     res <- if (organise_id(target) %in% placed_id) {
-      list(status = "name_clash", detail = "the file system takes this name to be one given to another site's image")
+      list(status = "name_clash", detail = paste(
+        "the file system takes this name to be the one an earlier site's image was written under,",
+        "and that image stands"
+      ))
     } else {
       organise_existing(staged, sum, target, overwrite, sources)
     }

@@ -14,6 +14,8 @@ test_that("four views tile in a two-by-two layout, in the order given", {
   expect_identical(y$media_type, "image/jpeg")
   expect_identical(y$path, file.path(s$to, "site_a.jpg"))
   expect_identical(y$checksum, digest::digest(y$path, algo = "sha256", file = TRUE))
+  expect_identical(y$project, "example")
+  expect_true(is.na(y$detail))
   # Each panel names the photo it shows, by checksum, in panel order.
   want <- vapply(sheet_files, function(f) row_of(s$x, f)$checksum, character(1), USE.NAMES = FALSE)
   expect_identical(y$sources[[1]], stats::setNames(want, sheet_views))
@@ -46,22 +48,29 @@ test_that("by_row = FALSE fills columns, and ncol sets the grid", {
   s <- sheet_setup()
   y <- flk_sheet_tile(s$x, s$links, sheet_views, s$to, ncol = 4, panel = c(10, 10))
   expect_identical(c(y$width, y$height), c(40L, 10L))
-  # Three views in two columns: two rows, the last cell empty.
-  y <- flk_sheet_tile(
-    s$x, s$links, sheet_views[1:3], s$to, panel = c(10, 10), format = "png",
-    background = "#FF00FF", by_row = FALSE
-  )
-  expect_identical(c(y$width, y$height), c(20L, 20L))
+  # Four views in three columns: two rows, two cells empty. Row by row they are the last two of
+  # the bottom row; column by column, the whole third column.
+  cell_empty <- function(a, col, row) {
+    xs <- (col - 1) * 10 + 1:10
+    ys <- (row - 1) * 10 + 1:10
+    all(a[1, xs, ys] == 255L & a[2, xs, ys] == 0L & a[3, xs, ys] == 255L)
+  }
+  tile <- function(by_row) {
+    flk_sheet_tile(
+      s$x, s$links, sheet_views, s$to, ncol = 3, panel = c(10, 10), format = "png",
+      background = "#FF00FF", by_row = by_row, overwrite = TRUE
+    )
+  }
+  y <- tile(by_row = FALSE)
+  expect_identical(c(y$width, y$height), c(30L, 20L))
   a <- rgb_of(y$path)
-  # By column, the empty cell is the bottom right one.
-  expect_true(all(a[1, 11:20, 11:20] == 255L & a[2, 11:20, 11:20] == 0L & a[3, 11:20, 11:20] == 255L))
-  expect_false(all(a[1, 11:20, 1:10] == 255L & a[2, 11:20, 1:10] == 0L & a[3, 11:20, 1:10] == 255L))
-  y <- flk_sheet_tile(
-    s$x, s$links, sheet_views[1:3], s$to, panel = c(10, 10), format = "png",
-    background = "#FF00FF", overwrite = TRUE
-  )
-  a <- rgb_of(y$path)
-  expect_false(all(a[1, 11:20, 1:10] == 255L & a[2, 11:20, 1:10] == 0L & a[3, 11:20, 1:10] == 255L))
+  expect_true(cell_empty(a, 3, 1))
+  expect_true(cell_empty(a, 3, 2))
+  expect_false(cell_empty(a, 2, 2))
+  a <- rgb_of(tile(by_row = TRUE)$path)
+  expect_false(cell_empty(a, 3, 1))
+  expect_true(cell_empty(a, 2, 2))
+  expect_true(cell_empty(a, 3, 2))
 })
 
 test_that("a missing view is reported and no image is written, unless a blank panel is asked for", {
@@ -138,7 +147,8 @@ test_that("each site is its own row, and one that cannot be read stops no other"
   s <- sheet_setup(files, site = c("site_a", "site_a", "site_b", "site_b"), view = rep(sheet_views[1:2], 2))
   # site_b's photo of upstream is changed after it was indexed.
   writeBin(as.raw(1:10), row_of(s$x, "site_b/no_offset.jpg")$path)
-  y <- flk_sheet_tile(s$x, s$links, sheet_views[1:2], s$to, panel = c(10, 10))
+  # Rows are ordered by project and site, whatever the order of `links`.
+  y <- flk_sheet_tile(s$x, s$links[4:1, ], sheet_views[1:2], s$to, panel = c(10, 10))
   expect_identical(y$site, c("site_a", "site_b"))
   expect_identical(y$status, c("written", "failed"))
   expect_match(y$detail[2], "changed since it was indexed", fixed = TRUE)
@@ -158,6 +168,10 @@ test_that("a photo magick cannot read is unreadable", {
   y <- flk_sheet_tile(bad, s$links, sheet_views[1:2], s$to, panel = c(10, 10))
   expect_identical(y$status, "unreadable")
   expect_match(y$detail, "text/plain", fixed = TRUE)
+  bad$media_type[bad$checksum == s$links$checksum[2]] <- NA
+  y <- flk_sheet_tile(bad, s$links, sheet_views[1:2], s$to, panel = c(10, 10))
+  expect_identical(y$status, "unreadable")
+  expect_match(y$detail, "no media type", fixed = TRUE)
 })
 
 test_that("a second run is present, and nothing is overwritten unless asked", {
@@ -174,16 +188,32 @@ test_that("a second run is present, and nothing is overwritten unless asked", {
 
 test_that("a photo in x is never replaced", {
   s <- sheet_setup()
-  # A site named for a photo, in the photo's own folder.
+  # A site named for a photo, in the photo's own folder: the image's target is the photo itself,
+  # site_b/no_exif.jpg, on any file system.
   links <- s$links
-  links$site <- "IMG_0002"
-  dir <- dirname(row_of(s$x, "site_a/IMG_0002.JPG")$path)
-  before <- tools::md5sum(file.path(dir, "IMG_0002.JPG"))
-  y <- flk_sheet_tile(s$x, links, sheet_views, dir, panel = c(10, 10), format = "jpg", overwrite = TRUE)
-  # On a file system that tells the cases apart the image is IMG_0002.jpg beside the photo;
-  # where it does not, the target is the photo, which is kept.
-  expect_true(y$status %in% c("written", "exists"))
-  expect_identical(tools::md5sum(file.path(dir, "IMG_0002.JPG")), before)
+  links$site <- "no_exif"
+  photo <- row_of(s$x, "site_b/no_exif.jpg")$path
+  before <- tools::md5sum(photo)
+  y <- flk_sheet_tile(s$x, links, sheet_views, dirname(photo), panel = c(10, 10), format = "jpg", overwrite = TRUE)
+  expect_identical(y$status, "exists")
+  expect_match(y$detail, "one of the photos in x", fixed = TRUE)
+  expect_identical(tools::md5sum(photo), before)
+})
+
+test_that("a name the file system alone takes as another's keeps the earlier image", {
+  skip_if_not_utf8()
+  s <- sheet_setup()
+  nfc <- paste0("caf", e_acute)
+  nfd <- "cafe\u0301"
+  # Only where the file system takes the two spellings as one name.
+  probe <- withr::local_tempdir()
+  file.create(file.path(probe, nfc))
+  skip_if_not(file.exists(file.path(probe, nfd)), "the file system tells the two spellings apart")
+  links <- rbind(transform(s$links, site = nfc), transform(s$links, site = nfd))
+  y <- flk_sheet_tile(s$x, links, sheet_views, s$to, panel = c(10, 10))
+  expect_setequal(y$status, c("written", "name_clash"))
+  expect_match(y$detail[y$status == "name_clash"], "earlier site's image", fixed = TRUE)
+  expect_length(list.files(s$to), 1L)
 })
 
 test_that("the image holds none of the photos' metadata", {
@@ -210,11 +240,16 @@ test_that("names come from the columns given, and are refused when unsafe or sha
   y <- flk_sheet_tile(s$x, links, sheet_views, s$to, panel = c(10, 10))
   expect_identical(y$status, "bad_name")
   expect_true(is.na(y$path))
+  # Its views are checked first: a site that also lacks a view reports that.
+  y <- flk_sheet_tile(s$x, links, c(sheet_views, "road"), s$to, panel = c(10, 10))
+  expect_identical(y$status, "view_missing")
 
   links <- s$links
   links$project <- NA_character_
   y <- flk_sheet_tile(s$x, links, sheet_views, s$to, panel = c(10, 10), name = c("project", "site"))
   expect_identical(y$status, "no_name")
+  y <- flk_sheet_tile(s$x, links, c(sheet_views, "road"), s$to, panel = c(10, 10), name = c("project", "site"))
+  expect_identical(y$status, "view_missing")
   # A blank project is missing too, and a numeric one is written in full.
   links$project <- " "
   y <- flk_sheet_tile(s$x, links, sheet_views, s$to, panel = c(10, 10), name = "project")
@@ -237,6 +272,21 @@ test_that("links with no site give no rows", {
   y <- flk_sheet_tile(s$x, s$links[0, ], sheet_views, s$to, panel = c(10, 10))
   expect_identical(nrow(y), 0L)
   expect_named(y, names(flk_proto_sheet()))
+  # A link with no site is not tiled; the others are.
+  links <- s$links
+  links$site[4] <- NA
+  y <- flk_sheet_tile(s$x, links, sheet_views[1:3], s$to, panel = c(10, 10))
+  expect_identical(y$site, "site_a")
+  links$site <- NA
+  expect_identical(nrow(flk_sheet_tile(s$x, links, sheet_views, s$to, panel = c(10, 10))), 0L)
+})
+
+test_that("links with no project column give a missing project", {
+  s <- sheet_setup()
+  links <- s$links[setdiff(names(s$links), "project")]
+  y <- flk_sheet_tile(s$x, links, sheet_views, s$to, panel = c(10, 10))
+  expect_true(is.na(y$project))
+  expect_identical(y$status, "written")
 })
 
 test_that("arguments are checked", {

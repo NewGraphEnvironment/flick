@@ -1,6 +1,6 @@
 # Changelog
 
-## flick (development version)
+## flick 0.3.0
 
 - The `sheet` family makes one image from many photos
   ([\#8](https://github.com/NewGraphEnvironment/flick/issues/8)).

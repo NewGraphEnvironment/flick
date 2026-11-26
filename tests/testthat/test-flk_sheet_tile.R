@@ -87,17 +87,20 @@ test_that("a site no named view shows gets no image, blank or not", {
   expect_length(list.files(s$to), 0L)
 })
 
-test_that("views are checked before names and photos", {
-  s <- sheet_setup(c(sheet_files[1], "site_b/truncated.jpg"), view = sheet_views[1:2])
-  links <- rbind(s$links, transform(s$links, site = "Site_A"))
-  links$site[1:2] <- "site_a"
-  # site_a lacks a view; Site_A is unreadable. The missing view is what site_a reports, and it
-  # takes no name, so Site_A, which a case-blind file system would give the same name, is tried.
-  y <- flk_sheet_tile(s$x, links, c(sheet_views[1:2], "road"), s$to, panel = c(10, 10))
-  expect_identical(y$status[y$site == "site_a"], "view_missing")
-  expect_identical(y$status[y$site == "Site_A"], "view_missing")
+test_that("a site stopped by its views takes no name, and its photos are not read", {
+  s <- sheet_setup(c(sheet_files[1:2], "site_b/truncated.jpg"), view = c(sheet_views[1:2], "road"))
+  # Site_A shows both views. site_a, which a case-blind file system names as Site_A, shows only
+  # upstream and an unreadable photo of a view not asked for.
+  links <- rbind(transform(s$links[1:2, ], site = "Site_A"), transform(s$links[c(1, 3), ], site = "site_a"))
   y <- flk_sheet_tile(s$x, links, sheet_views[1:2], s$to, panel = c(10, 10))
+  expect_identical(y$status[y$site == "site_a"], "view_missing")
+  expect_identical(y$status[y$site == "Site_A"], "written")
+  # Given both views, site_a takes the name too, and neither is written.
+  links <- rbind(links, transform(s$links[2, ], site = "site_a"))
+  to <- withr::local_tempdir()
+  y <- flk_sheet_tile(s$x, links, sheet_views[1:2], to, panel = c(10, 10))
   expect_identical(y$status, c("name_clash", "name_clash"))
+  expect_length(list.files(to), 0L)
 })
 
 test_that("a repeated view stops the image, blank or not", {
@@ -201,6 +204,14 @@ test_that("names come from the columns given, and are refused when unsafe or sha
   links$project <- NA_character_
   y <- flk_sheet_tile(s$x, links, sheet_views, s$to, panel = c(10, 10), name = c("project", "site"))
   expect_identical(y$status, "no_name")
+  # A blank project is missing too, and a numeric one is written in full.
+  links$project <- " "
+  y <- flk_sheet_tile(s$x, links, sheet_views, s$to, panel = c(10, 10), name = "project")
+  expect_identical(y$status, "no_name")
+  links$project <- 100000
+  y <- flk_sheet_tile(s$x, links, sheet_views, s$to, panel = c(10, 10), name = c("project", "site"))
+  expect_identical(basename(y$path), "100000_site_a.jpg")
+  expect_identical(y$status, "written")
 
   # Names that differ only in case are one name on a case-blind file system, so neither is used.
   links <- rbind(s$links, transform(s$links, site = "SITE_A"))

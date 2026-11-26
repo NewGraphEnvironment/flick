@@ -149,13 +149,14 @@ flk_sheet_tile <- function(x, links, views, to, ncol = 2, by_row = TRUE, panel =
   sum_ <- check_text(links$checksum)
   site <- check_text(links$site)
   view <- check_text(links$view)
-  project <- if ("project" %in% names(links)) {
-    text_native(as.character(links$project))
-  } else {
-    rep(NA_character_, length(sum_))
-  }
+  # `project` as flk_check_views() spells it, so the two match; `named` as a name part is read,
+  # a number written in full and a blank missing (`check_text()`), as `site` is.
+  has_project <- "project" %in% names(links)
+  project <- if (has_project) text_native(as.character(links$project)) else rep(NA_character_, length(sum_))
+  named <- if (has_project) check_text(links$project) else rep(NA_character_, length(sum_))
 
-  keys <- unique(data.frame(project = project[!is.na(site)], site = site[!is.na(site)]))
+  keep <- !is.na(site)
+  keys <- unique(data.frame(project = project[keep], named = named[keep], site = site[keep]))
   keys <- keys[order_bytes(keys$project, keys$site), , drop = FALSE]
   n <- nrow(keys)
   out <- flk_proto_sheet(n)
@@ -194,7 +195,7 @@ flk_sheet_tile <- function(x, links, views, to, ncol = 2, by_row = TRUE, panel =
   }
 
   # Each image's name, from the columns `name` gives.
-  parts <- lapply(name, function(col) keys[[col]])
+  parts <- lapply(name, function(col) keys[[if (col == "project") "named" else col]])
   gone <- Reduce(`|`, lapply(parts, is.na))
   hit <- is.na(status) & gone
   status[hit] <- "no_name"

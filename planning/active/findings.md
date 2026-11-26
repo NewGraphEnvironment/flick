@@ -51,6 +51,14 @@ Selects files by regex `_upstream\.|_road\.|_inlet\.` and `_barrel\.|_outlet\.|_
   the hue-shifted `rose:` fixtures have edges near any background. Shapes are read from exact
   PNG pixels instead.
 
+## Pre-existing, seen in code-check round 1 (2026-11-26)
+
+`flk_check_views()` spells a project as `text_native(as.character())`, so a numeric project of
+100000 is "1e+05" in its rows (its `site` goes through `check_text()`, which writes it in full).
+`flk_sheet_tile()` matches the check's spelling for the key and reports it in `project`, and
+names the image from `check_text()` (`100000_site_a.jpg`). Not changed here: a check's row
+shape is #5's.
+
 ## Errors Encountered
 
 | Error | Resolution |

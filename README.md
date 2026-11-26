@@ -98,7 +98,8 @@ a copy is told from its original without reading names.
 
 The `sheet` function, `flk_sheet_tile()`, makes one image of each site from its photos, in the
 views, order and columns the caller gives, each photo keeping its shape. A site missing a view,
-or showing one twice, is reported and gets no image unless a blank panel is asked for.
+or showing one twice, is reported and gets no image; a blank panel can be asked for in place
+of a missing view.
 
 ## Learn more
 

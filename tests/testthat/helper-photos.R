@@ -180,3 +180,29 @@ tags_of <- function(path) {
   out <- system2(Sys.which("exiftool"), shQuote(c("-a", "-G1", "-s", "-n", path)), stdout = TRUE)
   out[!grepl("^\\[(System|File|ExifTool)\\]", out)]
 }
+
+# The `sheet` family's tests. Four photos of site_a: a portrait (stored on its side, EXIF
+# orientation 6), a landscape, a portrait stored upright, and a PNG.
+sheet_files <- c(
+  "/photos/site_a/IMG_0001.JPG", "site_a/IMG_0002.JPG", "site_b/no_offset.jpg", "site_c/photo.png"
+)
+sheet_views <- c("upstream", "downstream", "inlet", "outlet")
+
+sheet_setup <- function(files = sheet_files, site = "site_a", view = sheet_views, env = parent.frame()) {
+  testthat::skip_if_not_installed("magick")
+  s <- views_setup(data.frame(file = files, site = site, view = view), env = env)
+  s$to <- withr::local_tempdir(.local_envir = env)
+  s
+}
+
+# The RGB pixels of an image file as an array [channel, x, y] of integers.
+rgb_of <- function(path) {
+  a <- magick::image_data(magick::image_read(path), channels = "rgb")
+  # unclass(): magick's own as.integer() of a bitmap reorders it to [y, x, channel].
+  array(as.integer(unclass(a)), dim(a))
+}
+
+# Whether every pixel in columns `cols` (1-based) of the image is `col`.
+all_colour <- function(a, cols, col) {
+  all(a[1, cols, ] == col[1] & a[2, cols, ] == col[2] & a[3, cols, ] == col[3])
+}

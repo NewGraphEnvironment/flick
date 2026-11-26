@@ -55,7 +55,10 @@ comments on the issue.
   - magick stays in Suggests, checked with `derive_need("magick", "Making a sheet")`.
 
 ## Phase 1: `flk_sheet_tile()` and its tests (one commit, function + tests)
-- [ ] `tests/testthat/test-flk_sheet_tile.R` from fixtures via `views_setup()` (helper-photos.R), no new fixture:
+
+The Plan review (`review-plan.md`) changed this phase: the unreadable photo is `site_b/truncated.jpg` (not_an_image.jpg is never linked); the landscape is `site_c/photo.png` in a square panel (IMG_0002 is the panel's own 4:3); the shape is read from exact PNG pixels, not `image_trim()`; a site no named view shows is `view_missing` even with `blank`; `no_name` added; `name = "project"` without the column is an argument error; precedence (views, name, clash, photos) documented and tested; case-only name clash tested. Status stays `written`, not `copied`.
+
+- [x] `tests/testthat/test-flk_sheet_tile.R` from fixtures via `views_setup()` (helper-photos.R), no new fixture:
   - four views in a two-by-two layout: tile is 2 x panel wide/high; `sources` in panel order
   - a site missing one view is a `view_missing` row naming it, and no file is written; with `blank = TRUE` it is written and `detail` names the blank view
   - a repeated view is `view_repeated`, no file, with or without `blank`
@@ -66,8 +69,8 @@ comments on the issue.
   - two projects with one site name and `name = "site"` are `name_clash`; `name = c("project", "site")` separates them; a `/` in a site id is `bad_name`
   - argument checks (views with no default, duplicates, `panel`, `ncol`, `format`)
   - skip without magick, as the derive tests do
-- [ ] `R/flk_sheet_tile.R` with roxygen and a runnable `@examplesIf requireNamespace("magick")` example on the fixtures (four photos, two by two, then a missing view reported)
-- [ ] `devtools::document()`; `test-names.R` passes; `pkgdown::check_pkgdown()` clean
+- [x] `R/flk_sheet_tile.R` with roxygen and a runnable `@examplesIf requireNamespace("magick")` example on the fixtures (four photos, two by two, then a missing view reported)
+- [x] `devtools::document()`; `test-names.R` passes; `pkgdown::check_pkgdown()` clean
 
 ## Phase 2: Record what changed
 - [ ] `research/boundary.md`: the `amalg_cv` row names `flk_sheet_tile()` (#8), what fpr got wrong (forced `"!"` shape, input folder as output) and the tests that show it; note the lineage gap and the crate issue

@@ -1,4 +1,4 @@
-# flick (development version)
+# flick 0.3.0
 
 - The `sheet` family makes one image from many photos (#8). `flk_sheet_tile()` tiles the
   photos linked to each site into a grid, in the views, order and columns the caller gives,

@@ -87,7 +87,18 @@ test_that("a site no named view shows gets no image, blank or not", {
   expect_length(list.files(s$to), 0L)
 })
 
-test_that("a site stopped by its views takes no name, and its photos are not read", {
+test_that("a missing view is reported before any photo is read", {
+  # The one view shown is an unreadable photo; the other is missing. The missing view is what
+  # the site reports, since its photos are not read once its views stop it.
+  s <- sheet_setup("site_b/truncated.jpg", view = "upstream")
+  y <- flk_sheet_tile(s$x, s$links, sheet_views[1:2], s$to, panel = c(10, 10))
+  expect_identical(y$status, "view_missing")
+  # With a blank panel asked for, the photo is read, and it is unreadable.
+  y <- flk_sheet_tile(s$x, s$links, sheet_views[1:2], s$to, panel = c(10, 10), blank = TRUE)
+  expect_identical(y$status, "unreadable")
+})
+
+test_that("a site stopped by its views takes no name", {
   s <- sheet_setup(c(sheet_files[1:2], "site_b/truncated.jpg"), view = c(sheet_views[1:2], "road"))
   # Site_A shows both views. site_a, which a case-blind file system names as Site_A, shows only
   # upstream and an unreadable photo of a view not asked for.

@@ -40,7 +40,19 @@ Selects files by regex `_upstream\.|_road\.|_inlet\.` and `_barrel\.|_outlet\.|_
 - `site_c/photo.png` 30 x 20; `site_c/photo.heic`
 - unreadable: `site_b/empty.jpg`, `not_an_image.jpg`, `truncated.jpg`
 
+## magick, measured 2026-11-26 (magick 2.9.1)
+
+- `image_append()` of panels keeps the first image's EXIF: a JPEG tile with IMG_0001 first
+  read back with its time, position and camera. `image_strip()` removes them. The test "the
+  image holds none of the photos' metadata" fails without it.
+- magick's `as.integer()` on a bitmap returns `[y, x, channel]`, not the `[channel, x, y]` of
+  `image_data()`; the pixel helper unclasses first.
+- `image_trim(fuzz = 20)` on the fixtures under-measured a landscape panel (37, not 40 px):
+  the hue-shifted `rose:` fixtures have edges near any background. Shapes are read from exact
+  PNG pixels instead.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| Shape test failed with bands "not background" | `as.integer()` of a magick bitmap reorders its dimensions; `unclass()` first |

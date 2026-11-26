@@ -1,3 +1,13 @@
+# flick (development version)
+
+- The `sheet` family makes one image from many photos (#8). `flk_sheet_tile()` tiles the
+  photos linked to each site into a grid, in the views, order and columns the caller gives,
+  each photo turned upright and fitted into its panel keeping its shape. A view no photo shows,
+  or more than one does, is reported by site and no image is made, unless a blank panel is
+  asked for a missing view. Each site is a row naming its image and the checksum of the photo
+  in each panel; the image carries none of the photos' metadata, is checked before it is
+  placed, and overwrites nothing unless asked.
+
 # flick 0.2.0
 
 - The `derive` family writes a changed copy of each photo (#7), into the folder the caller

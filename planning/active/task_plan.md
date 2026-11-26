@@ -73,16 +73,16 @@ The Plan review (`review-plan.md`) changed this phase: the unreadable photo is `
 - [x] `devtools::document()`; `test-names.R` passes; `pkgdown::check_pkgdown()` clean
 
 ## Phase 2: Record what changed
-- [ ] `research/boundary.md`: the `amalg_cv` row names `flk_sheet_tile()` (#8), what fpr got wrong (forced `"!"` shape, input folder as output) and the tests that show it; note the lineage gap and the crate issue
-- [ ] `research/dependencies.md`: the image verdict confirmed by `sheet` (#8) too (placing several photos in one image)
-- [ ] File the crate issue on many-source derivation (after checking crate's visibility); link it from the boundary note
-- [ ] `NEWS.md` development heading bullet; README families paragraph and "Learn more" gain the `sheet` sentence; `CLAUDE.md` opening bullet ("`sheet` does not yet") updated
+- [x] `research/boundary.md`: the `amalg_cv` row names `flk_sheet_tile()` (#8), what fpr got wrong (forced `"!"` shape, input folder as output) and the tests that show it; note the lineage gap and the crate issue
+- [x] `research/dependencies.md`: the image verdict confirmed by `sheet` (#8) too (placing several photos in one image)
+- [x] File the crate issue on many-source derivation (after checking crate's visibility); link it from the boundary note: NewGraphEnvironment/crate#80 (crate is public)
+- [x] `NEWS.md` development heading bullet; README families paragraph and "Learn more" gain the `sheet` sentence; `CLAUDE.md` opening bullet ("`sheet` does not yet") updated
 
 ## Validation
 - [ ] Tests pass (`devtools::test()`, grep FAIL/ERROR)
-- [ ] `lintr::lint_package()` per-file diff against `origin/main` adds nothing
+- [x] `lintr::lint_package()` per-file diff against `origin/main` adds nothing (0 on both)
 - [ ] `devtools::check()` clean; `pkgdown::check_pkgdown()` clean
-- [ ] Public-text grep from CLAUDE.md over the tree finds no private name
+- [x] Public-text grep from CLAUDE.md over the tree finds no private name (the branch's added lines; the tree's only hits are the generic words `time` and `MM`)
 - [ ] `/code-check branch` clean (three-round floor)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive`, then `/gh-pr-push` with `Bump: minor`

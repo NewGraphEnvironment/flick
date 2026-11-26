@@ -1,13 +1,14 @@
 # The packages flick could build on: use, wrap or build
 
-**Verified:** 2026-11-24 · **Issues:** #3; it feeds the five family issues, #4 settled
-the metadata readers and #7 the image package · **Produced by:**
+**Verified:** 2026-11-26 · **Issues:** #3; it feeds the five family issues, #4 settled
+the metadata readers, #7 the image package and #8 placing photos in one image · **Produced by:**
 `data-raw/dependencies_measure.R` over `data-raw/dependencies_candidates.csv`, which writes
 `dependencies.csv`; the tables below are written from that file by
 `data-raw/dependencies_tables.py`; the rule is `data-raw/dependencies_rule.R` · **Log:**
 `data-raw/logs/dependencies_measure/20261116_*`; for the metadata readers,
 `data-raw/exif_compare-fixtures.R` (log: `data-raw/logs/exif_compare/20261116_*`) ·
-**Status:** settled. The image verdict was confirmed by `derive` (#7) on the fixture files.
+**Status:** settled. The image verdict was confirmed by `derive` (#7) and `sheet` (#8) on
+the fixture files.
 
 ## What was decided
 
@@ -173,14 +174,18 @@ several photos in one image.
 | build our own | | | | | | | | | not taken |
 <!-- end table -->
 
-- **magick** does all four, measured in #7 (magick 2.9.0, ImageMagick 6.9.13): it reads a
+- **magick** does all four, measured in #7 (magick 2.9.0, ImageMagick 6.9.13) and, for placing
+  several photos in one image, in #8 (magick 2.9.1): it reads a
   photo from its bytes, applies the EXIF orientation (`image_orient()`, which sets it to 1),
   and writes the same bytes from run to run but for a PNG's `tIME` chunk
   (`research/exiftool.md`, "Writing"). It ignores a HEIC's EXIF orientation, as a HEIF
   decoder should, and drops metadata in some conversions, which flick carries back. 102 CRAN
   packages need it; 9 of 14 outside issues answered. It
   needs ImageMagick, which CRAN's Windows and macOS binaries carry and a Linux install from
-  source needs from the system.
+  source needs from the system. For a sheet (#8) it fits each photo into a panel
+  (`image_resize()`), centres it on a background (`image_extent()`) and appends the panels
+  into a grid (`image_append()`); the joined image keeps the first photo's EXIF (its time,
+  position and camera, measured on the fixtures), so flick removes it with `image_strip()`.
 - **jpeg, png, fastpng** read and write one format each as arrays. Resizing would be ours to
   write, well and for every format, which is not small.
 - **imager** installs 20 packages and needs X11. **OpenImageR** installs 34 and was last

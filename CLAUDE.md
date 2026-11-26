@@ -9,7 +9,7 @@ other packages were set in #3 and are kept in `research/boundary.md`.
 **Repository:** NewGraphEnvironment/flick
 **Primary Language:** R
 
-- **The `index`, `check`, `organise` and `derive` families exist; `sheet` does not yet.** #1 built the package
+- **All five families exist: `index`, `check`, `organise`, `derive` and `sheet`.** #1 built the package
   skeleton, checks, citation and flick's row in our ecosystem registry. #3 set the names, the
   families and the boundary (Working Conventions, below) and surveyed the packages flick could
   build on. Functions are written one family at a time, an issue each (#4 `index`, #5 `check`,
@@ -25,7 +25,10 @@ other packages were set in #3 and are kept in `research/boundary.md`.
   which write a changed copy into the caller's folder under the photo's own name and return
   `photo_files` rows of the copy with `derived_from` set (owner, 2026-11-24). Copies are made
   from bytes and staged in the session's temporary folder, so ExifTool never sees a caller's
-  path (`research/exiftool.md`, "Writing").
+  path (`research/exiftool.md`, "Writing"). #8 wrote `flk_sheet_tile()`, which tiles each site's
+  views into one image and returns one row per site in a shape of flick's own, naming the
+  checksum in each panel, since `photo_files` has one `derived_from` (owner, 2026-11-26;
+  NewGraphEnvironment/crate#80).
 - **Text from outside is held as its bytes before it is compared, matched or shown.** A path,
   name or text column goes through `text_native()` (`R/encoding.R`) before `unique()`, `%in%`,
   a regex or `paste()` of two values; fs gets `path_fs()` and is asked only types; a cli message

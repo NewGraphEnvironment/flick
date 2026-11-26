@@ -1,6 +1,6 @@
 # Where flick stops: its boundary, and where each inherited job goes
 
-**Verified:** 2026-11-24 · **Issues:** #3, #4 for the photo tables, #5 for the checks, #11 for links, #6 for organise, #7 for derive · **Produced by:** each package's `NAMESPACE` on its
+**Verified:** 2026-11-26 · **Issues:** #3, #4 for the photo tables, #5 for the checks, #11 for links, #6 for organise, #7 for derive, #8 for sheet · **Produced by:** each package's `NAMESPACE` on its
 default branch, read through the GitHub API; the tool rows of our package registry; fpr's
 photo functions at `b2806d6`, and `data-raw/callers_count.py` for who calls them (log:
 `data-raw/logs/callers_count/20261116_*`) ·
@@ -116,8 +116,15 @@ directly or passed by name. A count is of the clones on one machine, as last fet
 | `resize_convert` | 7, 13 | write a resized jpg copy of a photo | `derive`: `flk_derive_resize()` (#7) | a fixed size that forces the shape, so a portrait photo is squashed; with no folder given it writes to the root of the disk | a portrait photo keeps its shape; a folder is required |
 | `resize_batch` | 10, 42 | resize every photo in a directory | `derive`: `flk_derive_resize()` over the rows of `flk_index_read()`, which looks in subfolders (#7). The copy still keeps the photo's name (owner, 2026-11-24): its `derived_from` tells the two apart, and `flk_organise_rename()` names it otherwise | it does not look in subfolders; the first file that fails stops the batch, with earlier copies written and later files never tried, and there is no result per file; a copy has the original's name, which is what defeats matching by name | one unreadable file among good ones: the good ones are copied and the bad one is a row; the row for a copy carries the checksum of the photo it was made from |
 | `rotate` | 1, 1 | write a rotated copy | `derive`: `flk_derive_rotate()` (#7) | finds the photo by a piece of its name | the photo is given by path |
-| `amalg_cv` | 14, 19 | tile six views of a site into one image | `sheet` | the six views, their order and the output name are fixed; a missing view silently leaves a gap, a repeated one adds a panel | views and layout as arguments; a missing view is reported |
+| `amalg_cv` | 14, 19 | tile six views of a site into one image | `sheet`: `flk_sheet_tile()` (#8), one image per site from the rows of `flk_index_read()` and `flk_index_link()` | the six views are picked by a naming habit and their order, the two columns and the output name are fixed; every photo is forced to `560x420!`, squashing a portrait; a missing view silently leaves a gap, a repeated one adds a panel; the image is written into the folder it read, where the next reading finds it | views, order and columns as arguments; a portrait beside a landscape keeps its shape in a square panel; a missing or repeated view is a row and no image; the image goes to the folder the caller names |
 | `paths_to_copy_phase2` | 0 | pick photos by a naming habit of one season | not carried | a rule about one project's file names | none |
+
+An image made from several photos has several sources, and crate's `photo_files` holds one
+`derived_from`, whose absence means an original. So `flk_sheet_tile()` returns rows of flick's
+own, naming the checksum shown in each panel, not `photo_files` rows (owner, 2026-11-26, #8),
+and writes none of the photos' metadata into the image. Read back with `flk_index_read()`, the
+image's row still reads as an original; how crate records a file made from many photos is
+NewGraphEnvironment/crate#80.
 
 Two jobs live outside fpr and come to flick too:
 

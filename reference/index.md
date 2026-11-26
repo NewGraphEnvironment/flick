@@ -44,3 +44,6 @@ Write a changed copy of a photo.
 ## Sheet
 
 Make one image from many photos.
+
+- [`flk_sheet_tile()`](https://newgraphenvironment.github.io/flick/reference/flk_sheet_tile.md)
+  : Tile the photos of each site into one image

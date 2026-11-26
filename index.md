@@ -113,6 +113,13 @@ one with its metadata, or only its location, removed. Each copy’s row
 carries the checksum of the photo it was made from, so a copy is told
 from its original without reading names.
 
+The `sheet` function,
+[`flk_sheet_tile()`](https://newgraphenvironment.github.io/flick/reference/flk_sheet_tile.md),
+makes one image of each site from its photos, in the views, order and
+columns the caller gives, each photo keeping its shape. A site missing a
+view, or showing one twice, is reported and gets no image; a blank panel
+can be asked for in place of a missing view.
+
 ## Learn more
 
 The [function
@@ -120,8 +127,9 @@ reference](https://www.newgraphenvironment.com/flick/reference/) groups
 the functions by what happens to a set of photos: the `index` functions
 read files on disk into rows, the `check` functions report what is wrong
 with those rows, the `organise` functions sort photos into visits and
-copy them into folders, and the `derive` functions write resized, turned
-and metadata-free copies.
+copy them into folders, the `derive` functions write resized, turned and
+metadata-free copies, and the `sheet` function tiles a site’s photos
+into one image.
 
 ## Ecosystem
 

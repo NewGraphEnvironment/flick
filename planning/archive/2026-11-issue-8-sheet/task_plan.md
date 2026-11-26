@@ -85,4 +85,4 @@ The Plan review (`review-plan.md`) changed this phase: the unreadable photo is `
 - [x] Public-text grep from CLAUDE.md over the tree finds no private name (the branch's added lines; the tree's only hits are the generic words `time` and `MM`)
 - [x] `/code-check branch`: 3 rounds, ended by enumeration (`review-verdict.md`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive`, then `/gh-pr-push` with `Bump: minor`
+- [x] `/planning-archive`, then `/gh-pr-push` with `Bump: minor`
